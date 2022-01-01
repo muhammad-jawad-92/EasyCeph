@@ -2,83 +2,154 @@ import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/login.dart';
+import 'package:frontend/constants.dart';
+
+enum SideBarSelection {
+  dashboard,
+  doctorsPanel,
+  patients,
+  cephAnalysis,
+}
 
 class CustomDrawer extends StatefulWidget {
-  const CustomDrawer({Key? key}) : super(key: key);
+  Function changeScreenCallback;
+  CustomDrawer(this.changeScreenCallback, {Key? key}) : super(key: key);
 
   @override
   _CustomDrawerState createState() => _CustomDrawerState();
 }
 
 class _CustomDrawerState extends State<CustomDrawer> {
+  SideBarSelection _drawerSelection = SideBarSelection.dashboard;
   @override
   Widget build(BuildContext context) {
+    print("in build ${_drawerSelection}");
     return Drawer(
+      elevation: 0,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         //padding: EdgeInsets.zero,
         children: <Widget>[
           DrawerHeader(
-              decoration: BoxDecoration(
-                color: Colors.white,
-              ),
+              // decoration: BoxDecoration(
+              //   color: Colors.white,
+              // ),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Container(
-                      child: Image.asset(
-                        "assets/images/profile-photo.png", height: 400,
-                        //scale: ,
-                        //width: 400,
-                        fit: BoxFit.contain,
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Container(
+                  child: Image.asset(
+                    "assets/images/profile-photo.png", height: 400,
+                    //scale: ,
+                    //width: 400,
+                    fit: BoxFit.contain,
 
-                        // fit: BoxFit.cover,
-                      ),
-                    ),
+                    // fit: BoxFit.cover,
                   ),
-                  Center(child: Text("Dr. Example"))
-                ],
-              )),
+                ),
+              ),
+              Center(child: Text("Dr. Example"))
+            ],
+          )),
           Expanded(
             child: Column(
               children: [
-                ListTile(
-                  leading: Icon(Icons.window),
-                  title: Text('Dashboard'),
-                  onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation1, animation2) =>
-                            DashboardScreen(),
-                        transitionDuration: Duration.zero,
-                      ),
-                    );
-                  },
+                ListTileTheme(
+                  textColor: Theme.of(context).accentColor,
+                  iconColor: Theme.of(context).accentColor,
+                  selectedColor: Colors.white,
+                  selectedTileColor: Theme.of(context).accentColor,
+                  child: ListTile(
+                    leading: Icon(Icons.window),
+                    title: Text('Home'),
+                    selected: _drawerSelection == SideBarSelection.dashboard,
+                    onTap: () {
+                      setState(() {
+                        print('work');
+                        _drawerSelection = SideBarSelection.dashboard;
+                        widget.changeScreenCallback(DashboardScreen());
+                      });
+
+                      // Navigator.pushReplacement(
+                      //   context,
+                      //   PageRouteBuilder(
+                      //     pageBuilder: (context, animation1, animation2) =>
+                      //         DashboardScreen(),
+                      //     transitionDuration: Duration.zero,
+                      //   ),
+                      // );
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.account_circle_outlined),
-                  title: Text('Doctors Panel'),
+                ListTileTheme(
+                  textColor: Theme.of(context).accentColor,
+                  iconColor: Theme.of(context).accentColor,
+                  selectedColor: Colors.white,
+                  selectedTileColor: Theme.of(context).accentColor,
+                  child: ListTile(
+                    selected: _drawerSelection == SideBarSelection.doctorsPanel,
+                    leading: Icon(Icons.account_circle_outlined),
+                    title: Text('Doctors Panel'),
+                    onTap: () {
+                      setState(() {
+                        print("h");
+                        this._drawerSelection = SideBarSelection.doctorsPanel;
+                        print(this._drawerSelection);
+                        //widget.changeScreenCallback(CephAnalysisScreen());
+                      });
+                      // Navigator.pushReplacement(
+                      //   context,
+                      //   PageRouteBuilder(
+                      //     pageBuilder: (context, animation1, animation2) =>
+                      //         DashboardScreen(),
+                      //     transitionDuration: Duration.zero,
+                      //   ),
+                      // );
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.people),
-                  title: Text('Patients'),
+                ListTileTheme(
+                  textColor: Theme.of(context).accentColor,
+                  iconColor: Theme.of(context).accentColor,
+                  selectedColor: Colors.white,
+                  selectedTileColor: Theme.of(context).accentColor,
+                  child: ListTile(
+                    leading: Icon(Icons.people),
+                    title: Text('Patients'),
+                    selected: _drawerSelection == SideBarSelection.patients,
+                    onTap: () {
+                      setState(() {
+                        _drawerSelection = SideBarSelection.patients;
+                      });
+                    },
+                  ),
                 ),
-                ListTile(
-                  leading: Icon(Icons.assessment),
-                  title: Text('Ceph Analysis'),
-                  onTap: () {
-                    Navigator.pushReplacement(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation1, animation2) =>
-                            CephAnalysisScreen(),
-                        transitionDuration: Duration.zero,
-                      ),
-                    );
-                  },
+                ListTileTheme(
+                  textColor: Theme.of(context).accentColor,
+                  iconColor: Theme.of(context).accentColor,
+                  selectedColor: Colors.white,
+                  selectedTileColor: Theme.of(context).accentColor,
+                  child: ListTile(
+                    leading: Icon(Icons.assessment),
+                    title: Text('Ceph Analysis'),
+                    selected: _drawerSelection == SideBarSelection.cephAnalysis,
+                    onTap: () {
+                      setState(() {
+                        _drawerSelection = SideBarSelection.cephAnalysis;
+                        widget.changeScreenCallback(CephAnalysisScreen());
+                      });
+                      // Navigator.pushReplacement(
+                      //   context,
+                      //   PageRouteBuilder(
+                      //     pageBuilder: (context, animation1, animation2) =>
+                      //         CephAnalysisScreen(),
+                      //     transitionDuration: Duration.zero,
+                      //   ),
+                      // );
+                    },
+                  ),
                 ),
               ],
             ),

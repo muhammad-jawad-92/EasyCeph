@@ -13,18 +13,14 @@ class CephAnalysisScreen extends StatefulWidget {
 class _CephAnalysisScreenState extends State<CephAnalysisScreen> {
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: generateAppBar(),
-      drawer: CustomDrawer(),
-      body: Container(
-        width: 500,
-        height: 500,
-        child: DragObject(),
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AssetImage("assets/images/ceph.jpg"),
-            fit: BoxFit.cover,
-          ),
+    return Container(
+      width: 500,
+      height: 500,
+      child: DragObject(),
+      decoration: BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage("assets/images/ceph.jpg"),
+          fit: BoxFit.cover,
         ),
       ),
     );

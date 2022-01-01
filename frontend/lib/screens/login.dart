@@ -1,6 +1,7 @@
 //import 'package:blog_frontend/services/procedures.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/template.dart';
 //import 'package:blog_frontend/services/networking.dart' as networking;
 
 // Create a Form widget.
@@ -115,7 +116,7 @@ class LoginScreenState extends State<LoginScreen> {
                     context,
                     PageRouteBuilder(
                       pageBuilder: (context, animation1, animation2) =>
-                          DashboardScreen(),
+                          TemplateScreen(),
                       transitionDuration: Duration.zero,
                     ),
                   );

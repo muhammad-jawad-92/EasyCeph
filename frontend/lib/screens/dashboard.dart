@@ -1,5 +1,7 @@
 import 'package:frontend/components/custom_appbar.dart';
+import 'package:frontend/components/custom_body.dart';
 import 'package:frontend/components/custom_drawer.dart';
+import 'package:frontend/components/custom_navigation_rail.dart';
 import 'package:frontend/components/drag_object.dart';
 import 'package:frontend/screens/login.dart';
 import 'package:flutter/material.dart';
@@ -12,97 +14,99 @@ class DashboardScreen extends StatefulWidget {
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
+  bool _sidebarOpen = false;
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: generateAppBar(),
-      drawer: CustomDrawer(),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Text(
-            "Good Morning, Dr. Example",
-            style: TextStyle(
-                fontSize: 30,
-                color: Theme.of(context).accentColor,
-                fontWeight: FontWeight.bold),
-          ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Column(children: [
-                Container(
-                  height: MediaQuery.of(context).size.height / 3.5,
-                  width: MediaQuery.of(context).size.height / 3.5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: Color(0xFFEDF0FF),
-                  ),
-                  child: Image.asset(
-                    'assets/images/dashboard-pic-1.png',
-                  ),
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      crossAxisAlignment: CrossAxisAlignment.center,
+      children: [
+        Text(
+          "Good Morning, Dr. Example",
+          style: TextStyle(
+              fontSize: 30,
+              color: Theme.of(context).accentColor,
+              fontWeight: FontWeight.bold),
+        ),
+        Wrap(
+          direction: Axis.horizontal,
+          //mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          spacing: MediaQuery.of(context).size.width / 10,
+          //spacing: 10,
+          alignment: WrapAlignment.spaceEvenly,
+
+          children: [
+            Column(children: [
+              Container(
+                height: MediaQuery.of(context).size.height / 3.5,
+                width: MediaQuery.of(context).size.height / 3.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: Color(0xFFEDF0FF),
                 ),
-                Text(
-                  'Total Patients',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                child: Image.asset(
+                  'assets/images/dashboard-pic-1.png',
                 ),
-                Text("200 Patients",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Colors.grey)),
-              ]),
-              Column(children: [
-                Container(
-                  height: MediaQuery.of(context).size.height / 3.5,
-                  width: MediaQuery.of(context).size.height / 3.5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: Color(0xFFEDF0FF),
-                  ),
-                  child: Image.asset(
-                    'assets/images/dashboard-pic-2.png',
-                    fit: BoxFit.contain,
-                  ),
-                ),
-                Text(
-                  'Pending Patients',
+              ),
+              Text(
+                'Total Patients',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              Text("200 Patients",
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
+                      fontWeight: FontWeight.bold, color: Colors.grey)),
+            ]),
+            Column(children: [
+              Container(
+                height: MediaQuery.of(context).size.height / 3.5,
+                width: MediaQuery.of(context).size.height / 3.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: Color(0xFFEDF0FF),
                 ),
-                Text("20 Patients",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Colors.grey)),
-              ]),
-              Column(children: [
-                Container(
-                  height: MediaQuery.of(context).size.height / 3.5,
-                  width: MediaQuery.of(context).size.height / 3.5,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: Color(0xFFEDF0FF),
-                  ),
-                  child: Image.asset(
-                    'assets/images/dashboard-pic-3.png',
-                    fit: BoxFit.contain,
-                  ),
+                child: Image.asset(
+                  'assets/images/dashboard-pic-2.png',
+                  fit: BoxFit.contain,
                 ),
-                Text(
-                  'In-treatment Patients',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                'Pending Patients',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
-                Text("180 Patients",
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, color: Colors.grey)),
-              ]),
-            ],
-          ),
-          SizedBox(
-            width: double.infinity,
-          )
-        ],
-      ),
+              ),
+              Text("20 Patients",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: Colors.grey)),
+            ]),
+            Column(children: [
+              Container(
+                height: MediaQuery.of(context).size.height / 3.5,
+                width: MediaQuery.of(context).size.height / 3.5,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: Color(0xFFEDF0FF),
+                ),
+                child: Image.asset(
+                  'assets/images/dashboard-pic-3.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
+              Text(
+                'In-treatment Patients',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+              Text("180 Patients",
+                  style: TextStyle(
+                      fontWeight: FontWeight.bold, color: Colors.grey)),
+            ]),
+          ],
+        ),
+        SizedBox(
+          width: double.infinity,
+        )
+      ],
     );
   }
 }
