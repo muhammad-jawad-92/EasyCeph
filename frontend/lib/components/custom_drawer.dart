@@ -3,11 +3,12 @@ import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/login.dart';
 import 'package:frontend/constants.dart';
+import 'package:frontend/screens/my_patients.dart';
 
 enum SideBarSelection {
   dashboard,
-  doctorsPanel,
-  patients,
+  myPatients,
+  patientsDirectory,
   cephAnalysis,
 }
 
@@ -89,15 +90,15 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   selectedColor: Colors.white,
                   selectedTileColor: Theme.of(context).accentColor,
                   child: ListTile(
-                    selected: _drawerSelection == SideBarSelection.doctorsPanel,
+                    selected: _drawerSelection == SideBarSelection.myPatients,
                     leading: Icon(Icons.account_circle_outlined),
-                    title: Text('Doctors Panel'),
+                    title: Text('My Patients'),
                     onTap: () {
                       setState(() {
                         print("h");
-                        this._drawerSelection = SideBarSelection.doctorsPanel;
+                        this._drawerSelection = SideBarSelection.myPatients;
                         print(this._drawerSelection);
-                        //widget.changeScreenCallback(CephAnalysisScreen());
+                        widget.changeScreenCallback(MyPatientsScreen());
                       });
                       // Navigator.pushReplacement(
                       //   context,
@@ -117,11 +118,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   selectedTileColor: Theme.of(context).accentColor,
                   child: ListTile(
                     leading: Icon(Icons.people),
-                    title: Text('Patients'),
-                    selected: _drawerSelection == SideBarSelection.patients,
+                    title: Text('Patients Directory'),
+                    selected:
+                        _drawerSelection == SideBarSelection.patientsDirectory,
                     onTap: () {
                       setState(() {
-                        _drawerSelection = SideBarSelection.patients;
+                        _drawerSelection = SideBarSelection.patientsDirectory;
                       });
                     },
                   ),
