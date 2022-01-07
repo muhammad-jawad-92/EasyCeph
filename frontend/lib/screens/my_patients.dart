@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:frontend/components/landmarks_dialog.dart';
 
 class MyPatientsScreen extends StatefulWidget {
   const MyPatientsScreen({Key? key}) : super(key: key);
@@ -10,9 +11,10 @@ class MyPatientsScreen extends StatefulWidget {
 }
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
-  DataTableSource _dataTableSource = CustomDataSource();
+  CustomDataSource _dataTableSource = CustomDataSource();
   @override
   Widget build(BuildContext context) {
+    _dataTableSource.setContext(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -78,6 +80,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 }
 
 class CustomDataSource extends DataTableSource {
+  BuildContext? context;
+  CustomDataSource({this.context});
+
   final List<Map<String, dynamic>> _data = List.generate(200,
       (index) => {"name": index, "age": "${index + 1}", "status": "Pending"});
 
@@ -92,6 +97,10 @@ class CustomDataSource extends DataTableSource {
   // TODO: implement selectedRowCount
   int get selectedRowCount => 0;
 
+  setContext(BuildContext context) {
+    this.context = context;
+  }
+
   @override
   DataRow? getRow(int index) {
     return DataRow(cells: [
@@ -104,7 +113,11 @@ class CustomDataSource extends DataTableSource {
             children: [
               IconButton(
                   color: Colors.grey,
-                  onPressed: () {},
+                  onPressed: () {
+                    showDialog<String>(
+                        context: context!,
+                        builder: (BuildContext context) => LandmarksDialog());
+                  },
                   icon: Icon(Icons.find_in_page_outlined)),
               Text(
                 "View Landmarks",
