@@ -18,14 +18,21 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
         width: MediaQuery.of(context).size.width / 1.5,
         child: Column(
           children: [
-            Expanded(flex: 1, child: Center(child: Text("CEPH Landmarks"))),
+            Expanded(
+                flex: 1,
+                child: Center(
+                    child: Text(
+                  "Ceph Landmarks",
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ))),
             Expanded(
               flex: 10,
               child: Row(
                 children: [
                   Expanded(
+                    flex: 2,
                     child: Padding(
-                      padding: const EdgeInsets.only(left: 24.0),
+                      padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
                       child: Image.asset(
                         'assets/images/ceph.jpg',
                         fit: BoxFit.contain,
@@ -33,6 +40,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                     ),
                   ),
                   Expanded(
+                    flex: 3,
                     child: Column(
                       children: [
                         Expanded(
@@ -42,6 +50,13 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                               columns: const <DataColumn>[
                                 DataColumn(
                                   label: Text(
+                                    'No',
+                                    style:
+                                        TextStyle(fontStyle: FontStyle.italic),
+                                  ),
+                                ),
+                                DataColumn(
+                                  label: Text(
                                     'Name',
                                     style:
                                         TextStyle(fontStyle: FontStyle.italic),
@@ -49,14 +64,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                                 ),
                                 DataColumn(
                                   label: Text(
-                                    'Age',
-                                    style:
-                                        TextStyle(fontStyle: FontStyle.italic),
-                                  ),
-                                ),
-                                DataColumn(
-                                  label: Text(
-                                    'Role',
+                                    'Coordinates',
                                     style:
                                         TextStyle(fontStyle: FontStyle.italic),
                                   ),
@@ -65,23 +73,23 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                               rows: const <DataRow>[
                                 DataRow(
                                   cells: <DataCell>[
-                                    DataCell(Text('Sarah')),
-                                    DataCell(Text('19')),
-                                    DataCell(Text('Student')),
+                                    DataCell(Text('1')),
+                                    DataCell(Text('Sella Turcica')),
+                                    DataCell(Text('19, 25')),
                                   ],
                                 ),
                                 DataRow(
                                   cells: <DataCell>[
-                                    DataCell(Text('Janine')),
-                                    DataCell(Text('43')),
-                                    DataCell(Text('Professor')),
+                                    DataCell(Text('2')),
+                                    DataCell(Text('Naison')),
+                                    DataCell(Text('200, 500')),
                                   ],
                                 ),
                                 DataRow(
                                   cells: <DataCell>[
-                                    DataCell(Text('William')),
-                                    DataCell(Text('27')),
-                                    DataCell(Text('Associate Professor')),
+                                    DataCell(Text('3')),
+                                    DataCell(Text('Orbitale')),
+                                    DataCell(Text('230, 270')),
                                   ],
                                 ),
                                 DataRow(
