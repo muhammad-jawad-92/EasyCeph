@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 
 class DragObject extends StatefulWidget {
-  const DragObject({Key? key}) : super(key: key);
+  Function coordCallback;
+  DragObject(Function this.coordCallback, {Key? key}) : super(key: key);
 
   @override
   _DragObjectState createState() => _DragObjectState();
 }
 
 class _DragObjectState extends State<DragObject> {
-  double width = 100.0, height = 100.0;
+  //double width = 100.0, height = 100.0;
   //Offset position = Offset(0, 0);
-  double _x = 100;
-  double _y = 100;
+  double _x = 50;
+  double _y = 50;
   double size = 24;
   final _dragObjectKey = GlobalKey();
   @override
@@ -22,40 +23,50 @@ class _DragObjectState extends State<DragObject> {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(key: _dragObjectKey, children: [
+    return Stack(children: [
       // Container(
       //   width: size,
       //   height: size,
       // ),
+
       Positioned(
         left: _x,
         top: _y,
         child: Draggable(
           child: Stack(alignment: Alignment.center, children: [
-            Icon(Icons.circle, size: size),
+            Icon(
+              Icons.circle,
+              color: Colors.green[800],
+            ),
             Text(
-              "S1",
+              "12",
               style: TextStyle(color: Colors.white),
             ),
           ]),
           feedback: Icon(
             Icons.circle,
-            size: size,
+            key: _dragObjectKey,
           ),
           childWhenDragging: Container(),
           onDragEnd: (dragDetails) {
+            RenderBox getBox = context.findRenderObject() as RenderBox;
+            var local = getBox.globalToLocal(dragDetails.offset);
+            print('local $local');
+
             setState(() {
-              _x = dragDetails.offset.dx;
-              // if applicable, don't forget offsets like app/status bar
-              _y = dragDetails.offset.dy -
-                  Scaffold.of(context)
-                      .appBarMaxHeight!; //- appBarHeight - statusBarHeight;
-              print("a: ${Scaffold.of(context).appBarMaxHeight}");
+              _x = local.dx;
+              _y = local.dy;
+              widget.coordCallback(local);
+
               print(
                   "dx: ${dragDetails.offset.dx + size / 2} dy:${dragDetails.offset.dy + size / 2} ");
               print(dragDetails.offset.dy + size / 2);
-              //print(_dragObjectKey.currentContext?.size?.width);
-              //print(_dragObjectKey.currentContext?.size?.height);
+              print("small box");
+              final RenderBox renderBoxImage = _dragObjectKey.currentContext
+                  ?.findRenderObject() as RenderBox;
+              print(renderBoxImage.size);
+              // print(_dragObjectKey.currentContext?.size?.width);
+              // print(_dragObjectKey.currentContext?.size?.height);
             });
           },
         ),
