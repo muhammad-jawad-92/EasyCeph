@@ -1,7 +1,15 @@
+//import 'dart:io';
+import 'dart:html';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:frontend/components/landmarks_dialog.dart';
+import 'package:frontend/services/procedures.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+import 'dart:typed_data';
+import 'dart:html' as html;
 
 class MyPatientsScreen extends StatefulWidget {
   const MyPatientsScreen({Key? key}) : super(key: key);
@@ -38,7 +46,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 width: MediaQuery.of(context).size.width / 30,
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: () {
+                  generatePatientsPDF();
+                },
                 child: Text("Download PDF",
                     style: TextStyle(color: Theme.of(context).accentColor)),
                 style: ButtonStyle(
@@ -132,7 +142,9 @@ class CustomDataSource extends DataTableSource {
             children: [
               IconButton(
                   color: Colors.grey,
-                  onPressed: () {},
+                  onPressed: () {
+                    generateLandmarksPDF();
+                  },
                   icon: Icon(Icons.download)),
               Text(
                 "Download",
