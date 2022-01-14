@@ -22,6 +22,7 @@ class CustomDrawer extends StatefulWidget {
 
 class _CustomDrawerState extends State<CustomDrawer> {
   SideBarSelection _drawerSelection = SideBarSelection.dashboard;
+
   @override
   Widget build(BuildContext context) {
     print("in build ${_drawerSelection}");

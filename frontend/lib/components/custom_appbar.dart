@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 AppBar generateAppBar(Function sidebarCallback) {
   return AppBar(
+    backgroundColor: Colors.white,
+    foregroundColor: Colors.black,
     leading: IconButton(
       icon: Icon(CupertinoIcons.line_horizontal_3_decrease),
       onPressed: () {
