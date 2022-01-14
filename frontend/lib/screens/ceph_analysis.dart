@@ -217,6 +217,11 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ElevatedButton(
+                  style: ButtonStyle(
+                      backgroundColor:
+                          MaterialStateProperty.all<Color>(Color(0xFFD4DBFF)),
+                      foregroundColor: MaterialStateProperty.all<Color>(
+                          Theme.of(context).colorScheme.secondary)),
                   onPressed: () {
                     widget.changeCephAnalysisScreenCallback(
                       CephUploadScreen(widget.changeCephAnalysisScreenCallback),
