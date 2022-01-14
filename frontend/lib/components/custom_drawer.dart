@@ -22,6 +22,7 @@ class CustomDrawer extends StatefulWidget {
 
 class _CustomDrawerState extends State<CustomDrawer> {
   SideBarSelection _drawerSelection = SideBarSelection.dashboard;
+
   @override
   Widget build(BuildContext context) {
     print("in build ${_drawerSelection}");
@@ -40,6 +41,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
+                flex: 1,
                 child: Container(
                   child: Image.asset(
                     "assets/images/profile-photo.png", height: 400,
@@ -51,7 +53,30 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   ),
                 ),
               ),
-              Center(child: Text("Dr. Example"))
+              Expanded(
+                  flex: 1,
+                  child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Dr. Example",
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.secondary,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            "Orthodontist",
+                            style: TextStyle(
+                                color: Colors.grey,
+                                fontSize: 12,
+                                fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      )))
             ],
           )),
           Expanded(

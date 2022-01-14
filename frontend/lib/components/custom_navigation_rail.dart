@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/login.dart';
+import 'package:frontend/screens/my_patients.dart';
 
 class CustomNavigationRail extends StatefulWidget {
   Function changeScreenCallback;
@@ -29,10 +30,10 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
               widget.changeScreenCallback(DashboardScreen());
               break;
             case 1:
-              widget.changeScreenCallback(DashboardScreen());
+              widget.changeScreenCallback(MyPatientsScreen());
               break;
             case 2:
-              widget.changeScreenCallback(DashboardScreen());
+              //widget.changeScreenCallback(DashboardScreen());
               break;
             case 3:
               widget.changeScreenCallback(CephAnalysisScreen());
