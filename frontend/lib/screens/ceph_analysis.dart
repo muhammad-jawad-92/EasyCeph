@@ -1,5 +1,6 @@
 //import 'dart:io';
 import 'dart:html';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -18,27 +19,12 @@ class CephAnalysisScreen extends StatefulWidget {
 }
 
 class _CephAnalysisScreenState extends State<CephAnalysisScreen> {
-  final _imageKey = GlobalKey();
   late DropzoneViewController controller1;
   bool highlighted1 = false;
   String message1 = "";
   String coord = "";
   late Widget currentScreen =
       CephUploadScreen(changeCephAnalysisScreenCallback);
-  Size getImageSize() {
-    // final RenderBox renderBoxImage =
-    //     _imageKey.currentContext?.findRenderObject() as RenderBox;
-    // return renderBoxImage.size;
-    return _imageKey.currentContext!.size!;
-  }
-
-  void coordCallback(Offset offset) {
-    setState(() {
-      coord = offset.toString();
-      print(getImageSize());
-      //print("SIZE of Red: $sizeRed");
-    });
-  }
 
   void changeCephAnalysisScreenCallback(Widget screen) {
     setState(() {
@@ -231,12 +217,255 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width / 10,
               ),
-              ElevatedButton(onPressed: () {}, child: Text('Predict'))
+              ElevatedButton(
+                  onPressed: () {
+                    widget
+                        .changeCephAnalysisScreenCallback(CephResultsScreen());
+                  },
+                  child: Text('Predict'))
             ],
           ),
         )
         //Center(child: Text(coord)),
         //DragObject(coordCallback),
+      ],
+    );
+  }
+}
+
+class CephResultsScreen extends StatefulWidget {
+  const CephResultsScreen({Key? key}) : super(key: key);
+
+  @override
+  _CephResultsScreenState createState() => _CephResultsScreenState();
+}
+
+class _CephResultsScreenState extends State<CephResultsScreen> {
+  String _coord = "";
+  final _imageKey = GlobalKey();
+
+  late Map<String, Offset> landmarks = {
+    '1': randCoord(),
+    '2': randCoord(),
+    '3': randCoord(),
+    '4': randCoord(),
+    '5': randCoord(),
+    '6': randCoord(),
+    '7': randCoord(),
+    '8': randCoord(),
+    '9': randCoord(),
+    '10': randCoord(),
+    '11': randCoord(),
+    '12': randCoord(),
+    '13': randCoord(),
+    '14': randCoord(),
+    '15': randCoord(),
+    '16': randCoord(),
+    '17': randCoord(),
+    '18': randCoord(),
+    '19': randCoord(),
+  };
+
+  Offset randCoord() {
+    return Offset(Random().nextDouble() * 500, Random().nextDouble() * 500);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  void coordCallback(Offset offset) {
+    setState(() {
+      _coord = offset.toString();
+      print(getImageSize());
+      //print("SIZE of Red: $sizeRed");
+    });
+  }
+
+  Size getImageSize() {
+    // final RenderBox renderBoxImage =
+    //     _imageKey.currentContext?.findRenderObject() as RenderBox;
+    // return renderBoxImage.size;
+    //var a = landmarks.entries.iterator.current;
+    return _imageKey.currentContext!.size!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: Stack(
+            children: [
+              Image.asset(
+                'assets/images/ceph.jpg',
+                key: _imageKey,
+                fit: BoxFit.contain,
+              ),
+              Center(child: Text(_coord)),
+              // DragObject(coordCallback, name: "S1", x: 12, y: 50),
+              // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+
+              for (MapEntry<String, Offset> entry in landmarks.entries)
+                DragObject(coordCallback,
+                    name: entry.key, x: entry.value.dx, y: entry.value.dy)
+
+              // landmarks.forEach((name, offset) {
+              //   return DragObject(coordCallback,
+              //       name: name, x: offset.dx, y: offset.dy);
+              // })
+            ],
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 16, 16, 0),
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: DataTable(
+                      columns: const <DataColumn>[
+                        DataColumn(
+                          label: Text(
+                            'No',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Name',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Coordinates',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                      ],
+                      rows: const <DataRow>[
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('1')),
+                            DataCell(Text('Sella Turcica')),
+                            DataCell(Text('19, 25')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('2')),
+                            DataCell(Text('Naison')),
+                            DataCell(Text('200, 500')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('3')),
+                            DataCell(Text('Orbitale')),
+                            DataCell(Text('230, 270')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                        DataRow(
+                          cells: <DataCell>[
+                            DataCell(Text('William')),
+                            DataCell(Text('27')),
+                            DataCell(Text('Associate Professor')),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  flex: 3,
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Wrap(
+                      //crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: MediaQuery.of(context).size.width / 20,
+                      runSpacing: 24,
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {},
+                          child: Text("Export to PDF"),
+                        ),
+                        // Expanded(
+                        //   flex: 1,
+                        //   child: SizedBox(
+                        //       // width: MediaQuery.of(context).size.width / 12,
+                        //       ),
+                        // ),
+                        // SizedBox(
+                        //   height: double.infinity,
+                        // ),
+                        ElevatedButton(
+                          onPressed: () {
+                            print(getImageSize());
+                          },
+                          child: Text("Save"),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

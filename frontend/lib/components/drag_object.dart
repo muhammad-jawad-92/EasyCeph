@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 
 class DragObject extends StatefulWidget {
   Function coordCallback;
-  DragObject(Function this.coordCallback, {Key? key}) : super(key: key);
+  String name;
+  double x;
+  double y;
+  DragObject(Function this.coordCallback,
+      {Key? key, required this.name, required this.x, required this.y})
+      : super(key: key);
 
   @override
   _DragObjectState createState() => _DragObjectState();
@@ -11,8 +16,8 @@ class DragObject extends StatefulWidget {
 class _DragObjectState extends State<DragObject> {
   //double width = 100.0, height = 100.0;
   //Offset position = Offset(0, 0);
-  double _x = 50;
-  double _y = 50;
+  // double _x = 50;
+  // double _y = 50;
   double size = 24;
   final _dragObjectKey = GlobalKey();
   @override
@@ -30,8 +35,8 @@ class _DragObjectState extends State<DragObject> {
       // ),
 
       Positioned(
-        left: _x,
-        top: _y,
+        left: widget.x,
+        top: widget.y,
         child: Draggable(
           child: Stack(alignment: Alignment.center, children: [
             Icon(
@@ -39,7 +44,7 @@ class _DragObjectState extends State<DragObject> {
               color: Colors.green[800],
             ),
             Text(
-              "12",
+              widget.name,
               style: TextStyle(color: Colors.white),
             ),
           ]),
@@ -47,16 +52,20 @@ class _DragObjectState extends State<DragObject> {
             Icons.circle,
             key: _dragObjectKey,
           ),
-          childWhenDragging: Container(),
+          childWhenDragging: Container(
+              // height: 20,
+              // width: 20,
+              // color: Colors.red,
+              ),
           onDragEnd: (dragDetails) {
             RenderBox getBox = context.findRenderObject() as RenderBox;
             var local = getBox.globalToLocal(dragDetails.offset);
             print('local $local');
 
             setState(() {
-              _x = local.dx;
-              _y = local.dy;
-              widget.coordCallback(local);
+              widget.x = local.dx;
+              widget.y = local.dy;
+              //widget.coordCallback(local);
 
               print(
                   "dx: ${dragDetails.offset.dx + size / 2} dy:${dragDetails.offset.dy + size / 2} ");
