@@ -10,6 +10,8 @@ import 'package:frontend/components/custom_appbar.dart';
 import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/drag_object.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
+import 'package:frontend/services/procedures.dart';
+import 'package:screenshot/screenshot.dart';
 
 class CephAnalysisScreen extends StatefulWidget {
   CephAnalysisScreen({Key? key}) : super(key: key);
@@ -243,6 +245,7 @@ class CephResultsScreen extends StatefulWidget {
 class _CephResultsScreenState extends State<CephResultsScreen> {
   String _coord = "";
   final _imageKey = GlobalKey();
+  ScreenshotController screenshotController = ScreenshotController();
 
   late Map<String, Offset> landmarks = {
     '1': randCoord(),
@@ -297,26 +300,29 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
       children: [
         Expanded(
           flex: 1,
-          child: Stack(
-            children: [
-              Image.asset(
-                'assets/images/ceph.jpg',
-                key: _imageKey,
-                fit: BoxFit.contain,
-              ),
-              Center(child: Text(_coord)),
-              // DragObject(coordCallback, name: "S1", x: 12, y: 50),
-              // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+          child: Screenshot(
+            controller: screenshotController,
+            child: Stack(
+              children: [
+                Image.asset(
+                  'assets/images/ceph.jpg',
+                  key: _imageKey,
+                  fit: BoxFit.contain,
+                ),
+                Center(child: Text(_coord)),
+                // DragObject(coordCallback, name: "S1", x: 12, y: 50),
+                // DragObject(coordCallback, name: "S2", x: 12, y: 50),
 
-              for (MapEntry<String, Offset> entry in landmarks.entries)
-                DragObject(coordCallback,
-                    name: entry.key, x: entry.value.dx, y: entry.value.dy)
+                for (MapEntry<String, Offset> entry in landmarks.entries)
+                  DragObject(coordCallback,
+                      name: entry.key, x: entry.value.dx, y: entry.value.dy)
 
-              // landmarks.forEach((name, offset) {
-              //   return DragObject(coordCallback,
-              //       name: name, x: offset.dx, y: offset.dy);
-              // })
-            ],
+                // landmarks.forEach((name, offset) {
+                //   return DragObject(coordCallback,
+                //       name: name, x: offset.dx, y: offset.dy);
+                // })
+              ],
+            ),
           ),
         ),
         Expanded(
@@ -348,84 +354,17 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                           ),
                         ),
                       ],
-                      rows: const <DataRow>[
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('1')),
-                            DataCell(Text('Sella Turcica')),
-                            DataCell(Text('19, 25')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('2')),
-                            DataCell(Text('Naison')),
-                            DataCell(Text('200, 500')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('3')),
-                            DataCell(Text('Orbitale')),
-                            DataCell(Text('230, 270')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
-                        DataRow(
-                          cells: <DataCell>[
-                            DataCell(Text('William')),
-                            DataCell(Text('27')),
-                            DataCell(Text('Associate Professor')),
-                          ],
-                        ),
+                      rows: <DataRow>[
+                        for (MapEntry<String, Offset> entry
+                            in landmarks.entries)
+                          DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(entry.key)),
+                              DataCell(Text('Sella Turcica')),
+                              DataCell(Text(
+                                  '${entry.value.dx.round()}, ${entry.value.dy.round()}')),
+                            ],
+                          ),
                       ],
                     ),
                   ),
@@ -440,7 +379,17 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                       runSpacing: 24,
                       children: [
                         ElevatedButton(
-                          onPressed: () {},
+                          onPressed: () {
+                            screenshotController
+                                .capture(
+                                    pixelRatio:
+                                        MediaQuery.of(context).devicePixelRatio)
+                                .then((cephImageBytes) =>
+                                    generateLandmarksPDF(cephImageBytes!))
+                                .catchError((onError) {
+                              print(onError);
+                            });
+                          },
                           child: Text("Export to PDF"),
                         ),
                         // Expanded(

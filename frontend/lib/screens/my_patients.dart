@@ -142,8 +142,11 @@ class CustomDataSource extends DataTableSource {
             children: [
               IconButton(
                   color: Colors.grey,
-                  onPressed: () {
-                    generateLandmarksPDF();
+                  onPressed: () async {
+                    generateLandmarksPDF(
+                        (await rootBundle.load('assets/images/ceph.jpg'))
+                            .buffer
+                            .asUint8List());
                   },
                   icon: Icon(Icons.download)),
               Text(

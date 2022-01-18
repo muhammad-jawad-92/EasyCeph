@@ -6,7 +6,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'dart:typed_data';
 import 'dart:html' as html;
 
-void generateLandmarksPDF() async {
+void generateLandmarksPDF(Uint8List cephImageBytes) async {
   print(1);
   final pdf = pw.Document();
 
@@ -14,9 +14,11 @@ void generateLandmarksPDF() async {
     (await rootBundle.load('assets/images/logo.png')).buffer.asUint8List(),
   );
 
-  final cephImage = pw.MemoryImage(
-    (await rootBundle.load('assets/images/ceph.jpg')).buffer.asUint8List(),
-  );
+  // final cephImage = pw.MemoryImage(
+  //   (await rootBundle.load('assets/images/ceph.jpg')).buffer.asUint8List(),
+  // );
+
+  final cephImage = pw.MemoryImage(cephImageBytes);
 
   pdf.addPage(pw.Page(
       pageFormat: PdfPageFormat.a4,
