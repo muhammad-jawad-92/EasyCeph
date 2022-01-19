@@ -6,7 +6,9 @@ import 'package:pdf/widgets.dart' as pw;
 import 'dart:typed_data';
 import 'dart:html' as html;
 
-void generateLandmarksPDF(Uint8List cephImageBytes) async {
+void generateLandmarksPDF(
+    {required Uint8List cephImageBytes,
+    required Map<String, List> landmarks}) async {
   print(1);
   final pdf = pw.Document();
 
@@ -52,7 +54,13 @@ void generateLandmarksPDF(Uint8List cephImageBytes) async {
                   pw.Expanded(
                     flex: 1,
                     child: pw.Table.fromTextArray(data: [
-                      ['No', 'Name', 'Info']
+                      ['No', 'Name', 'Coordinates'],
+                      for (MapEntry<String, List> entry in landmarks.entries)
+                        [
+                          entry.key,
+                          entry.value[0],
+                          '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}'
+                        ]
                     ]),
                   ),
                 ]),

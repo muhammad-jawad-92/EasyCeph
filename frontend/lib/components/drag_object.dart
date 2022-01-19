@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 class DragObject extends StatefulWidget {
-  Function coordCallback;
-  String name;
+  Function tableUpdateCallback;
+  String no;
   double x;
   double y;
-  DragObject(Function this.coordCallback,
-      {Key? key, required this.name, required this.x, required this.y})
+  DragObject(Function this.tableUpdateCallback,
+      {Key? key, required this.no, required this.x, required this.y})
       : super(key: key);
 
   @override
@@ -44,7 +44,7 @@ class _DragObjectState extends State<DragObject> {
               color: Colors.green[800],
             ),
             Text(
-              widget.name,
+              widget.no,
               style: TextStyle(color: Colors.white),
             ),
           ]),
@@ -65,7 +65,7 @@ class _DragObjectState extends State<DragObject> {
             setState(() {
               widget.x = local.dx;
               widget.y = local.dy;
-              //widget.coordCallback(local);
+              widget.tableUpdateCallback(widget.no, local);
 
               print(
                   "dx: ${dragDetails.offset.dx + size / 2} dy:${dragDetails.offset.dy + size / 2} ");

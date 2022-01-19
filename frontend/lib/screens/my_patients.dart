@@ -144,9 +144,11 @@ class CustomDataSource extends DataTableSource {
                   color: Colors.grey,
                   onPressed: () async {
                     generateLandmarksPDF(
-                        (await rootBundle.load('assets/images/ceph.jpg'))
-                            .buffer
-                            .asUint8List());
+                        cephImageBytes:
+                            (await rootBundle.load('assets/images/ceph.jpg'))
+                                .buffer
+                                .asUint8List(),
+                        landmarks: {});
                   },
                   icon: Icon(Icons.download)),
               Text(

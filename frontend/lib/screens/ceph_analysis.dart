@@ -247,26 +247,26 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   final _imageKey = GlobalKey();
   ScreenshotController screenshotController = ScreenshotController();
 
-  late Map<String, Offset> landmarks = {
-    '1': randCoord(),
-    '2': randCoord(),
-    '3': randCoord(),
-    '4': randCoord(),
-    '5': randCoord(),
-    '6': randCoord(),
-    '7': randCoord(),
-    '8': randCoord(),
-    '9': randCoord(),
-    '10': randCoord(),
-    '11': randCoord(),
-    '12': randCoord(),
-    '13': randCoord(),
-    '14': randCoord(),
-    '15': randCoord(),
-    '16': randCoord(),
-    '17': randCoord(),
-    '18': randCoord(),
-    '19': randCoord(),
+  late Map<String, List> landmarks = {
+    '1': ['Sella turcica', randCoord()],
+    '2': ['Naison', randCoord()],
+    '3': ['Orbitale', randCoord()],
+    '4': ['Porion', randCoord()],
+    '5': ['Subspinale', randCoord()],
+    '6': ['Supramentale', randCoord()],
+    '7': ['Pogonion', randCoord()],
+    '8': ['Menton', randCoord()],
+    '9': ['Gnathion', randCoord()],
+    '10': ['Gonion', randCoord()],
+    '11': ['Lower incisal incision', randCoord()],
+    '12': ['Upper incisal incision', randCoord()],
+    '13': ['Upper lip', randCoord()],
+    '14': ['Lower lip', randCoord()],
+    '15': ['Subnasale', randCoord()],
+    '16': ['Soft tissue pogonion', randCoord()],
+    '17': ['Posterior nasal spine', randCoord()],
+    '18': ['Anterior nasal spine', randCoord()],
+    '19': ['Articulate', randCoord()],
   };
 
   Offset randCoord() {
@@ -278,11 +278,9 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     super.initState();
   }
 
-  void coordCallback(Offset offset) {
+  void tableUpdateCallback(String no, Offset offset) {
     setState(() {
-      _coord = offset.toString();
-      print(getImageSize());
-      //print("SIZE of Red: $sizeRed");
+      landmarks[no]?[1] = offset;
     });
   }
 
@@ -313,9 +311,9 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                 // DragObject(coordCallback, name: "S1", x: 12, y: 50),
                 // DragObject(coordCallback, name: "S2", x: 12, y: 50),
 
-                for (MapEntry<String, Offset> entry in landmarks.entries)
-                  DragObject(coordCallback,
-                      name: entry.key, x: entry.value.dx, y: entry.value.dy)
+                for (MapEntry<String, List> entry in landmarks.entries)
+                  DragObject(tableUpdateCallback,
+                      no: entry.key, x: entry.value[1].dx, y: entry.value[1].dy)
 
                 // landmarks.forEach((name, offset) {
                 //   return DragObject(coordCallback,
@@ -355,14 +353,13 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                         ),
                       ],
                       rows: <DataRow>[
-                        for (MapEntry<String, Offset> entry
-                            in landmarks.entries)
+                        for (MapEntry<String, List> entry in landmarks.entries)
                           DataRow(
                             cells: <DataCell>[
                               DataCell(Text(entry.key)),
-                              DataCell(Text('Sella Turcica')),
+                              DataCell(Text(entry.value[0])),
                               DataCell(Text(
-                                  '${entry.value.dx.round()}, ${entry.value.dy.round()}')),
+                                  '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
                             ],
                           ),
                       ],
@@ -384,8 +381,9 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                 .capture(
                                     pixelRatio:
                                         MediaQuery.of(context).devicePixelRatio)
-                                .then((cephImageBytes) =>
-                                    generateLandmarksPDF(cephImageBytes!))
+                                .then((cephImageBytes) => generateLandmarksPDF(
+                                    cephImageBytes: cephImageBytes!,
+                                    landmarks: landmarks))
                                 .catchError((onError) {
                               print(onError);
                             });
