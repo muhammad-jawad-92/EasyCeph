@@ -1,8 +1,18 @@
 import 'package:flutter/material.dart';
 
 class DragObject extends StatefulWidget {
-  Function coordCallback;
-  DragObject(Function this.coordCallback, {Key? key}) : super(key: key);
+  Function tableUpdateCallback;
+  String no;
+  double x;
+  double y;
+  double size;
+  DragObject(Function this.tableUpdateCallback,
+      {Key? key,
+      required this.no,
+      required this.x,
+      required this.y,
+      required this.size})
+      : super(key: key);
 
   @override
   _DragObjectState createState() => _DragObjectState();
@@ -11,9 +21,9 @@ class DragObject extends StatefulWidget {
 class _DragObjectState extends State<DragObject> {
   //double width = 100.0, height = 100.0;
   //Offset position = Offset(0, 0);
-  double _x = 50;
-  double _y = 50;
-  double size = 24;
+  // double _x = 50;
+  // double _y = 50;
+  //double size = 24;
   final _dragObjectKey = GlobalKey();
   @override
   void initState() {
@@ -30,42 +40,55 @@ class _DragObjectState extends State<DragObject> {
       // ),
 
       Positioned(
-        left: _x,
-        top: _y,
+        left: widget.x,
+        top: widget.y,
         child: Draggable(
-          child: Stack(alignment: Alignment.center, children: [
-            Icon(
-              Icons.circle,
-              color: Colors.green[800],
-            ),
-            Text(
-              "12",
-              style: TextStyle(color: Colors.white),
-            ),
-          ]),
+          child: Stack(
+              //key: _dragObjectKey,
+              alignment: Alignment.center,
+              children: [
+                Container(),
+                Icon(
+                  Icons.circle,
+                  color: Colors.green[800],
+                  size: widget.size,
+                  key: _dragObjectKey,
+                ),
+                Text(
+                  widget.no,
+                  style: TextStyle(color: Colors.white),
+                ),
+              ]),
           feedback: Icon(
             Icons.circle,
-            key: _dragObjectKey,
+            //key: _dragObjectKey,
           ),
-          childWhenDragging: Container(),
+          childWhenDragging: Container(
+              // height: 20,
+              // width: 20,
+              // color: Colors.red,
+              ),
+          onDragStarted: () {
+            print('Start Size: ${_dragObjectKey.currentContext?.size}');
+          },
           onDragEnd: (dragDetails) {
             RenderBox getBox = context.findRenderObject() as RenderBox;
             var local = getBox.globalToLocal(dragDetails.offset);
             print('local $local');
 
             setState(() {
-              _x = local.dx;
-              _y = local.dy;
-              widget.coordCallback(local);
+              widget.x = local.dx;
+              widget.y = local.dy;
+              widget.tableUpdateCallback(widget.no, local);
 
               print(
-                  "dx: ${dragDetails.offset.dx + size / 2} dy:${dragDetails.offset.dy + size / 2} ");
-              print(dragDetails.offset.dy + size / 2);
+                  "dx: ${dragDetails.offset.dx + widget.size / 2} dy:${dragDetails.offset.dy + widget.size / 2} ");
+              print(dragDetails.offset.dy + widget.size / 2);
               print("small box");
-              final RenderBox renderBoxImage = _dragObjectKey.currentContext
-                  ?.findRenderObject() as RenderBox;
-              print(renderBoxImage.size);
-              // print(_dragObjectKey.currentContext?.size?.width);
+              // final RenderBox renderBoxImage = _dragObjectKey.currentContext
+              //     ?.findRenderObject() as RenderBox;
+              // print(renderBoxImage.size);
+              print('New Size: ${_dragObjectKey.currentContext?.size}');
               // print(_dragObjectKey.currentContext?.size?.height);
             });
           },

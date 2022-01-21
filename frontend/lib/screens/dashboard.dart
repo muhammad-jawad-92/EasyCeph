@@ -43,6 +43,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 //runAlignment: WrapAlignment.center,
                 spacing: MediaQuery.of(context).size.width / 10,
                 //spacing: 10,
+                runSpacing: MediaQuery.of(context).size.width / 15,
                 alignment: WrapAlignment.spaceEvenly,
 
                 children: [

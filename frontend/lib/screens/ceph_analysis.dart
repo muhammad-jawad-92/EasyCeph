@@ -1,5 +1,6 @@
 //import 'dart:io';
 import 'dart:html';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:dotted_border/dotted_border.dart';
@@ -9,6 +10,8 @@ import 'package:frontend/components/custom_appbar.dart';
 import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/drag_object.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
+import 'package:frontend/services/procedures.dart';
+import 'package:screenshot/screenshot.dart';
 
 class CephAnalysisScreen extends StatefulWidget {
   CephAnalysisScreen({Key? key}) : super(key: key);
@@ -18,27 +21,12 @@ class CephAnalysisScreen extends StatefulWidget {
 }
 
 class _CephAnalysisScreenState extends State<CephAnalysisScreen> {
-  final _imageKey = GlobalKey();
   late DropzoneViewController controller1;
   bool highlighted1 = false;
   String message1 = "";
   String coord = "";
   late Widget currentScreen =
       CephUploadScreen(changeCephAnalysisScreenCallback);
-  Size getImageSize() {
-    // final RenderBox renderBoxImage =
-    //     _imageKey.currentContext?.findRenderObject() as RenderBox;
-    // return renderBoxImage.size;
-    return _imageKey.currentContext!.size!;
-  }
-
-  void coordCallback(Offset offset) {
-    setState(() {
-      coord = offset.toString();
-      print(getImageSize());
-      //print("SIZE of Red: $sizeRed");
-    });
-  }
 
   void changeCephAnalysisScreenCallback(Widget screen) {
     setState(() {
@@ -231,7 +219,13 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width / 10,
               ),
-              ElevatedButton(onPressed: () {}, child: Text('Predict'))
+              ElevatedButton(
+                  onPressed: () {
+                    widget.changeCephAnalysisScreenCallback(CephResultsScreen(
+                      imageBytes: widget.imageBytes,
+                    ));
+                  },
+                  child: Text('Predict'))
             ],
           ),
         )
@@ -239,5 +233,228 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
         //DragObject(coordCallback),
       ],
     );
+  }
+}
+
+class CephResultsScreen extends StatefulWidget {
+  Uint8List imageBytes;
+  CephResultsScreen({Key? key, required this.imageBytes}) : super(key: key);
+
+  @override
+  _CephResultsScreenState createState() => _CephResultsScreenState();
+}
+
+class _CephResultsScreenState extends State<CephResultsScreen> {
+  static double dragObjectSize = 24;
+  String _coord = "";
+  final _imageKey = GlobalKey();
+  ScreenshotController screenshotController = ScreenshotController();
+
+  late Map<String, List> landmarks = {
+    '1': ['Sella turcica', randCoord()],
+    '2': ['Naison', randCoord()],
+    '3': ['Orbitale', randCoord()],
+    '4': ['Porion', randCoord()],
+    '5': ['Subspinale', randCoord()],
+    '6': ['Supramentale', randCoord()],
+    '7': ['Pogonion', randCoord()],
+    '8': ['Menton', randCoord()],
+    '9': ['Gnathion', randCoord()],
+    '10': ['Gonion', randCoord()],
+    '11': ['Lower incisal incision', randCoord()],
+    '12': ['Upper incisal incision', randCoord()],
+    '13': ['Upper lip', randCoord()],
+    '14': ['Lower lip', randCoord()],
+    '15': ['Subnasale', randCoord()],
+    '16': ['Soft tissue pogonion', randCoord()],
+    '17': ['Posterior nasal spine', randCoord()],
+    '18': ['Anterior nasal spine', randCoord()],
+    '19': ['Articulate', randCoord()],
+  };
+
+  Offset randCoord() {
+    return Offset(Random().nextDouble() * 500, Random().nextDouble() * 500);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  void tableUpdateCallback(String no, Offset offset) {
+    setState(() {
+      landmarks[no]?[1] = offset;
+    });
+  }
+
+  Size getImageSize() {
+    // final RenderBox renderBoxImage =
+    //     _imageKey.currentContext?.findRenderObject() as RenderBox;
+    // return renderBoxImage.size;
+    //var a = landmarks.entries.iterator.current;
+    return _imageKey.currentContext!.size!;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          flex: 1,
+          child: Screenshot(
+            controller: screenshotController,
+            child: Stack(
+              children: [
+                Image.memory(
+                  widget.imageBytes,
+                  key: _imageKey,
+                  fit: BoxFit.contain,
+                ),
+                Center(child: Text(_coord)),
+                // DragObject(coordCallback, name: "S1", x: 12, y: 50),
+                // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+
+                CustomPaint(
+                  child: Container(),
+                  painter: ShapePainter(
+                      landmarks: landmarks, dragObjectSize: dragObjectSize),
+                ),
+
+                for (MapEntry<String, List> entry in landmarks.entries)
+                  DragObject(tableUpdateCallback,
+                      no: entry.key,
+                      x: entry.value[1].dx,
+                      y: entry.value[1].dy,
+                      size: dragObjectSize),
+
+                // landmarks.forEach((name, offset) {
+                //   return DragObject(coordCallback,
+                //       name: name, x: offset.dx, y: offset.dy);
+                // })
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          flex: 1,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(0, 16, 16, 0),
+            child: Column(
+              children: [
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: DataTable(
+                      columns: const <DataColumn>[
+                        DataColumn(
+                          label: Text(
+                            'No',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Name',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                        DataColumn(
+                          label: Text(
+                            'Coordinates',
+                            style: TextStyle(fontStyle: FontStyle.italic),
+                          ),
+                        ),
+                      ],
+                      rows: <DataRow>[
+                        for (MapEntry<String, List> entry in landmarks.entries)
+                          DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(entry.key)),
+                              DataCell(Text(entry.value[0])),
+                              DataCell(Text(
+                                  '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
+                            ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  flex: 3,
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Wrap(
+                      //crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: MediaQuery.of(context).size.width / 20,
+                      runSpacing: 24,
+                      children: [
+                        ElevatedButton(
+                          onPressed: () {
+                            screenshotController
+                                .capture(
+                                    pixelRatio:
+                                        MediaQuery.of(context).devicePixelRatio)
+                                .then((cephImageBytes) => generateLandmarksPDF(
+                                    cephImageBytes: cephImageBytes!,
+                                    landmarks: landmarks))
+                                .catchError((onError) {
+                              print(onError);
+                            });
+                          },
+                          child: Text("Export to PDF"),
+                        ),
+                        // Expanded(
+                        //   flex: 1,
+                        //   child: SizedBox(
+                        //       // width: MediaQuery.of(context).size.width / 12,
+                        //       ),
+                        // ),
+                        // SizedBox(
+                        //   height: double.infinity,
+                        // ),
+                        ElevatedButton(
+                          onPressed: () {
+                            print(getImageSize());
+                          },
+                          child: Text("Save"),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ShapePainter extends CustomPainter {
+  Map<String, List> landmarks;
+  double dragObjectSize;
+  ShapePainter({required this.landmarks, required this.dragObjectSize});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var paint = Paint()
+      ..color = Colors.red
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+
+    Offset startingPoint = landmarks['1']?[1]; //Offset(0, size.height / 2);
+    //startingPoint.translate(12, 12);
+    Offset endingPoint =
+        landmarks['2']?[1]; //Offset(size.width, size.height / 2);
+
+    canvas.drawLine(
+        startingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+        endingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+        paint);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) {
+    return false;
   }
 }
