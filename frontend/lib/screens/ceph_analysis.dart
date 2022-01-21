@@ -221,8 +221,9 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
               ),
               ElevatedButton(
                   onPressed: () {
-                    widget
-                        .changeCephAnalysisScreenCallback(CephResultsScreen());
+                    widget.changeCephAnalysisScreenCallback(CephResultsScreen(
+                      imageBytes: widget.imageBytes,
+                    ));
                   },
                   child: Text('Predict'))
             ],
@@ -236,7 +237,8 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 }
 
 class CephResultsScreen extends StatefulWidget {
-  const CephResultsScreen({Key? key}) : super(key: key);
+  Uint8List imageBytes;
+  CephResultsScreen({Key? key, required this.imageBytes}) : super(key: key);
 
   @override
   _CephResultsScreenState createState() => _CephResultsScreenState();
@@ -303,8 +305,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
             controller: screenshotController,
             child: Stack(
               children: [
-                Image.asset(
-                  'assets/images/ceph.jpg',
+                Image.memory(
+                  widget.imageBytes,
                   key: _imageKey,
                   fit: BoxFit.contain,
                 ),
