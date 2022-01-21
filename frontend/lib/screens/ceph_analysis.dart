@@ -243,6 +243,7 @@ class CephResultsScreen extends StatefulWidget {
 }
 
 class _CephResultsScreenState extends State<CephResultsScreen> {
+  static double dragObjectSize = 24;
   String _coord = "";
   final _imageKey = GlobalKey();
   ScreenshotController screenshotController = ScreenshotController();
@@ -311,9 +312,18 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                 // DragObject(coordCallback, name: "S1", x: 12, y: 50),
                 // DragObject(coordCallback, name: "S2", x: 12, y: 50),
 
+                CustomPaint(
+                  child: Container(),
+                  painter: ShapePainter(
+                      landmarks: landmarks, dragObjectSize: dragObjectSize),
+                ),
+
                 for (MapEntry<String, List> entry in landmarks.entries)
                   DragObject(tableUpdateCallback,
-                      no: entry.key, x: entry.value[1].dx, y: entry.value[1].dy)
+                      no: entry.key,
+                      x: entry.value[1].dx,
+                      y: entry.value[1].dy,
+                      size: dragObjectSize),
 
                 // landmarks.forEach((name, offset) {
                 //   return DragObject(coordCallback,
@@ -415,5 +425,34 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
         ),
       ],
     );
+  }
+}
+
+class ShapePainter extends CustomPainter {
+  Map<String, List> landmarks;
+  double dragObjectSize;
+  ShapePainter({required this.landmarks, required this.dragObjectSize});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    var paint = Paint()
+      ..color = Colors.red
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+
+    Offset startingPoint = landmarks['1']?[1]; //Offset(0, size.height / 2);
+    //startingPoint.translate(12, 12);
+    Offset endingPoint =
+        landmarks['2']?[1]; //Offset(size.width, size.height / 2);
+
+    canvas.drawLine(
+        startingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+        endingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+        paint);
+  }
+
+  @override
+  bool shouldRepaint(CustomPainter oldDelegate) {
+    return false;
   }
 }
