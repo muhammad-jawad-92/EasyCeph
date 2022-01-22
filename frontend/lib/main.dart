@@ -1,7 +1,7 @@
 //import 'dart:ffi';
 
 import 'package:frontend/screens/dashboard.dart';
-import 'package:frontend/screens/login.dart';
+import 'package:frontend/screens/signin.dart';
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/auth.dart';
@@ -39,20 +39,27 @@ class MyApp extends StatelessWidget {
           scaffoldBackgroundColor: Colors.grey[50],
           //buttonTheme: ButtonThemeData(buttonColor: Color(0x0000000)),
           elevatedButtonTheme: ElevatedButtonThemeData(
+            style: ButtonStyle(
+              minimumSize: MaterialStateProperty.all<Size>(Size(150, 50)),
+              shape: MaterialStateProperty.all<RoundedRectangleBorder>(
+                  RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(10.0),
+              )),
+              elevation: MaterialStateProperty.all<double>(0),
+              backgroundColor: MaterialStateProperty.all<Color>(
+                Color(0xFF4F61CA),
+              ),
+            ),
+          ),
+          textButtonTheme: TextButtonThemeData(
               style: ButtonStyle(
-            minimumSize: MaterialStateProperty.all<Size>(Size(150, 50)),
-            shape: MaterialStateProperty.all<RoundedRectangleBorder>(
-                RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(10.0),
-            )),
-            elevation: MaterialStateProperty.all<double>(0),
-            backgroundColor: MaterialStateProperty.all<Color>(
+            foregroundColor: MaterialStateProperty.all<Color>(
               Color(0xFF4F61CA),
             ),
           ))),
 
       //home: MyHomePage(title: 'Flutter Demo Home Page'),
-      home: TemplateScreen(),
+      home: SigninScreen(),
       // initialRoute: '/home',
       // routes: {
       //   // When navigating to the "/" route, build the FirstScreen widget.
