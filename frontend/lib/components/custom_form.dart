@@ -38,10 +38,13 @@ class _CustomFormState extends State<CustomForm> {
           key: _formKey,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 48),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: widget.children,
+            child: Center(
+              child: ListView(
+                shrinkWrap: true,
+                // crossAxisAlignment: CrossAxisAlignment.stretch,
+                // mainAxisAlignment: MainAxisAlignment.center,
+                children: widget.children,
+              ),
             ),
           ),
         ),

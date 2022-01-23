@@ -4,6 +4,7 @@ import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/constants.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:flutter/material.dart';
+import 'package:frontend/screens/register.dart';
 import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/procedures.dart';
 //import 'package:blog_frontend/services/networking.dart' as networking;
@@ -57,6 +58,9 @@ class SigninScreenState extends State<SigninScreen> {
                   : scrWidth(context),
           children: [
             Image.asset('assets/images/logo.png'),
+            SizedBox(
+              height: 16,
+            ),
             CustomTextFormField(
               hintText: 'Email',
               validator: (value) {
@@ -107,7 +111,18 @@ class SigninScreenState extends State<SigninScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text("Don't have an account?"),
-                TextButton(onPressed: () {}, child: Text("Register now"))
+                TextButton(
+                    onPressed: () {
+                      Navigator.pushReplacement(
+                        context,
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation1, animation2) =>
+                              RegisterScreen(),
+                          transitionDuration: Duration.zero,
+                        ),
+                      );
+                    },
+                    child: Text("Register now"))
               ],
             )
           ],
