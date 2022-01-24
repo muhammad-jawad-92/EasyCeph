@@ -27,7 +27,7 @@ class SigninScreenState extends State<SigninScreen> {
   //
   // Note: This is a GlobalKey<FormState>,
   // not a GlobalKey<MyCustomFormState>.
-  final _formKey = GlobalKey<FormState>();
+  final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
 
@@ -46,6 +46,7 @@ class SigninScreenState extends State<SigninScreen> {
     return Scaffold(
       body: Center(
         child: CustomForm(
+          formKey: formKey,
           height: isDesktopSize(context)
               ? scrHeight(context) * 0.66
               : isTabletSize(context)
@@ -62,10 +63,11 @@ class SigninScreenState extends State<SigninScreen> {
               height: 16,
             ),
             CustomTextFormField(
+              controller: emailController,
               hintText: 'Email',
               validator: (value) {
                 if (value == null || value.isEmpty) {
-                  return 'Please enter some text';
+                  return 'Please enter an email address';
                 }
 
                 if (!RegExp(
@@ -81,9 +83,16 @@ class SigninScreenState extends State<SigninScreen> {
               height: 16,
             ),
             CustomTextFormField(
+              controller: passwordController,
               hintText: 'Password',
               enableVisibilityButton: true,
               obscureText: true,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter a password';
+                }
+                return null;
+              },
             ),
             SizedBox(
               width: double.infinity,
@@ -93,7 +102,7 @@ class SigninScreenState extends State<SigninScreen> {
               child: ElevatedButton(
                 onPressed: () async {
                   // // Validate returns true if the form is valid, or false otherwise.
-                  if (_formKey.currentState!.validate()) {
+                  if (formKey.currentState!.validate()) {
                     Navigator.pushReplacement(
                       context,
                       PageRouteBuilder(

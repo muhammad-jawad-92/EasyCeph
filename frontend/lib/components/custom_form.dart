@@ -8,12 +8,14 @@ class CustomForm extends StatefulWidget {
   List<Widget> children;
   double height;
   double width;
+  GlobalKey<FormState> formKey;
 
   CustomForm(
       {Key? key,
       required this.children,
       required this.height,
-      required this.width})
+      required this.width,
+      required this.formKey})
       : super(key: key);
 
   @override
@@ -21,7 +23,7 @@ class CustomForm extends StatefulWidget {
 }
 
 class _CustomFormState extends State<CustomForm> {
-  final _formKey = GlobalKey<FormState>();
+  //final _formKey = GlobalKey<FormState>();
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -35,7 +37,7 @@ class _CustomFormState extends State<CustomForm> {
         elevation: 10,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         child: Form(
-          key: _formKey,
+          key: widget.formKey,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: 48),
             child: Center(
