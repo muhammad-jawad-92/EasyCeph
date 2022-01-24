@@ -3,7 +3,7 @@ import 'package:frontend/components/custom_body.dart';
 import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/custom_navigation_rail.dart';
 import 'package:frontend/components/drag_object.dart';
-import 'package:frontend/screens/login.dart';
+import 'package:frontend/screens/signin.dart';
 import 'package:flutter/material.dart';
 
 class DashboardScreen extends StatefulWidget {

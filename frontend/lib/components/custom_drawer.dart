@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
-import 'package:frontend/screens/login.dart';
+import 'package:frontend/screens/signin.dart';
 import 'package:frontend/constants.dart';
 import 'package:frontend/screens/my_patients.dart';
 
@@ -189,7 +189,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                 context,
                 PageRouteBuilder(
                   pageBuilder: (context, animation1, animation2) =>
-                      LoginScreen(),
+                      SigninScreen(),
                   transitionDuration: Duration.zero,
                 ),
               );

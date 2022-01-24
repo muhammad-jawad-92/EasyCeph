@@ -131,3 +131,21 @@ generatePatientsPDF() async {
   html.document.body?.children.add(anchor);
   anchor.click();
 }
+
+double scrHeight(BuildContext context) {
+  return MediaQuery.of(context).size.height;
+}
+
+double scrWidth(BuildContext context) {
+  return MediaQuery.of(context).size.width;
+}
+
+bool isMobileSize(BuildContext context) =>
+    MediaQuery.of(context).size.width < 550;
+
+bool isTabletSize(BuildContext context) =>
+    MediaQuery.of(context).size.width < 900 &&
+    MediaQuery.of(context).size.width >= 650;
+
+bool isDesktopSize(BuildContext context) =>
+    MediaQuery.of(context).size.width >= 900;
