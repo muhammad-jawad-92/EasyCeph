@@ -14,13 +14,14 @@ final GlobalKey<NavigatorState> navigatorKey = new GlobalKey<NavigatorState>();
 
 class MyApp extends StatelessWidget {
   // This widget is the root of your application.
+  final ThemeData theme = ThemeData();
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'EasyCeph',
       navigatorKey: navigatorKey,
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
+      theme: theme.copyWith(
         // This is the theme of your application.
         //
         // Try running your application with "flutter run". You'll see the
@@ -32,8 +33,19 @@ class MyApp extends StatelessWidget {
         // is not restarted.
         //primarySwatch: Colors.deepPurple,
         //primarySwatch: Color(0xFF4F61CA),
-        primaryColor: Colors.white,
-        accentColor: Color(0xFF4F61CA),
+        //primaryColor: Colors.white,
+        colorScheme: theme.colorScheme.copyWith(
+          primary: Color(0xFF4F61CA),
+          //onPrimary: Color(0xFF4F61CA),
+          //secondary: Color(0xFF4F61CA),
+
+          // background: Colors.red,
+          // surface: Colors.red,
+          // onSurface: Colors.red,
+          // onBackground: Colors.red,
+          //onSurface: Colors.green, // body text color
+        ),
+
         //backgroundColor: Colors.white,
         canvasColor: Colors.white, // includes drawer background color
         scaffoldBackgroundColor: Colors.grey[50],

@@ -64,7 +64,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           Text(
                             "Dr. Example",
                             style: TextStyle(
-                                color: Theme.of(context).colorScheme.secondary,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 24,
                                 fontWeight: FontWeight.bold),
                           ),
@@ -83,10 +83,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
             child: Column(
               children: [
                 ListTileTheme(
-                  textColor: Theme.of(context).accentColor,
-                  iconColor: Theme.of(context).accentColor,
+                  textColor: Theme.of(context).colorScheme.primary,
+                  iconColor: Theme.of(context).colorScheme.primary,
                   selectedColor: Colors.white,
-                  selectedTileColor: Theme.of(context).accentColor,
+                  selectedTileColor: Theme.of(context).colorScheme.primary,
                   child: ListTile(
                     leading: Icon(Icons.window),
                     title: Text('Home'),
@@ -110,10 +110,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   ),
                 ),
                 ListTileTheme(
-                  textColor: Theme.of(context).accentColor,
-                  iconColor: Theme.of(context).accentColor,
+                  textColor: Theme.of(context).colorScheme.primary,
+                  iconColor: Theme.of(context).colorScheme.primary,
                   selectedColor: Colors.white,
-                  selectedTileColor: Theme.of(context).accentColor,
+                  selectedTileColor: Theme.of(context).colorScheme.primary,
                   child: ListTile(
                     selected: _drawerSelection == SideBarSelection.myPatients,
                     leading: Icon(Icons.account_circle_outlined),
@@ -137,10 +137,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   ),
                 ),
                 ListTileTheme(
-                  textColor: Theme.of(context).accentColor,
-                  iconColor: Theme.of(context).accentColor,
+                  textColor: Theme.of(context).colorScheme.primary,
+                  iconColor: Theme.of(context).colorScheme.primary,
                   selectedColor: Colors.white,
-                  selectedTileColor: Theme.of(context).accentColor,
+                  selectedTileColor: Theme.of(context).colorScheme.primary,
                   child: ListTile(
                     leading: Icon(Icons.people),
                     title: Text('Patients Directory'),
@@ -154,10 +154,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   ),
                 ),
                 ListTileTheme(
-                  textColor: Theme.of(context).accentColor,
-                  iconColor: Theme.of(context).accentColor,
+                  textColor: Theme.of(context).colorScheme.primary,
+                  iconColor: Theme.of(context).colorScheme.primary,
                   selectedColor: Colors.white,
-                  selectedTileColor: Theme.of(context).accentColor,
+                  selectedTileColor: Theme.of(context).colorScheme.primary,
                   child: ListTile(
                     leading: Icon(Icons.assessment),
                     title: Text('Ceph Analysis'),
@@ -182,10 +182,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
             ),
           ),
           ListTileTheme(
-            textColor: Theme.of(context).accentColor,
-            iconColor: Theme.of(context).accentColor,
+            textColor: Theme.of(context).colorScheme.primary,
+            iconColor: Theme.of(context).colorScheme.primary,
             selectedColor: Colors.white,
-            selectedTileColor: Theme.of(context).accentColor,
+            selectedTileColor: Theme.of(context).colorScheme.primary,
             child: ListTile(
               leading: Icon(Icons.logout),
               title: Text('Logout'),

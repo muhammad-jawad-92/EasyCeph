@@ -147,9 +147,9 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                       ),
                       Text('Or'),
                       TextButton(
-                        style: ButtonStyle(
-                            foregroundColor: MaterialStateProperty.all<Color>(
-                                Theme.of(context).colorScheme.secondary)),
+                        // style: ButtonStyle(
+                        //     foregroundColor: MaterialStateProperty.all<Color>(
+                        //         Theme.of(context).colorScheme.secondary)),
                         onPressed: () async {
                           FilePickerResult? result =
                               await FilePicker.platform.pickFiles(
@@ -206,10 +206,11 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
             children: [
               ElevatedButton(
                   style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all<Color>(Color(0xFFD4DBFF)),
-                      foregroundColor: MaterialStateProperty.all<Color>(
-                          Theme.of(context).colorScheme.secondary)),
+                    backgroundColor:
+                        MaterialStateProperty.all<Color>(Color(0xFFD4DBFF)),
+                    foregroundColor: MaterialStateProperty.all<Color>(
+                        Theme.of(context).colorScheme.primary),
+                  ),
                   onPressed: () {
                     widget.changeCephAnalysisScreenCallback(
                       CephUploadScreen(widget.changeCephAnalysisScreenCallback),

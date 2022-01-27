@@ -18,8 +18,10 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   @override
   Widget build(BuildContext context) {
     return NavigationRail(
-      selectedIconTheme: IconThemeData(color: Theme.of(context).accentColor),
-      selectedLabelTextStyle: TextStyle(color: Theme.of(context).accentColor),
+      // selectedIconTheme:
+      //     IconThemeData(color: Theme.of(context).colorScheme.primary),
+      // selectedLabelTextStyle:
+      //     TextStyle(color: Theme.of(context).colorScheme.primary),
       selectedIndex: _selectedIndex,
       onDestinationSelected: (int index) {
         setState(() {

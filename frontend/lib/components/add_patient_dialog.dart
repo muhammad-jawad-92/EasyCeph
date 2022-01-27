@@ -75,8 +75,10 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
                 initialDatePickerMode: DatePickerMode.year,
               );
 
-              ageController.text =
-                  DateFormat("dd-MM-yyyy").format(selectedDate!);
+              if (selectedDate != null) {
+                ageController.text =
+                    DateFormat("dd-MM-yyyy").format(selectedDate);
+              }
             },
             validator: (value) {
               if (value == null || value.isEmpty) {

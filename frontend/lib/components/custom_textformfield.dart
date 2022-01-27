@@ -39,7 +39,7 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
           hintText: widget.hintText,
           suffixIcon: widget.enableVisibilityButton
               ? IconButton(
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: Theme.of(context).colorScheme.primary,
                   //focusColor: Theme.of(context).colorScheme.secondary,
                   onPressed: () {
                     setState(() {

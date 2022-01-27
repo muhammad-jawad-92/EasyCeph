@@ -35,9 +35,6 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 width: MediaQuery.of(context).size.width / 30,
               ),
               ElevatedButton(
-                  style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all<Color>(Color(0xFFD4DBFF))),
                   onPressed: () {
                     showDialog<String>(
                         context: context,
@@ -45,7 +42,6 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                   },
                   child: Text(
                     "Add Patient",
-                    style: TextStyle(color: Theme.of(context).accentColor),
                   )),
               SizedBox(
                 width: MediaQuery.of(context).size.width / 30,
@@ -54,11 +50,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 onPressed: () {
                   generatePatientsPDF();
                 },
-                child: Text("Download PDF",
-                    style: TextStyle(color: Theme.of(context).accentColor)),
-                style: ButtonStyle(
-                    backgroundColor:
-                        MaterialStateProperty.all<Color>(Color(0xFFD4DBFF))),
+                child: Text(
+                  "Download PDF",
+                ),
               ),
             ],
           ),

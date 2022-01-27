@@ -29,7 +29,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               "Good Morning, Dr. Example",
               style: TextStyle(
                   fontSize: 30,
-                  color: Theme.of(context).accentColor,
+                  color: Theme.of(context).colorScheme.primary,
                   fontWeight: FontWeight.bold),
             ),
           ),
