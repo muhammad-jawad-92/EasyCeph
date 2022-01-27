@@ -181,19 +181,25 @@ class _CustomDrawerState extends State<CustomDrawer> {
               ],
             ),
           ),
-          ListTile(
-            leading: Icon(Icons.logout),
-            title: Text('Logout'),
-            onTap: () {
-              Navigator.pushReplacement(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, animation1, animation2) =>
-                      SigninScreen(),
-                  transitionDuration: Duration.zero,
-                ),
-              );
-            },
+          ListTileTheme(
+            textColor: Theme.of(context).accentColor,
+            iconColor: Theme.of(context).accentColor,
+            selectedColor: Colors.white,
+            selectedTileColor: Theme.of(context).accentColor,
+            child: ListTile(
+              leading: Icon(Icons.logout),
+              title: Text('Logout'),
+              onTap: () {
+                Navigator.pushReplacement(
+                  context,
+                  PageRouteBuilder(
+                    pageBuilder: (context, animation1, animation2) =>
+                        SigninScreen(),
+                    transitionDuration: Duration.zero,
+                  ),
+                );
+              },
+            ),
           ),
         ],
       ),

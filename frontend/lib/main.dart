@@ -61,7 +61,7 @@ class MyApp extends StatelessWidget {
       ),
 
       //home: MyHomePage(title: 'Flutter Demo Home Page'),
-      home: SigninScreen(),
+      home: TemplateScreen(),
       // initialRoute: '/home',
       // routes: {
       //   // When navigating to the "/" route, build the FirstScreen widget.
