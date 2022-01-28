@@ -27,13 +27,15 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          flex: 1,
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
+          child: Wrap(
+            //runAlignment: WrapAlignment.center,
+            runSpacing: 16,
             children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width / 30,
-              ),
+              // SizedBox(
+              //   width: MediaQuery.of(context).size.width / 30,
+              // ),
               ElevatedButton(
                   onPressed: () {
                     showDialog<String>(
@@ -75,7 +77,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                   DataColumn(label: Text('Status')),
                   DataColumn(label: Text('Actions')),
                 ],
-                rowsPerPage: 4,
+                rowsPerPage: 5,
                 // actions: [
                 //   IconButton(onPressed: () {}, icon: Icon())
                 // ],
@@ -118,43 +120,49 @@ class CustomDataSource extends DataTableSource {
       DataCell(Text(_data[index]["status"].toString())),
       DataCell(Row(
         children: [
-          Column(
-            children: [
-              IconButton(
-                  color: Colors.grey,
-                  onPressed: () {
-                    showDialog<String>(
-                        context: context!,
-                        builder: (BuildContext context) => LandmarksDialog());
-                  },
-                  icon: Icon(Icons.find_in_page_outlined)),
-              Text(
-                "View Landmarks",
-                style: TextStyle(fontSize: 10),
-              )
-            ],
+          FittedBox(
+            fit: BoxFit.contain,
+            child: Column(
+              children: [
+                IconButton(
+                    color: Colors.grey,
+                    onPressed: () {
+                      showDialog<String>(
+                          context: context!,
+                          builder: (BuildContext context) => LandmarksDialog());
+                    },
+                    icon: Icon(Icons.find_in_page_outlined)),
+                Text(
+                  "View Landmarks",
+                  style: TextStyle(fontSize: 10),
+                )
+              ],
+            ),
           ),
           SizedBox(
             width: 12,
           ),
-          Column(
-            children: [
-              IconButton(
-                  color: Colors.grey,
-                  onPressed: () async {
-                    generateLandmarksPDF(
-                        cephImageBytes:
-                            (await rootBundle.load('assets/images/ceph.jpg'))
-                                .buffer
-                                .asUint8List(),
-                        landmarks: {});
-                  },
-                  icon: Icon(Icons.download)),
-              Text(
-                "Download",
-                style: TextStyle(fontSize: 10),
-              )
-            ],
+          FittedBox(
+            fit: BoxFit.contain,
+            child: Column(
+              children: [
+                IconButton(
+                    color: Colors.grey,
+                    onPressed: () async {
+                      generateLandmarksPDF(
+                          cephImageBytes:
+                              (await rootBundle.load('assets/images/ceph.jpg'))
+                                  .buffer
+                                  .asUint8List(),
+                          landmarks: {});
+                    },
+                    icon: Icon(Icons.download)),
+                Text(
+                  "Download",
+                  style: TextStyle(fontSize: 10),
+                )
+              ],
+            ),
           ),
         ],
       ))
