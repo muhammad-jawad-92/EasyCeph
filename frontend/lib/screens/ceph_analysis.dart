@@ -130,42 +130,47 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                       });
                     },
                   ),
-                  Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(message1),
-                      Container(
-                        decoration: BoxDecoration(
-                            image: DecorationImage(
-                                image: AssetImage(
-                                    'assets/images/upload-icon.png'))),
-                      ),
-                      Image.asset('assets/images/upload-icon.png'),
-                      Text(
-                        'Drag and drop your file here',
-                        style: TextStyle(height: 3.5),
-                      ),
-                      Text('Or'),
-                      TextButton(
-                        // style: ButtonStyle(
-                        //     foregroundColor: MaterialStateProperty.all<Color>(
-                        //         Theme.of(context).colorScheme.secondary)),
-                        onPressed: () async {
-                          FilePickerResult? result =
-                              await FilePicker.platform.pickFiles(
-                            type: FileType.custom,
-                            allowedExtensions: ['jpg', 'png'],
-                          );
-                          Uint8List? imageBytes = result?.files.first.bytes;
+                  Center(
+                    child: FittedBox(
+                      fit: BoxFit.contain,
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(message1),
+                          Container(
+                            decoration: BoxDecoration(
+                                image: DecorationImage(
+                                    image: AssetImage(
+                                        'assets/images/upload-icon.png'))),
+                          ),
+                          Image.asset('assets/images/upload-icon.png'),
+                          Text(
+                            'Drag and drop your file here',
+                            style: TextStyle(height: 3.5),
+                          ),
+                          Text('Or'),
+                          TextButton(
+                            // style: ButtonStyle(
+                            //     foregroundColor: MaterialStateProperty.all<Color>(
+                            //         Theme.of(context).colorScheme.secondary)),
+                            onPressed: () async {
+                              FilePickerResult? result =
+                                  await FilePicker.platform.pickFiles(
+                                type: FileType.custom,
+                                allowedExtensions: ['jpg', 'png'],
+                              );
+                              Uint8List? imageBytes = result?.files.first.bytes;
 
-                          widget.changeCephAnalysisScreenCallback(
-                              CephPredictScreen(
-                                  widget.changeCephAnalysisScreenCallback,
-                                  imageBytes: imageBytes!));
-                        },
-                        child: const Text('Browse File'),
+                              widget.changeCephAnalysisScreenCallback(
+                                  CephPredictScreen(
+                                      widget.changeCephAnalysisScreenCallback,
+                                      imageBytes: imageBytes!));
+                            },
+                            child: const Text('Browse File'),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ],
               ),
@@ -201,8 +206,9 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
         ),
         Expanded(
           flex: 1,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          child: Wrap(
+            //mainAxisAlignment: MainAxisAlignment.center,
+            runSpacing: 16,
             children: [
               ElevatedButton(
                   style: ButtonStyle(
@@ -217,9 +223,9 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                     );
                   },
                   child: Text('Back')),
-              SizedBox(
-                width: MediaQuery.of(context).size.width / 10,
-              ),
+              // SizedBox(
+              //   width: MediaQuery.of(context).size.width / 10,
+              // ),
               ElevatedButton(
                   onPressed: () {
                     widget.changeCephAnalysisScreenCallback(CephResultsScreen(
