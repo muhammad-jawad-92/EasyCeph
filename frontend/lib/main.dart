@@ -48,7 +48,7 @@ class MyApp extends StatelessWidget {
 
         //backgroundColor: Colors.white,
         canvasColor: Colors.white, // includes drawer background color
-        scaffoldBackgroundColor: Colors.grey[50],
+        //scaffoldBackgroundColor: Colors.grey[50],
         //buttonTheme: ButtonThemeData(buttonColor: Color(0x0000000)),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ButtonStyle(
