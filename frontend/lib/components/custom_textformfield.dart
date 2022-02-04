@@ -10,6 +10,7 @@ class CustomTextFormField extends StatefulWidget {
   TextEditingController? controller;
   String? Function(String?)? validator;
   bool enableVisibilityButton;
+  void Function()? onTap;
 
   CustomTextFormField(
       {Key? key,
@@ -17,7 +18,8 @@ class CustomTextFormField extends StatefulWidget {
       this.obscureText = false,
       this.controller,
       this.validator,
-      this.enableVisibilityButton = false})
+      this.enableVisibilityButton = false,
+      this.onTap})
       : super(key: key);
 
   @override
@@ -31,12 +33,13 @@ class _CustomTextFormFieldState extends State<CustomTextFormField> {
     return TextFormField(
       controller: widget.controller,
       obscureText: widget.obscureText,
+      onTap: widget.onTap,
 
       decoration: InputDecoration(
           hintText: widget.hintText,
           suffixIcon: widget.enableVisibilityButton
               ? IconButton(
-                  color: Theme.of(context).colorScheme.secondary,
+                  color: Theme.of(context).colorScheme.primary,
                   //focusColor: Theme.of(context).colorScheme.secondary,
                   onPressed: () {
                     setState(() {

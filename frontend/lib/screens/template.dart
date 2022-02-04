@@ -33,9 +33,10 @@ class _TemplateScreenState extends State<TemplateScreen> {
       body: CustomBody(
         //sidebarOpen: _sidebarOpen,
         sidebar: this._sidebarOpen
-            ? Expanded(
-                flex: 0, child: CustomNavigationRail(this.changeScreenCallback))
-            : CustomDrawer(this.changeScreenCallback),
+            ? CustomDrawer(this.changeScreenCallback)
+            : Expanded(
+                flex: 0,
+                child: CustomNavigationRail(this.changeScreenCallback)),
         body: this.body,
       ),
     );

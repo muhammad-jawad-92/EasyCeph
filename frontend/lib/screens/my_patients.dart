@@ -1,15 +1,13 @@
-//import 'dart:io';
-import 'dart:html';
-import 'dart:math';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:frontend/components/add_patient_dialog.dart';
+import 'package:frontend/components/custom_form.dart';
+import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/components/landmarks_dialog.dart';
+import 'package:frontend/screens/signin.dart';
+import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/procedures.dart';
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
-import 'dart:typed_data';
-import 'dart:html' as html;
+import 'package:intl/intl.dart';
 
 class MyPatientsScreen extends StatefulWidget {
   const MyPatientsScreen({Key? key}) : super(key: key);
@@ -20,27 +18,32 @@ class MyPatientsScreen extends StatefulWidget {
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
   CustomDataSource _dataTableSource = CustomDataSource();
+
+  /* dropDownValue must be initialized with null to display the hint text */
+
   @override
   Widget build(BuildContext context) {
     _dataTableSource.setContext(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          flex: 1,
-          child: Row(
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 0, 16),
+          child: Wrap(
+            //runAlignment: WrapAlignment.center,
+            runSpacing: 16,
             children: [
-              SizedBox(
-                width: MediaQuery.of(context).size.width / 30,
-              ),
+              // SizedBox(
+              //   width: MediaQuery.of(context).size.width / 30,
+              // ),
               ElevatedButton(
-                  style: ButtonStyle(
-                      backgroundColor:
-                          MaterialStateProperty.all<Color>(Color(0xFFD4DBFF))),
-                  onPressed: () {},
+                  onPressed: () {
+                    showDialog<String>(
+                        context: context,
+                        builder: (BuildContext context) => AddPatientDialog());
+                  },
                   child: Text(
                     "Add Patient",
-                    style: TextStyle(color: Theme.of(context).accentColor),
                   )),
               SizedBox(
                 width: MediaQuery.of(context).size.width / 30,
@@ -49,11 +52,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 onPressed: () {
                   generatePatientsPDF();
                 },
-                child: Text("Download PDF",
-                    style: TextStyle(color: Theme.of(context).accentColor)),
-                style: ButtonStyle(
-                    backgroundColor:
-                        MaterialStateProperty.all<Color>(Color(0xFFD4DBFF))),
+                child: Text(
+                  "Download PDF",
+                ),
               ),
             ],
           ),
@@ -66,6 +67,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 borderRadius: BorderRadius.circular(200),
               ),
               child: PaginatedDataTable(
+                columnSpacing: 28,
                 showFirstLastButtons: true,
                 dataRowHeight: MediaQuery.of(context).size.height / 10,
                 header: Text("My Patients"),
@@ -76,7 +78,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                   DataColumn(label: Text('Status')),
                   DataColumn(label: Text('Actions')),
                 ],
-                rowsPerPage: 4,
+                rowsPerPage: 5,
                 // actions: [
                 //   IconButton(onPressed: () {}, icon: Icon())
                 // ],
@@ -119,43 +121,49 @@ class CustomDataSource extends DataTableSource {
       DataCell(Text(_data[index]["status"].toString())),
       DataCell(Row(
         children: [
-          Column(
-            children: [
-              IconButton(
-                  color: Colors.grey,
-                  onPressed: () {
-                    showDialog<String>(
-                        context: context!,
-                        builder: (BuildContext context) => LandmarksDialog());
-                  },
-                  icon: Icon(Icons.find_in_page_outlined)),
-              Text(
-                "View Landmarks",
-                style: TextStyle(fontSize: 10),
-              )
-            ],
+          FittedBox(
+            fit: BoxFit.contain,
+            child: Column(
+              children: [
+                IconButton(
+                    color: Colors.grey,
+                    onPressed: () {
+                      showDialog<String>(
+                          context: context!,
+                          builder: (BuildContext context) => LandmarksDialog());
+                    },
+                    icon: Icon(Icons.find_in_page_outlined)),
+                Text(
+                  "View Landmarks",
+                  style: TextStyle(fontSize: 10),
+                )
+              ],
+            ),
           ),
           SizedBox(
             width: 12,
           ),
-          Column(
-            children: [
-              IconButton(
-                  color: Colors.grey,
-                  onPressed: () async {
-                    generateLandmarksPDF(
-                        cephImageBytes:
-                            (await rootBundle.load('assets/images/ceph.jpg'))
-                                .buffer
-                                .asUint8List(),
-                        landmarks: {});
-                  },
-                  icon: Icon(Icons.download)),
-              Text(
-                "Download",
-                style: TextStyle(fontSize: 10),
-              )
-            ],
+          FittedBox(
+            fit: BoxFit.contain,
+            child: Column(
+              children: [
+                IconButton(
+                    color: Colors.grey,
+                    onPressed: () async {
+                      generateLandmarksPDF(
+                          cephImageBytes:
+                              (await rootBundle.load('assets/images/ceph.jpg'))
+                                  .buffer
+                                  .asUint8List(),
+                          landmarks: {});
+                    },
+                    icon: Icon(Icons.download)),
+                Text(
+                  "Download",
+                  style: TextStyle(fontSize: 10),
+                )
+              ],
+            ),
           ),
         ],
       ))

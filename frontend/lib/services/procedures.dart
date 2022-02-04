@@ -141,7 +141,7 @@ double scrWidth(BuildContext context) {
 }
 
 bool isMobileSize(BuildContext context) =>
-    MediaQuery.of(context).size.width < 550;
+    MediaQuery.of(context).size.width < 650;
 
 bool isTabletSize(BuildContext context) =>
     MediaQuery.of(context).size.width < 900 &&

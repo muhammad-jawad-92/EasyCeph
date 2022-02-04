@@ -17,86 +17,103 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
   @override
   Widget build(BuildContext context) {
-    return NavigationRail(
-      selectedIconTheme: IconThemeData(color: Theme.of(context).accentColor),
-      selectedLabelTextStyle: TextStyle(color: Theme.of(context).accentColor),
-      selectedIndex: _selectedIndex,
-      onDestinationSelected: (int index) {
-        setState(() {
-          _selectedIndex = index;
-          //widget.changeScreenCallback(CephAnalysisScreen());
-          switch (index) {
-            case 0:
-              widget.changeScreenCallback(DashboardScreen());
-              break;
-            case 1:
-              widget.changeScreenCallback(MyPatientsScreen());
-              break;
-            case 2:
-              //widget.changeScreenCallback(DashboardScreen());
-              break;
-            case 3:
-              widget.changeScreenCallback(CephAnalysisScreen());
-              break;
-            case 4:
-              Navigator.pushReplacement(
-                context,
-                PageRouteBuilder(
-                  pageBuilder: (context, animation1, animation2) =>
-                      SigninScreen(),
-                  transitionDuration: Duration.zero,
+    return LayoutBuilder(builder: (context, constraints) {
+      return SingleChildScrollView(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: IntrinsicHeight(
+            child: NavigationRail(
+              // selectedIconTheme:
+              //     IconThemeData(color: Theme.of(context).colorScheme.primary),
+              // selectedLabelTextStyle:
+              //     TextStyle(color: Theme.of(context).colorScheme.primary),
+              selectedIndex: _selectedIndex,
+              onDestinationSelected: (int index) {
+                setState(() {
+                  _selectedIndex = index;
+                  //widget.changeScreenCallback(CephAnalysisScreen());
+                  switch (index) {
+                    case 0:
+                      widget.changeScreenCallback(DashboardScreen());
+                      break;
+                    case 1:
+                      widget.changeScreenCallback(MyPatientsScreen());
+                      break;
+                    case 2:
+                      //widget.changeScreenCallback(DashboardScreen());
+                      break;
+                    case 3:
+                      widget.changeScreenCallback(CephAnalysisScreen());
+                      break;
+                    case 4:
+                      Navigator.pushReplacement(
+                        context,
+                        PageRouteBuilder(
+                          pageBuilder: (context, animation1, animation2) =>
+                              SigninScreen(),
+                          transitionDuration: Duration.zero,
+                        ),
+                      );
+                      //widget.changeScreenCallback(DashboardScreen());
+
+                      break;
+                  }
+                });
+              },
+              leading: Container(
+                child: Image.asset(
+                  "assets/images/profile-photo.png",
+                  scale: 2,
+                  //scale: ,
+                  //width: 400,
+                  fit: BoxFit.contain,
+
+                  // fit: BoxFit.cover,
                 ),
-              );
-              //widget.changeScreenCallback(DashboardScreen());
-
-              break;
-          }
-        });
-      },
-      leading: Container(
-        child: Image.asset(
-          "assets/images/profile-photo.png",
-          scale: 2,
-          //scale: ,
-          //width: 400,
-          fit: BoxFit.contain,
-
-          // fit: BoxFit.cover,
-        ),
-      ),
-      labelType: NavigationRailLabelType.all,
-      destinations: <NavigationRailDestination>[
-        NavigationRailDestination(
-          icon: Icon(Icons.window),
-          selectedIcon: Icon(Icons.window),
-          label: Text('Home'),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.account_circle_outlined),
-          selectedIcon: Icon(Icons.account_circle),
-          label: Column(
-            children: [Text("My"), Text("Patients")],
+              ),
+              labelType: NavigationRailLabelType.all,
+              destinations: <NavigationRailDestination>[
+                NavigationRailDestination(
+                  icon: Icon(Icons.window),
+                  selectedIcon: Icon(Icons.window),
+                  label: Text('Home'),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.account_circle_outlined),
+                  selectedIcon: Icon(Icons.account_circle),
+                  label: Column(
+                    children: [Text("My"), Text("Patients")],
+                  ),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.people_alt_outlined),
+                  selectedIcon: Icon(Icons.people),
+                  label: Column(
+                    children: [Text('Patients'), Text("Directory")],
+                  ),
+                ),
+                NavigationRailDestination(
+                  icon: Icon(Icons.assessment_outlined),
+                  selectedIcon: Icon(Icons.assessment),
+                  label: Column(
+                    children: [Text("Ceph"), Text("Analysis")],
+                  ),
+                ),
+                NavigationRailDestination(
+                    icon: Icon(Icons.logout),
+                    selectedIcon: Icon(Icons.logout),
+                    label: Text("Logout")),
+                // NavigationRailDestination(
+                //     icon: Visibility(
+                //         maintainSize: true,
+                //         visible: false,
+                //         child: Icon(Icons.filter_none)),
+                //     label: Text(""))
+              ],
+            ),
           ),
         ),
-        NavigationRailDestination(
-          icon: Icon(Icons.people_alt_outlined),
-          selectedIcon: Icon(Icons.people),
-          label: Column(
-            children: [Text('Patients'), Text("Directory")],
-          ),
-        ),
-        NavigationRailDestination(
-          icon: Icon(Icons.assessment_outlined),
-          selectedIcon: Icon(Icons.assessment),
-          label: Column(
-            children: [Text("Ceph"), Text("Analysis")],
-          ),
-        ),
-        NavigationRailDestination(
-            icon: Icon(Icons.logout),
-            selectedIcon: Icon(Icons.logout),
-            label: Text("Logout")),
-      ],
-    );
+      );
+    });
   }
 }
