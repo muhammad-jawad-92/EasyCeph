@@ -67,6 +67,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 borderRadius: BorderRadius.circular(200),
               ),
               child: PaginatedDataTable(
+                columnSpacing: 28,
                 showFirstLastButtons: true,
                 dataRowHeight: MediaQuery.of(context).size.height / 10,
                 header: Text("My Patients"),

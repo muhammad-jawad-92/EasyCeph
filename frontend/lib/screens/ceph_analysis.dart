@@ -95,7 +95,7 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
             strokeWidth: 2,
             child: Container(
               color: highlighted1
-                  ? Theme.of(context).colorScheme.secondary
+                  ? Theme.of(context).colorScheme.primary
                   : Colors.transparent,
               child: Stack(
                 children: [
@@ -206,34 +206,38 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
         ),
         Expanded(
           flex: 1,
-          child: Wrap(
-            //mainAxisAlignment: MainAxisAlignment.center,
-            runSpacing: 16,
-            children: [
-              ElevatedButton(
-                  style: ButtonStyle(
-                    backgroundColor:
-                        MaterialStateProperty.all<Color>(Color(0xFFD4DBFF)),
-                    foregroundColor: MaterialStateProperty.all<Color>(
-                        Theme.of(context).colorScheme.primary),
-                  ),
-                  onPressed: () {
-                    widget.changeCephAnalysisScreenCallback(
-                      CephUploadScreen(widget.changeCephAnalysisScreenCallback),
-                    );
-                  },
-                  child: Text('Back')),
-              // SizedBox(
-              //   width: MediaQuery.of(context).size.width / 10,
-              // ),
-              ElevatedButton(
-                  onPressed: () {
-                    widget.changeCephAnalysisScreenCallback(CephResultsScreen(
-                      imageBytes: widget.imageBytes,
-                    ));
-                  },
-                  child: Text('Predict'))
-            ],
+          child: Padding(
+            padding: const EdgeInsets.only(top: 16.0),
+            child: Wrap(
+              //mainAxisAlignment: MainAxisAlignment.center,
+              runSpacing: 16,
+              children: [
+                ElevatedButton(
+                    style: ButtonStyle(
+                      backgroundColor:
+                          MaterialStateProperty.all<Color>(Color(0xFFD4DBFF)),
+                      foregroundColor: MaterialStateProperty.all<Color>(
+                          Theme.of(context).colorScheme.primary),
+                    ),
+                    onPressed: () {
+                      widget.changeCephAnalysisScreenCallback(
+                        CephUploadScreen(
+                            widget.changeCephAnalysisScreenCallback),
+                      );
+                    },
+                    child: Text('Back')),
+                SizedBox(
+                  width: MediaQuery.of(context).size.width / 30,
+                ),
+                ElevatedButton(
+                    onPressed: () {
+                      widget.changeCephAnalysisScreenCallback(CephResultsScreen(
+                        imageBytes: widget.imageBytes,
+                      ));
+                    },
+                    child: Text('Predict'))
+              ],
+            ),
           ),
         )
         //Center(child: Text(coord)),
