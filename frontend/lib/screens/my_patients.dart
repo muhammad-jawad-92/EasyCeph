@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:frontend/components/add_patient_dialog.dart';
@@ -62,26 +63,39 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
         Expanded(
           flex: 5,
           child: SingleChildScrollView(
-            child: Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(200),
-              ),
-              child: PaginatedDataTable(
-                columnSpacing: 28,
-                showFirstLastButtons: true,
-                dataRowHeight: MediaQuery.of(context).size.height / 10,
-                header: Text("My Patients"),
-                source: _dataTableSource,
-                columns: [
-                  DataColumn(label: Text('Name')),
-                  DataColumn(label: Text('Age')),
-                  DataColumn(label: Text('Status')),
-                  DataColumn(label: Text('Actions')),
-                ],
-                rowsPerPage: 5,
-                // actions: [
-                //   IconButton(onPressed: () {}, icon: Icon())
-                // ],
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Container(
+                decoration: BoxDecoration(
+                    border: Border.all(color: Colors.grey[500]!),
+                    borderRadius: BorderRadius.all(Radius.circular(16.0))),
+                child: Theme(
+                  data: Theme.of(context).copyWith(
+                      dividerColor: Colors.grey[500],
+                      cardTheme: CardTheme(
+                          elevation: 6,
+                          margin: EdgeInsets.zero,
+                          shape: RoundedRectangleBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(16.0))))),
+                  child: PaginatedDataTable(
+                    columnSpacing: 28,
+                    showFirstLastButtons: true,
+                    dataRowHeight: MediaQuery.of(context).size.height / 10,
+                    header: Text("My Patients"),
+                    source: _dataTableSource,
+                    columns: [
+                      DataColumn(label: Text('Name')),
+                      DataColumn(label: Text('Age')),
+                      DataColumn(label: Text('Status')),
+                      DataColumn(label: Text('Actions')),
+                    ],
+                    rowsPerPage: 5,
+                    // actions: [
+                    //   IconButton(onPressed: () {}, icon: Icon())
+                    // ],
+                  ),
+                ),
               ),
             ),
           ),
