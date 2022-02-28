@@ -1,8 +1,9 @@
 //import 'dart:io';
+import 'dart:convert';
 import 'dart:html';
 import 'dart:math';
 import 'dart:typed_data';
-
+import 'package:frontend/services/networking.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -230,10 +231,16 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                   width: MediaQuery.of(context).size.width / 30,
                 ),
                 ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
+                      var coordinates =
+                          await uploadCephImage(widget.imageBytes, 'test.jpg');
+                      print("f1");
+                      var coordinatesList = jsonDecode(coordinates);
+                      print("f2");
+                      // postBlogRequest();
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
-                        imageBytes: widget.imageBytes,
-                      ));
+                          imageBytes: widget.imageBytes,
+                          coordinates: coordinatesList));
                     },
                     child: Text('Predict'))
               ],
@@ -249,7 +256,12 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 
 class CephResultsScreen extends StatefulWidget {
   Uint8List imageBytes;
-  CephResultsScreen({Key? key, required this.imageBytes}) : super(key: key);
+  List coordinates;
+  CephResultsScreen({
+    Key? key,
+    required this.imageBytes,
+    required this.coordinates,
+  }) : super(key: key);
 
   @override
   _CephResultsScreenState createState() => _CephResultsScreenState();
@@ -260,27 +272,29 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   String _coord = "";
   final _imageKey = GlobalKey();
   ScreenshotController screenshotController = ScreenshotController();
+  int count = 0;
+  Size imageSize = Size(0, 0);
 
   late Map<String, List> landmarks = {
-    '1': ['Sella turcica', randCoord()],
-    '2': ['Naison', randCoord()],
-    '3': ['Orbitale', randCoord()],
-    '4': ['Porion', randCoord()],
-    '5': ['Subspinale', randCoord()],
-    '6': ['Supramentale', randCoord()],
-    '7': ['Pogonion', randCoord()],
-    '8': ['Menton', randCoord()],
-    '9': ['Gnathion', randCoord()],
-    '10': ['Gonion', randCoord()],
-    '11': ['Lower incisal incision', randCoord()],
-    '12': ['Upper incisal incision', randCoord()],
-    '13': ['Upper lip', randCoord()],
-    '14': ['Lower lip', randCoord()],
-    '15': ['Subnasale', randCoord()],
-    '16': ['Soft tissue pogonion', randCoord()],
-    '17': ['Posterior nasal spine', randCoord()],
-    '18': ['Anterior nasal spine', randCoord()],
-    '19': ['Articulate', randCoord()],
+    '1': ['Sella turcica', Offset(0, 0)],
+    '2': ['Naison,', Offset(0, 0)],
+    '3': ['Orbitale', Offset(0, 0)],
+    '4': ['Porion', Offset(0, 0)],
+    '5': ['Subspinale', Offset(0, 0)],
+    '6': ['Supramentale', Offset(0, 0)],
+    '7': ['Pogonion', Offset(0, 0)],
+    '8': ['Menton', Offset(0, 0)],
+    '9': ['Gnathion', Offset(0, 0)],
+    '10': ['Gonion', Offset(0, 0)],
+    '11': ['Lower incisal incision', Offset(0, 0)],
+    '12': ['Upper incisal incision', Offset(0, 0)],
+    '13': ['Upper lip', Offset(0, 0)],
+    '14': ['Lower lip', Offset(0, 0)],
+    '15': ['Subnasale', Offset(0, 0)],
+    '16': ['Soft tissue pogonion', Offset(0, 0)],
+    '17': ['Posterior nasal spine', Offset(0, 0)],
+    '18': ['Anterior nasal spine', Offset(0, 0)],
+    '19': ['Articulate', Offset(0, 0)],
   };
 
   Offset randCoord() {
@@ -308,6 +322,42 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance?.addPostFrameCallback((_) {
+      if (count == 0) {
+        setState(() {
+          for (int i = 1; i <= 19; i++) {
+            imageSize = getImageSize();
+            double x = widget.coordinates[(i - 1) * 2];
+            double y = widget.coordinates[(i - 1) * 2 + 1];
+            x = x * (getImageSize().width / 1935);
+            y = y * (getImageSize().height / 2400);
+            landmarks['$i']?.removeLast();
+            landmarks['$i']?.add(Offset(x, y));
+          }
+        });
+
+        count++;
+      }
+
+      print(getImageSize());
+      if (getImageSize().height != imageSize.height ||
+          getImageSize().width != imageSize.width) {
+        setState(() {
+          //imageSize = getImageSize();
+
+          for (int i = 1; i <= 19; i++) {
+            double x = landmarks['$i']?[1].dx *
+                (getImageSize().width / imageSize.width);
+            double y = landmarks['$i']?[1].dy *
+                (getImageSize().height / imageSize.height);
+
+            landmarks['$i']?.removeLast();
+            landmarks['$i']?.add(Offset(x, y));
+          }
+          imageSize = getImageSize();
+        });
+      }
+    });
     return Row(
       children: [
         Expanded(
@@ -321,7 +371,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                   key: _imageKey,
                   fit: BoxFit.contain,
                 ),
-                Center(child: Text(_coord)),
+
                 // DragObject(coordCallback, name: "S1", x: 12, y: 50),
                 // DragObject(coordCallback, name: "S2", x: 12, y: 50),
 

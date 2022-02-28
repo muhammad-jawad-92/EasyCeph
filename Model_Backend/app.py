@@ -19,8 +19,8 @@ from werkzeug.utils import secure_filename
 # from gevent.pywsgi import WSGIServer
 
 app = Flask(__name__, template_folder="template")
-CORS(app, origins=["https://example.invalid", "https://example.invalid"])
-
+# CORS(app, origins=["https://example.invalid", "https://example.invalid","https://example.invalid"])
+cors = CORS(app, resources={r".*": {"origins": "*"}})
 UPLOAD_FOLDER = '/uploads'
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
@@ -68,16 +68,16 @@ def send_prediction():
 		preds = model_predict(file_path, model)
 
 		preds=preds[0]*1935
-	
+	response = jsonify(preds.tolist())
+	response.headers.add('Access-Control-Allow-Origin', '*')
+	return response
 
-	return jsonify(preds.tolist())
 
 
-
-# @app.route("/",methods=['GET'])
-# #@cross_origin()
-# def home():
-# 	return render_template("index.html")
+@app.route("/",methods=['GET', 'POST'])
+#@cross_origin()
+def home():
+	return "Hello World"
 
 
 # def model_predict(img_path, model):
