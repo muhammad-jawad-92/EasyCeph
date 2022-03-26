@@ -109,8 +109,10 @@ class CustomDataSource extends DataTableSource {
   BuildContext? context;
   CustomDataSource({this.context});
 
-  final List<Map<String, dynamic>> _data = List.generate(200,
-      (index) => {"name": index, "age": "${index + 1}", "status": "Pending"});
+  final List<Map<String, dynamic>> _data = List.generate(
+      200,
+      (index) =>
+          {"name": "Example", "age": "${index + 1 + 20}", "status": "Pending"});
 
   @override
   // TODO: implement isRowCountApproximate

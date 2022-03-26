@@ -146,7 +146,7 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                           ),
                           Image.asset('assets/images/upload-icon.png'),
                           Text(
-                            'Drag and drop your file here',
+                            'Drag and drop your ceph image here',
                             style: TextStyle(height: 3.5),
                           ),
                           Text('Or'),
@@ -322,11 +322,22 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance?.addPostFrameCallback((_) {
+    WidgetsBinding.instance?.addPostFrameCallback((_) async {
       if (count == 0) {
+        var originalImage = await decodeImageFromList(widget.imageBytes);
+        print("Original Image");
+        int originalImageWidth = originalImage.width;
+        int originalImageHeight = originalImage.height;
+
+        print(originalImageWidth);
+        print(originalImageHeight);
+        print("Original End");
+
         setState(() {
           for (int i = 1; i <= 19; i++) {
             imageSize = getImageSize();
+            print("Getty");
+            print(imageSize);
             double x = widget.coordinates[(i - 1) * 2];
             double y = widget.coordinates[(i - 1) * 2 + 1];
             x = x * (getImageSize().width / 1935);
@@ -508,10 +519,10 @@ class ShapePainter extends CustomPainter {
     Offset endingPoint =
         landmarks['2']?[1]; //Offset(size.width, size.height / 2);
 
-    canvas.drawLine(
-        startingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
-        endingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
-        paint);
+    // canvas.drawLine(
+    //     startingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+    //     endingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
+    //     paint);
   }
 
   @override

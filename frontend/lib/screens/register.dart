@@ -142,7 +142,7 @@ class RegisterScreenState extends State<RegisterScreen> {
                     );
                   }
                 },
-                child: const Text('Sign in'),
+                child: const Text('Register'),
               ),
             ),
             Row(
