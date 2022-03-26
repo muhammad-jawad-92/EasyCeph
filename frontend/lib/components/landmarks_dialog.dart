@@ -94,37 +94,23 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                           ),
                           DataRow(
                             cells: <DataCell>[
-                              DataCell(Text('William')),
-                              DataCell(Text('27')),
-                              DataCell(Text('Associate Professor')),
+                              DataCell(Text('4')),
+                              DataCell(Text('Porion')),
+                              DataCell(Text('320, 800')),
                             ],
                           ),
                           DataRow(
                             cells: <DataCell>[
-                              DataCell(Text('William')),
-                              DataCell(Text('27')),
-                              DataCell(Text('Associate Professor')),
+                              DataCell(Text('5')),
+                              DataCell(Text('Subspinale')),
+                              DataCell(Text('249, 137')),
                             ],
                           ),
                           DataRow(
                             cells: <DataCell>[
-                              DataCell(Text('William')),
-                              DataCell(Text('27')),
-                              DataCell(Text('Associate Professor')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('William')),
-                              DataCell(Text('27')),
-                              DataCell(Text('Associate Professor')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('William')),
-                              DataCell(Text('27')),
-                              DataCell(Text('Associate Professor')),
+                              DataCell(Text('6')),
+                              DataCell(Text('Supramentale')),
+                              DataCell(Text('20, 160')),
                             ],
                           ),
                         ],
@@ -135,16 +121,12 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Wrap(
-                  // mainAxisAlignment: MainAxisAlignment.center,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   // mainAxisSize: MainAxisSize.min,
                   children: [
                     ElevatedButton(
                         onPressed: () {}, child: Text("Download PDF")),
-                    SizedBox(
-                      width: MediaQuery.of(context).size.width / 20,
-                    ),
-                    ElevatedButton(onPressed: () {}, child: Text("Save")),
                   ],
                 ),
               )

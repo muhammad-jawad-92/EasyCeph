@@ -1,0 +1,35 @@
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+const baseurl = 'https://example.invalid';
+
+Future<String> uploadCephImage(imageBytes, String filename) async {
+  print("nnnnnnnnnnnnnnnnnn");
+  var request = http.MultipartRequest('POST', Uri.parse(baseurl + '/predict'));
+  request.files.add(http.MultipartFile.fromBytes(
+    'file',
+    imageBytes,
+    filename: filename,
+  ));
+
+  request.headers.addAll(<String, String>{
+    'Content-Type': 'application/json; charset=UTF-8',
+    "Access-Control-Allow-Origin": "*",
+
+  });
+
+  var res = await request.send();
+
+  if (res.statusCode == 200) {
+    var coordinates = (await http.Response.fromStream(res)).body;
+    print(coordinates);
+    return coordinates;
+  } else if (res.statusCode == 401) {
+    // logoutProcedure();
+    return "error";
+  } else {
+    return "error";
+  }
+  return "error";
+}
