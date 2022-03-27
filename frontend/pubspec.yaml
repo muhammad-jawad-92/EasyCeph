@@ -21,19 +21,20 @@ environment:
   sdk: ">=2.12.0 <3.0.0"
 
 dependencies:
+  cloud_firestore: ^3.1.10
+  cupertino_icons: ^1.0.2
+  dotted_border: ^2.0.0+2
+  file_picker: ^4.3.1
+  firebase_auth: ^3.3.11
+  firebase_core: ^1.13.1
+  firebase_storage: ^10.2.9
   flutter:
     sdk: flutter
-
-
-  # The following adds the Cupertino Icons font to your application.
-  # Use with the CupertinoIcons class for iOS style icons.
-  cupertino_icons: ^1.0.2
-  pdf: ^3.6.4
   flutter_dropzone: ^3.0.4
-  file_picker: ^4.3.1
-  dotted_border: ^2.0.0+2
-  screenshot: ^1.2.3
   intl: ^0.17.0
+  pdf: ^3.6.4
+  screenshot: ^1.2.3
+  shared_preferences: ^2.0.13
   http: ^0.13.4
 
 dev_dependencies:
@@ -42,7 +43,6 @@ dev_dependencies:
 
 # For information on the generic Dart part of this file, see the
 # following page: https://example.invalid
-
 # The following section is specific to Flutter.
 flutter:
 
@@ -53,14 +53,11 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
-     - assets/images/
-
+    - assets/images/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://example.invalid
-
   # For details regarding adding assets from package dependencies, see
   # https://example.invalid
-
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a
   # "family" key with the font family name, and a "fonts" key with a

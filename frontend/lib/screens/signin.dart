@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/screens/register.dart';
 import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/procedures.dart';
+import 'package:frontend/util/authentication.dart';
 //import 'package:blog_frontend/services/networking.dart' as networking;
 
 // Create a Form widget.
@@ -30,6 +31,8 @@ class SigninScreenState extends State<SigninScreen> {
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+
+  FirebaseAuthService auth = FirebaseAuthService();
 
   @override
   void dispose() {
@@ -103,14 +106,23 @@ class SigninScreenState extends State<SigninScreen> {
                 onPressed: () async {
                   // // Validate returns true if the form is valid, or false otherwise.
                   if (formKey.currentState!.validate()) {
-                    Navigator.pushReplacement(
-                      context,
-                      PageRouteBuilder(
-                        pageBuilder: (context, animation1, animation2) =>
-                            TemplateScreen(),
-                        transitionDuration: Duration.zero,
-                      ),
-                    );
+                    await auth
+                        .signInWithEmailPassword(
+                            emailController.text, passwordController.text)
+                        .then((res) => {
+                              if (res != null)
+                                {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    PageRouteBuilder(
+                                      pageBuilder:
+                                          (context, animation1, animation2) =>
+                                              TemplateScreen(),
+                                      transitionDuration: Duration.zero,
+                                    ),
+                                  )
+                                }
+                            });
                   }
                 },
                 child: const Text('Sign in'),

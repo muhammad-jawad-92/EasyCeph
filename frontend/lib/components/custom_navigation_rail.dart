@@ -3,6 +3,7 @@ import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/screens/my_patients.dart';
+import 'package:frontend/util/authentication.dart';
 
 class CustomNavigationRail extends StatefulWidget {
   Function changeScreenCallback;
@@ -14,6 +15,7 @@ class CustomNavigationRail extends StatefulWidget {
 
 class _CustomNavigationRailState extends State<CustomNavigationRail> {
   int _selectedIndex = 0;
+  FirebaseAuthService auth = FirebaseAuthService();
 
   @override
   Widget build(BuildContext context) {
@@ -46,14 +48,21 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
-                      Navigator.pushReplacement(
-                        context,
-                        PageRouteBuilder(
-                          pageBuilder: (context, animation1, animation2) =>
-                              SigninScreen(),
-                          transitionDuration: Duration.zero,
-                        ),
-                      );
+                      auth.signOut().then((res) => {
+                            if (res)
+                              {
+                                Navigator.pushReplacement(
+                                  context,
+                                  PageRouteBuilder(
+                                    pageBuilder:
+                                        (context, animation1, animation2) =>
+                                            SigninScreen(),
+                                    transitionDuration: Duration.zero,
+                                  ),
+                                )
+                              }
+                          });
+
                       //widget.changeScreenCallback(DashboardScreen());
 
                       break;
