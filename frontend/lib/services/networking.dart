@@ -4,7 +4,8 @@ import 'package:http/http.dart' as http;
 
 const baseurl = 'https://example.invalid';
 
-Future<String> uploadCephImage(imageBytes, String filename) async {
+Future<String> uploadCephImage(imageBytes, String filename,
+    String originalImageWidth, String originalImageHeight) async {
   print("nnnnnnnnnnnnnnnnnn");
   var request = http.MultipartRequest('POST', Uri.parse(baseurl + '/predict'));
   request.files.add(http.MultipartFile.fromBytes(
@@ -17,6 +18,11 @@ Future<String> uploadCephImage(imageBytes, String filename) async {
     'Content-Type': 'application/json; charset=UTF-8',
     "Access-Control-Allow-Origin": "*",
 
+  });
+
+  request.fields.addAll({
+    "originalImageWidth": originalImageWidth,
+    "originalImageHeight": originalImageHeight,
   });
 
   var res = await request.send();
