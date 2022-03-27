@@ -141,15 +141,18 @@ class RegisterScreenState extends State<RegisterScreen> {
                         .registerWithEmailPassword(
                             emailController.text, passwordController.text)
                         .then((res) => {
-                              Navigator.pushReplacement(
-                                context,
-                                PageRouteBuilder(
-                                  pageBuilder:
-                                      (context, animation1, animation2) =>
-                                          TemplateScreen(),
-                                  transitionDuration: Duration.zero,
-                                ),
-                              )
+                              if (res != null)
+                                {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    PageRouteBuilder(
+                                      pageBuilder:
+                                          (context, animation1, animation2) =>
+                                              SigninScreen(),
+                                      transitionDuration: Duration.zero,
+                                    ),
+                                  )
+                                }
                             });
                   }
                 },
