@@ -140,7 +140,7 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
                   );
                 }
               },
-              child: const Text('Add'),
+              child: const Text('Add Patient'),
             ),
           ),
         ],
