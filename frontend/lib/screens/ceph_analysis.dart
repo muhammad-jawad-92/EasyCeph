@@ -232,8 +232,17 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                 ),
                 ElevatedButton(
                     onPressed: () async {
-                      var coordinates =
-                          await uploadCephImage(widget.imageBytes, 'test.jpg');
+                      var originalImage =
+                          await decodeImageFromList(widget.imageBytes);
+                      print("Original Image");
+                      int originalImageWidth = originalImage.width;
+                      int originalImageHeight = originalImage.height;
+
+                      var coordinates = await uploadCephImage(
+                          widget.imageBytes,
+                          'test.jpg',
+                          originalImageWidth.toString(),
+                          originalImageHeight.toString());
                       print("f1");
                       var coordinatesList = jsonDecode(coordinates);
                       print("f2");
@@ -514,15 +523,32 @@ class ShapePainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
 
-    Offset startingPoint = landmarks['1']?[1]; //Offset(0, size.height / 2);
-    //startingPoint.translate(12, 12);
-    Offset endingPoint =
-        landmarks['2']?[1]; //Offset(size.width, size.height / 2);
+    //Angle 526 (ANB)
+    Offset l5 = landmarks['5']?[1];
+    Offset l2 = landmarks['2']?[1];
+    Offset l6 = landmarks['6']?[1];
+    canvas.drawLine(l5.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l2.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
+    canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l6.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
 
-    // canvas.drawLine(
-    //     startingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
-    //     endingPoint.translate(dragObjectSize / 2, dragObjectSize / 2),
-    //     paint);
+    //Angle 126 (SNB)
+    Offset l1 = landmarks['1']?[1];
+    l2 = landmarks['2']?[1];
+    l6 = landmarks['6']?[1];
+    canvas.drawLine(l1.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l2.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
+    canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l6.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
+
+    //Angle 125 (SNA)
+    l1 = landmarks['1']?[1];
+    l2 = landmarks['2']?[1];
+    l5 = landmarks['5']?[1];
+    canvas.drawLine(l1.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l2.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
+    canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
+        l5.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
   }
 
   @override
