@@ -333,14 +333,14 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance?.addPostFrameCallback((_) async {
       if (count == 0) {
-        var originalImage = await decodeImageFromList(widget.imageBytes);
-        print("Original Image");
-        int originalImageWidth = originalImage.width;
-        int originalImageHeight = originalImage.height;
-
-        print(originalImageWidth);
-        print(originalImageHeight);
-        print("Original End");
+        // var originalImage = await decodeImageFromList(widget.imageBytes);
+        // print("Original Image");
+        // int originalImageWidth = originalImage.width;
+        // int originalImageHeight = originalImage.height;
+        //
+        // print(originalImageWidth);
+        // print(originalImageHeight);
+        // print("Original End");
 
         setState(() {
           for (int i = 1; i <= 19; i++) {
@@ -549,6 +549,11 @@ class ShapePainter extends CustomPainter {
         l2.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
     canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
         l5.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
+
+    print("Yo angle");
+    print(getAngle(landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]));
+    print(getAngle(landmarks['1']?[1], landmarks['2']?[1], landmarks['6']?[1]));
+    print(getAngle(landmarks['1']?[1], landmarks['2']?[1], landmarks['5']?[1]));
   }
 
   @override

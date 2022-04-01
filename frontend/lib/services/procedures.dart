@@ -5,6 +5,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'dart:typed_data';
 import 'dart:html' as html;
+import 'dart:math' as math;
 
 void generateLandmarksPDF(
     {required Uint8List cephImageBytes,
@@ -149,3 +150,24 @@ bool isTabletSize(BuildContext context) =>
 
 bool isDesktopSize(BuildContext context) =>
     MediaQuery.of(context).size.width >= 900;
+
+//Advanced Annotations
+
+double getDotProduct(Offset vec1, Offset vec2) {
+  return vec1.dx * vec2.dx + vec1.dy * vec2.dy;
+}
+
+double vecMagnitude(Offset vec1) {
+  return math.sqrt(math.pow(vec1.dx, 2) + math.pow(vec1.dy, 2));
+}
+
+double getAngle(Offset a, Offset b, Offset c) {
+  Offset vec1 = Offset(a.dx - b.dx, a.dy - b.dy);
+  Offset vec2 = Offset(c.dx - b.dx, c.dy - b.dy);
+  double dotProduct = getDotProduct(vec1, vec2);
+
+  return math.acos(dotProduct / (vecMagnitude(vec1) * vecMagnitude(vec2))) *
+      (180 / math.pi);
+
+  return 0;
+}
