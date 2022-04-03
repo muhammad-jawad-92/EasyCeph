@@ -161,13 +161,42 @@ double vecMagnitude(Offset vec1) {
   return math.sqrt(math.pow(vec1.dx, 2) + math.pow(vec1.dy, 2));
 }
 
-double getAngle(Offset a, Offset b, Offset c) {
+double getAngleBetweenThreePoints(Offset a, Offset b, Offset c) {
   Offset vec1 = Offset(a.dx - b.dx, a.dy - b.dy);
   Offset vec2 = Offset(c.dx - b.dx, c.dy - b.dy);
-  double dotProduct = getDotProduct(vec1, vec2);
+
+  //.abs() keeps the dot product positive and ensures that only  < 90 angles
+  //are calculated every time
+  double dotProduct = getDotProduct(vec1, vec2).abs();
 
   return math.acos(dotProduct / (vecMagnitude(vec1) * vecMagnitude(vec2))) *
       (180 / math.pi);
 
   return 0;
+}
+
+Offset directionVec(Offset a, Offset b) {
+  return Offset(a.dx - b.dx, a.dy - b.dy);
+}
+
+double getAngleBetweenTwoVectors(Offset a, Offset b, Offset c, Offset d) {
+  Offset vec1 = directionVec(a, b);
+  Offset vec2 = directionVec(c, d);
+
+  //.abs() keeps the dot product positive and ensures that only  < 90 angles
+  //are calculated every time
+  double dotProduct = getDotProduct(vec1, vec2).abs();
+
+  print(dotProduct.abs());
+
+  return math.acos(dotProduct / (vecMagnitude(vec1) * vecMagnitude(vec2))) *
+      (180 / math.pi);
+}
+
+double vecGradient(Offset vec1) {
+  /*To get the common gradient, multiply the calculated gradient with -1
+  The calculated gradient is not appropriate since
+  its origin is at the top right corner
+  */
+  return (vec1.dy / vec1.dx) * -1;
 }

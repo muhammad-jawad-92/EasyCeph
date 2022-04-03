@@ -306,6 +306,17 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     '19': ['Articulate', Offset(0, 0)],
   };
 
+  late Map<String, double> measurements = {
+    'ANB': 0,
+    'SNB': 0,
+    'SNA': 0,
+    'ODI': 0,
+    'APDI': 0,
+    'FHI': 0,
+    'FMA': 0,
+    'MW': 0
+  };
+
   Offset randCoord() {
     return Offset(Random().nextDouble() * 500, Random().nextDouble() * 500);
   }
@@ -313,6 +324,51 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   @override
   void initState() {
     super.initState();
+  }
+
+  getMeasurements() {
+    double ANB = getAngleBetweenThreePoints(
+        landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]);
+    double SNB = getAngleBetweenThreePoints(
+        landmarks['1']?[1], landmarks['2']?[1], landmarks['6']?[1]);
+    double SNA = getAngleBetweenThreePoints(
+        landmarks['1']?[1], landmarks['2']?[1], landmarks['5']?[1]);
+
+    //ODI
+
+    //1) MP
+    double MP = getAngleBetweenTwoVectors(landmarks['8']?[1],
+        landmarks['10']?[1], landmarks['5']?[1], landmarks['6']?[1]);
+    double FH = 0;
+    if (vecGradient(directionVec(landmarks['17']?[1], landmarks['18']?[1])) >
+        vecGradient(directionVec(landmarks['4']?[1], landmarks['3']?[1])))
+      FH = getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
+          landmarks['17']?[1], landmarks['18']?[1]);
+    else {
+      FH = -1 *
+          getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
+              landmarks['17']?[1], landmarks['18']?[1]);
+    }
+    double ODI = MP + FH;
+
+    //2
+
+    double FHI =
+        vecMagnitude(directionVec(landmarks['1']?[1], landmarks['10']?[1])) /
+            vecMagnitude(directionVec(landmarks['2']?[1], landmarks['8']?[1]));
+    double FMA = getAngleBetweenTwoVectors(landmarks['1']?[1],
+        landmarks['2']?[1], landmarks['10']?[1], landmarks['9']?[1]);
+
+    return {
+      'ANB': ANB,
+      'SNB': SNB,
+      'SNA': SNA,
+      'ODI': ODI,
+      'APDI': 0,
+      'FHI': FHI,
+      'FMA': FMA,
+      'MW': 0
+    };
   }
 
   void tableUpdateCallback(String no, Offset offset) {
@@ -377,6 +433,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
           imageSize = getImageSize();
         });
       }
+      print(getMeasurements());
     });
     return Row(
       children: [
@@ -550,10 +607,14 @@ class ShapePainter extends CustomPainter {
     canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
         l5.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
 
-    print("Yo angle");
-    print(getAngle(landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]));
-    print(getAngle(landmarks['1']?[1], landmarks['2']?[1], landmarks['6']?[1]));
-    print(getAngle(landmarks['1']?[1], landmarks['2']?[1], landmarks['5']?[1]));
+    canvas.drawLine(
+        landmarks['4']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
+        landmarks['3']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
+        paint);
+    canvas.drawLine(
+        landmarks['17']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
+        landmarks['18']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
+        paint);
   }
 
   @override
