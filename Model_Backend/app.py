@@ -53,7 +53,10 @@ def send_prediction():
 	if(request.method == 'POST'):
 		# Get the file from post request
 		f = request.files['file']
-		print(f)
+		width = request.form['originalImageWidth']
+		height = request.form['originalImageHeight']
+		# print("originalImageWidth:" ,width,"\noriginalImageHeight: ",height)
+		# print(f)
 
 
 		# # Save the file to disk ./uploads
@@ -67,7 +70,7 @@ def send_prediction():
 		# # Make prediction
 		preds = model_predict(file_path, model)
 
-		preds=preds[0]*1935
+		preds=preds[0]*(float(width))
 	response = jsonify(preds.tolist())
 	response.headers.add('Access-Control-Allow-Origin', '*')
 	return response
