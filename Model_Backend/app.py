@@ -70,7 +70,7 @@ def send_prediction():
 		# # Make prediction
 		preds = model_predict(file_path, model)
 
-		preds=preds[0]*(float(width))
+		preds=preds[0]*1935
 	response = jsonify(preds.tolist())
 	response.headers.add('Access-Control-Allow-Origin', '*')
 	return response
