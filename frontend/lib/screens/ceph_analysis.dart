@@ -336,22 +336,37 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
     //ODI
 
-    //1) MP
-    double MP = getAngleBetweenTwoVectors(landmarks['8']?[1],
+    //1)MPAB
+    double MPAB = getAngleBetweenTwoVectors(landmarks['8']?[1],
         landmarks['10']?[1], landmarks['5']?[1], landmarks['6']?[1]);
-    double FH = 0;
+
+    //2)FHPP
+    double FHPP = 0;
     if (vecGradient(directionVec(landmarks['17']?[1], landmarks['18']?[1])) >
         vecGradient(directionVec(landmarks['4']?[1], landmarks['3']?[1])))
-      FH = getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
+      FHPP = getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
           landmarks['17']?[1], landmarks['18']?[1]);
     else {
-      FH = -1 *
+      FHPP = -1 *
           getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
               landmarks['17']?[1], landmarks['18']?[1]);
     }
-    double ODI = MP + FH;
+    double ODI = MPAB + FHPP;
 
-    //2
+    //APDI
+    //1)  FHFP
+
+    double FHFP = getAngleBetweenTwoVectors(landmarks['3']?[1],
+        landmarks['4']?[1], landmarks['2']?[1], landmarks['7']?[1]);
+    print("FHFP $FHFP");
+
+    double FPAB = getAngleBetweenTwoVectors(landmarks['2']?[1],
+        landmarks['7']?[1], landmarks['5']?[1], landmarks['6']?[1]);
+
+    if (landmarks['5']?[1].dx >= landmarks['6']?[1].dx) {
+      FPAB = -1 * FPAB;
+    }
+    print("FPAB $FPAB");
 
     double FHI =
         vecMagnitude(directionVec(landmarks['1']?[1], landmarks['10']?[1])) /
