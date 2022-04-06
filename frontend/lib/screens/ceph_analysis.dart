@@ -306,15 +306,14 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     '19': ['Articulate', Offset(0, 0)],
   };
 
-  late Map<String, double> measurements = {
-    'ANB': 0,
-    'SNB': 0,
-    'SNA': 0,
-    'ODI': 0,
-    'APDI': 0,
-    'FHI': 0,
-    'FMA': 0,
-    'MW': 0
+  late Map<String, List<dynamic>> measurements = {
+    'ANB': ['Angle ANB', 0],
+    'SNB': ['Angle SNB', 0],
+    'SNA': ['Angle SNA', 0],
+    'ODI': ['Overbite Depth Indicator', 0],
+    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
+    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
+    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
   };
 
   Offset randCoord() {
@@ -326,7 +325,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     super.initState();
   }
 
-  getMeasurements() {
+  Map<String, List<dynamic>> getMeasurements() {
     double ANB = getAngleBetweenThreePoints(
         landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]);
     double SNB = getAngleBetweenThreePoints(
@@ -368,6 +367,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     }
     print("FPAB $FPAB");
 
+    double APDI = FHFP + FPAB + FHPP;
+
     double FHI =
         vecMagnitude(directionVec(landmarks['1']?[1], landmarks['10']?[1])) /
             vecMagnitude(directionVec(landmarks['2']?[1], landmarks['8']?[1]));
@@ -375,20 +376,30 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
         landmarks['2']?[1], landmarks['10']?[1], landmarks['9']?[1]);
 
     return {
-      'ANB': ANB,
-      'SNB': SNB,
-      'SNA': SNA,
-      'ODI': ODI,
-      'APDI': 0,
-      'FHI': FHI,
-      'FMA': FMA,
-      'MW': 0
+      'ANB': ['Angle ANB', ANB],
+      'SNB': ['Angle SNB', SNB],
+      'SNA': ['Angle SNA', SNA],
+      'ODI': ['Overbite Depth Indicator', ODI],
+      'APDI': ['AnteroPosterior Dysplasia Indicator', APDI],
+      'FHI': ['Ratio of Posterior and Anterior Face Height', FHI],
+      'FMA': ['Angle between lines (1, 2) and (10, 9)', FMA],
     };
+    // return {
+    //   'ANB': 0,
+    //   'SNB': 0,
+    //   'SNA': 0,
+    //   'ODI': 0,
+    //   'APDI': 0,
+    //   'FHI': 0,
+    //   'FMA': 0,
+    //   'MW': 0
+    // };
   }
 
   void tableUpdateCallback(String no, Offset offset) {
     setState(() {
       landmarks[no]?[1] = offset;
+      this.measurements = getMeasurements();
     });
   }
 
@@ -425,6 +436,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
             landmarks['$i']?.removeLast();
             landmarks['$i']?.add(Offset(x, y));
           }
+
+          this.measurements = getMeasurements();
         });
 
         count++;
@@ -446,6 +459,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
             landmarks['$i']?.add(Offset(x, y));
           }
           imageSize = getImageSize();
+
+          this.measurements = getMeasurements();
         });
       }
       print(getMeasurements());
@@ -500,7 +515,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                       columns: const <DataColumn>[
                         DataColumn(
                           label: Text(
-                            'No',
+                            'Code',
                             style: TextStyle(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -525,6 +540,15 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               DataCell(Text(entry.value[0])),
                               DataCell(Text(
                                   '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
+                            ],
+                          ),
+                        for (MapEntry<String, List<dynamic>> entry
+                            in this.measurements.entries)
+                          DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(entry.key)),
+                              DataCell(Text(entry.value[0])),
+                              DataCell(Text(entry.value[1].toStringAsFixed(2))),
                             ],
                           ),
                       ],
@@ -621,15 +645,6 @@ class ShapePainter extends CustomPainter {
         l2.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
     canvas.drawLine(l2.translate(dragObjectSize / 2, dragObjectSize / 2),
         l5.translate(dragObjectSize / 2, dragObjectSize / 2), paint);
-
-    canvas.drawLine(
-        landmarks['4']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
-        landmarks['3']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
-        paint);
-    canvas.drawLine(
-        landmarks['17']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
-        landmarks['18']?[1].translate(dragObjectSize / 2, dragObjectSize / 2),
-        paint);
   }
 
   @override
