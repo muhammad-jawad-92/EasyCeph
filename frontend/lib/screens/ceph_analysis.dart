@@ -306,6 +306,16 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     '19': ['Articulate', Offset(0, 0)],
   };
 
+  late Map<String, List<dynamic>> measurements = {
+    'ANB': ['Angle ANB', 0],
+    'SNB': ['Angle SNB', 0],
+    'SNA': ['Angle SNA', 0],
+    'ODI': ['Overbite Depth Indicator', 0],
+    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
+    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
+    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
+  };
+
   Offset randCoord() {
     return Offset(Random().nextDouble() * 500, Random().nextDouble() * 500);
   }
@@ -315,9 +325,81 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     super.initState();
   }
 
+  Map<String, List<dynamic>> getMeasurements() {
+    double ANB = getAngleBetweenThreePoints(
+        landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]);
+    double SNB = getAngleBetweenThreePoints(
+        landmarks['1']?[1], landmarks['2']?[1], landmarks['6']?[1]);
+    double SNA = getAngleBetweenThreePoints(
+        landmarks['1']?[1], landmarks['2']?[1], landmarks['5']?[1]);
+
+    //ODI
+
+    //1)MPAB
+    double MPAB = getAngleBetweenTwoVectors(landmarks['8']?[1],
+        landmarks['10']?[1], landmarks['5']?[1], landmarks['6']?[1]);
+
+    //2)FHPP
+    double FHPP = 0;
+    if (vecGradient(directionVec(landmarks['17']?[1], landmarks['18']?[1])) >
+        vecGradient(directionVec(landmarks['4']?[1], landmarks['3']?[1])))
+      FHPP = getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
+          landmarks['17']?[1], landmarks['18']?[1]);
+    else {
+      FHPP = -1 *
+          getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
+              landmarks['17']?[1], landmarks['18']?[1]);
+    }
+    double ODI = MPAB + FHPP;
+
+    //APDI
+    //1)  FHFP
+
+    double FHFP = getAngleBetweenTwoVectors(landmarks['3']?[1],
+        landmarks['4']?[1], landmarks['2']?[1], landmarks['7']?[1]);
+    print("FHFP $FHFP");
+
+    double FPAB = getAngleBetweenTwoVectors(landmarks['2']?[1],
+        landmarks['7']?[1], landmarks['5']?[1], landmarks['6']?[1]);
+
+    if (landmarks['5']?[1].dx >= landmarks['6']?[1].dx) {
+      FPAB = -1 * FPAB;
+    }
+    print("FPAB $FPAB");
+
+    double APDI = FHFP + FPAB + FHPP;
+
+    double FHI =
+        vecMagnitude(directionVec(landmarks['1']?[1], landmarks['10']?[1])) /
+            vecMagnitude(directionVec(landmarks['2']?[1], landmarks['8']?[1]));
+    double FMA = getAngleBetweenTwoVectors(landmarks['1']?[1],
+        landmarks['2']?[1], landmarks['10']?[1], landmarks['9']?[1]);
+
+    return {
+      'ANB': ['Angle ANB', ANB],
+      'SNB': ['Angle SNB', SNB],
+      'SNA': ['Angle SNA', SNA],
+      'ODI': ['Overbite Depth Indicator', ODI],
+      'APDI': ['AnteroPosterior Dysplasia Indicator', APDI],
+      'FHI': ['Ratio of Posterior and Anterior Face Height', FHI],
+      'FMA': ['Angle between lines (1, 2) and (10, 9)', FMA],
+    };
+    // return {
+    //   'ANB': 0,
+    //   'SNB': 0,
+    //   'SNA': 0,
+    //   'ODI': 0,
+    //   'APDI': 0,
+    //   'FHI': 0,
+    //   'FMA': 0,
+    //   'MW': 0
+    // };
+  }
+
   void tableUpdateCallback(String no, Offset offset) {
     setState(() {
       landmarks[no]?[1] = offset;
+      this.measurements = getMeasurements();
     });
   }
 
@@ -333,14 +415,14 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance?.addPostFrameCallback((_) async {
       if (count == 0) {
-        var originalImage = await decodeImageFromList(widget.imageBytes);
-        print("Original Image");
-        int originalImageWidth = originalImage.width;
-        int originalImageHeight = originalImage.height;
-
-        print(originalImageWidth);
-        print(originalImageHeight);
-        print("Original End");
+        // var originalImage = await decodeImageFromList(widget.imageBytes);
+        // print("Original Image");
+        // int originalImageWidth = originalImage.width;
+        // int originalImageHeight = originalImage.height;
+        //
+        // print(originalImageWidth);
+        // print(originalImageHeight);
+        // print("Original End");
 
         setState(() {
           for (int i = 1; i <= 19; i++) {
@@ -354,6 +436,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
             landmarks['$i']?.removeLast();
             landmarks['$i']?.add(Offset(x, y));
           }
+
+          this.measurements = getMeasurements();
         });
 
         count++;
@@ -375,8 +459,11 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
             landmarks['$i']?.add(Offset(x, y));
           }
           imageSize = getImageSize();
+
+          this.measurements = getMeasurements();
         });
       }
+      print(getMeasurements());
     });
     return Row(
       children: [
@@ -428,7 +515,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                       columns: const <DataColumn>[
                         DataColumn(
                           label: Text(
-                            'No',
+                            'Code',
                             style: TextStyle(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -453,6 +540,15 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               DataCell(Text(entry.value[0])),
                               DataCell(Text(
                                   '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
+                            ],
+                          ),
+                        for (MapEntry<String, List<dynamic>> entry
+                            in this.measurements.entries)
+                          DataRow(
+                            cells: <DataCell>[
+                              DataCell(Text(entry.key)),
+                              DataCell(Text(entry.value[0])),
+                              DataCell(Text(entry.value[1].toStringAsFixed(2))),
                             ],
                           ),
                       ],
