@@ -24,8 +24,12 @@ Future<String> uploadCephImage(imageBytes, String filename,
     "originalImageWidth": originalImageWidth,
     "originalImageHeight": originalImageHeight,
   });
-
-  var res = await request.send();
+  http.StreamedResponse res;
+  try {
+    res = await request.send();
+  } on Exception catch (e) {
+    return "error";
+  }
 
   if (res.statusCode == 200) {
     var coordinates = (await http.Response.fromStream(res)).body;

@@ -138,22 +138,23 @@ class RegisterScreenState extends State<RegisterScreen> {
                   if (formKey.currentState!.validate()) {
                     // If the form is valid, display a Snackbar.
                     await auth
-                        .registerWithEmailPassword(
-                            emailController.text, passwordController.text)
-                        .then((res) => {
-                              if (res != null)
-                                {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    PageRouteBuilder(
-                                      pageBuilder:
-                                          (context, animation1, animation2) =>
-                                              SigninScreen(),
-                                      transitionDuration: Duration.zero,
-                                    ),
-                                  )
-                                }
-                            });
+                        .registerWithEmailPassword(emailController.text,
+                            passwordController.text, context)
+                        .then((res) {
+                      if (res != null) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Registration successful.')),
+                        );
+                        Navigator.pushReplacement(
+                          context,
+                          PageRouteBuilder(
+                            pageBuilder: (context, animation1, animation2) =>
+                                SigninScreen(),
+                            transitionDuration: Duration.zero,
+                          ),
+                        );
+                      }
+                    });
                   }
                 },
                 child: const Text('Register'),

@@ -1,4 +1,5 @@
 //import 'package:blog_frontend/services/procedures.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:frontend/components/custom_form.dart';
 import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/constants.dart';
@@ -107,22 +108,22 @@ class SigninScreenState extends State<SigninScreen> {
                   // // Validate returns true if the form is valid, or false otherwise.
                   if (formKey.currentState!.validate()) {
                     await auth
-                        .signInWithEmailPassword(
-                            emailController.text, passwordController.text)
-                        .then((res) => {
-                              if (res != null)
-                                {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    PageRouteBuilder(
-                                      pageBuilder:
-                                          (context, animation1, animation2) =>
-                                              TemplateScreen(),
-                                      transitionDuration: Duration.zero,
-                                    ),
-                                  )
-                                }
-                            });
+                        .signInWithEmailPassword(emailController.text,
+                            passwordController.text, context)
+                        .then((res) {
+                      if (res != null) {
+                        print("Res $res");
+
+                        Navigator.pushReplacement(
+                          context,
+                          PageRouteBuilder(
+                            pageBuilder: (context, animation1, animation2) =>
+                                TemplateScreen(),
+                            transitionDuration: Duration.zero,
+                          ),
+                        );
+                      }
+                    });
                   }
                 },
                 child: const Text('Sign in'),

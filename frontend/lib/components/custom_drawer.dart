@@ -204,6 +204,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       leading: Icon(Icons.logout),
                       title: Text('Logout'),
                       onTap: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Logout successful')),
+                        );
                         Navigator.pushReplacement(
                           context,
                           PageRouteBuilder(

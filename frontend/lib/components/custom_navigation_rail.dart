@@ -48,20 +48,21 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
-                      auth.signOut().then((res) => {
-                            if (res)
-                              {
-                                Navigator.pushReplacement(
-                                  context,
-                                  PageRouteBuilder(
-                                    pageBuilder:
-                                        (context, animation1, animation2) =>
-                                            SigninScreen(),
-                                    transitionDuration: Duration.zero,
-                                  ),
-                                )
-                              }
-                          });
+                      auth.signOut().then((res) {
+                        if (res) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Logout successful.')),
+                          );
+                          Navigator.pushReplacement(
+                            context,
+                            PageRouteBuilder(
+                              pageBuilder: (context, animation1, animation2) =>
+                                  SigninScreen(),
+                              transitionDuration: Duration.zero,
+                            ),
+                          );
+                        }
+                      });
 
                       //widget.changeScreenCallback(DashboardScreen());
 

@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FirebaseAuthService {
@@ -8,7 +9,8 @@ class FirebaseAuthService {
   String? uid;
   String? userEmail;
 
-  Future<User?> registerWithEmailPassword(String email, String password) async {
+  Future<User?> registerWithEmailPassword(
+      String email, String password, BuildContext context) async {
     // Initialize Firebase
     await Firebase.initializeApp();
     User? user;
@@ -29,8 +31,14 @@ class FirebaseAuthService {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {
         print('The password provided is too weak.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('The password provided is too weak.')),
+        );
       } else if (e.code == 'email-already-in-use') {
         print('An account already exists for that email.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('An account already exists for that email.')),
+        );
       }
     } catch (e) {
       print(e);
@@ -39,7 +47,8 @@ class FirebaseAuthService {
     return user;
   }
 
-  Future<User?> signInWithEmailPassword(String email, String password) async {
+  Future<User?> signInWithEmailPassword(
+      String email, String password, BuildContext context) async {
     await Firebase.initializeApp();
     User? user;
 
@@ -60,8 +69,14 @@ class FirebaseAuthService {
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
         print('No user found for that email.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('No user found for that email.')),
+        );
       } else if (e.code == 'wrong-password') {
         print('Wrong password provided.');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Wrong password provided.')),
+        );
       }
     }
 

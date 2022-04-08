@@ -243,6 +243,12 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                           'test.jpg',
                           originalImageWidth.toString(),
                           originalImageHeight.toString());
+                      print("corx$coordinates");
+                      if (coordinates == "error") {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Request failed')),
+                        );
+                      }
                       print("f1");
                       var coordinatesList = jsonDecode(coordinates);
                       print("f2");
