@@ -254,6 +254,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       print("f2");
                       // postBlogRequest();
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
+                          widget.changeCephAnalysisScreenCallback,
                           imageBytes: widget.imageBytes,
                           coordinates: coordinatesList));
                     },
@@ -270,9 +271,11 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 }
 
 class CephResultsScreen extends StatefulWidget {
+  Function changeCephAnalysisScreenCallback;
   Uint8List imageBytes;
   List coordinates;
-  CephResultsScreen({
+  CephResultsScreen(
+    this.changeCephAnalysisScreenCallback, {
     Key? key,
     required this.imageBytes,
     required this.coordinates,
@@ -562,46 +565,51 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                   ),
                   flex: 3,
                 ),
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Wrap(
-                      //crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: MediaQuery.of(context).size.width / 20,
-                      runSpacing: 24,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            screenshotController
-                                .capture(
-                                    pixelRatio:
-                                        MediaQuery.of(context).devicePixelRatio)
-                                .then((cephImageBytes) => generateLandmarksPDF(
-                                    cephImageBytes: cephImageBytes!,
-                                    landmarks: landmarks))
-                                .catchError((onError) {
-                              print(onError);
-                            });
-                          },
-                          child: Text("Export to PDF"),
-                        ),
-                        // Expanded(
-                        //   flex: 1,
-                        //   child: SizedBox(
-                        //       // width: MediaQuery.of(context).size.width / 12,
-                        //       ),
-                        // ),
-                        // SizedBox(
-                        //   height: double.infinity,
-                        // ),
-                        ElevatedButton(
-                          onPressed: () {
-                            print(getImageSize());
-                          },
-                          child: Text("Save"),
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Wrap(
+                    //crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: MediaQuery.of(context).size.width / 20,
+                    runSpacing: 24,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          screenshotController
+                              .capture(
+                                  pixelRatio:
+                                      MediaQuery.of(context).devicePixelRatio)
+                              .then((cephImageBytes) => generateLandmarksPDF(
+                                  cephImageBytes: cephImageBytes!,
+                                  landmarks: landmarks))
+                              .catchError((onError) {
+                            print(onError);
+                          });
+                        },
+                        child: Text("Export to PDF"),
+                      ),
+                      // Expanded(
+                      //   flex: 1,
+                      //   child: SizedBox(
+                      //       // width: MediaQuery.of(context).size.width / 12,
+                      //       ),
+                      // ),
+                      // SizedBox(
+                      //   height: double.infinity,
+                      // ),
+                      ElevatedButton(
+                        onPressed: () {
+                          print(getImageSize());
+                        },
+                        child: Text("Save"),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          widget.changeCephAnalysisScreenCallback(
+                              CephAnalysisScreen());
+                        },
+                        child: Text("New Prediction"),
+                      ),
+                    ],
                   ),
                 )
               ],
