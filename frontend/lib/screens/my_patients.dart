@@ -171,7 +171,8 @@ class CustomDataSource extends DataTableSource {
                               (await rootBundle.load('assets/images/ceph.jpg'))
                                   .buffer
                                   .asUint8List(),
-                          landmarks: {});
+                          landmarks: {},
+                          measurements: {});
                     },
                     icon: Icon(Icons.download)),
                 Text(

@@ -536,7 +536,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                         ),
                         DataColumn(
                           label: Text(
-                            'Coordinates',
+                            'Value',
                             style: TextStyle(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -548,7 +548,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               DataCell(Text(entry.key)),
                               DataCell(Text(entry.value[0])),
                               DataCell(Text(
-                                  '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
+                                  '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
                             ],
                           ),
                         for (MapEntry<String, List<dynamic>> entry
@@ -580,7 +580,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                       MediaQuery.of(context).devicePixelRatio)
                               .then((cephImageBytes) => generateLandmarksPDF(
                                   cephImageBytes: cephImageBytes!,
-                                  landmarks: landmarks))
+                                  landmarks: this.landmarks,
+                                  measurements: this.measurements))
                               .catchError((onError) {
                             print(onError);
                           });
