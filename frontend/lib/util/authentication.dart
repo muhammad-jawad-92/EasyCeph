@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:frontend/services/database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class FirebaseAuthService {
@@ -10,7 +11,7 @@ class FirebaseAuthService {
   String? userEmail;
 
   Future<User?> registerWithEmailPassword(
-      String email, String password, BuildContext context) async {
+      String name, String email, String password, BuildContext context) async {
     // Initialize Firebase
     await Firebase.initializeApp();
     User? user;
@@ -27,6 +28,8 @@ class FirebaseAuthService {
       if (user != null) {
         uid = user.uid;
         userEmail = user.email;
+        // storing user in database
+        await DatabaseService(uid: user.uid).updateDoctorData(name, email);
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {

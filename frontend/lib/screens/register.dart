@@ -138,8 +138,11 @@ class RegisterScreenState extends State<RegisterScreen> {
                   if (formKey.currentState!.validate()) {
                     // If the form is valid, display a Snackbar.
                     await auth
-                        .registerWithEmailPassword(emailController.text,
-                            passwordController.text, context)
+                        .registerWithEmailPassword(
+                            nameController.text,
+                            emailController.text,
+                            passwordController.text,
+                            context)
                         .then((res) {
                       if (res != null) {
                         ScaffoldMessenger.of(context).showSnackBar(

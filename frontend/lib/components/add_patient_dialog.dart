@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/components/custom_form.dart';
 import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/screens/template.dart';
+import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:intl/intl.dart';
 
@@ -13,6 +14,7 @@ class AddPatientDialog extends StatefulWidget {
 }
 
 class _AddPatientDialogState extends State<AddPatientDialog> {
+  final GlobalKey<ScaffoldState> _scaffoldKey = new GlobalKey<ScaffoldState>();
   final formKey = GlobalKey<FormState>();
   final nameController = TextEditingController();
   final ageController = TextEditingController();
@@ -26,6 +28,10 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
     ageController.dispose();
     genderController.dispose();
     super.dispose();
+  }
+
+  bool isNumeric(String s) {
+    return double.tryParse(s) != null;
   }
 
   @override
@@ -66,23 +72,25 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
           CustomTextFormField(
             hintText: 'Age',
             controller: ageController,
-            onTap: () async {
-              DateTime? selectedDate = await showDatePicker(
-                context: context,
-                initialDate: DateTime.now(),
-                firstDate: DateTime(2000),
-                lastDate: DateTime(2025),
-                initialDatePickerMode: DatePickerMode.year,
-              );
+            // onTap: () async {
+            //   DateTime? selectedDate = await showDatePicker(
+            //     context: context,
+            //     initialDate: DateTime.now(),
+            //     firstDate: DateTime(2000),
+            //     lastDate: DateTime(2025),
+            //     initialDatePickerMode: DatePickerMode.year,
+            //   );
 
-              if (selectedDate != null) {
-                ageController.text =
-                    DateFormat("dd-MM-yyyy").format(selectedDate);
-              }
-            },
+            //   if (selectedDate != null) {
+            //     ageController.text =
+            //         DateFormat("dd-MM-yyyy").format(selectedDate);
+            //   }
+            // },
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter an email address';
+                return 'Please enter a valid age';
+              } else if (!isNumeric(value)) {
+                return 'Please enter a valid age';
               }
               return null;
             },
@@ -130,14 +138,26 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
               onPressed: () async {
                 // // Validate returns true if the form is valid, or false otherwise.
                 if (formKey.currentState!.validate()) {
-                  Navigator.pushReplacement(
-                    context,
-                    PageRouteBuilder(
-                      pageBuilder: (context, animation1, animation2) =>
-                          TemplateScreen(),
-                      transitionDuration: Duration.zero,
-                    ),
-                  );
+                  await DatabaseService()
+                      .addPatient(nameController.text,
+                          int.parse(ageController.text), dropdownValue)
+                      .then((value) => {
+                            // If the form is valid, display a Snackbar.
+                            // Scaffold.of(context).showSnackBar(
+                            //   SnackBar(
+                            //     content: Text('Patient Added Successfully!'),
+                            //   ),
+                            // ),
+                            Navigator.pushReplacement(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder:
+                                    (context, animation1, animation2) =>
+                                        TemplateScreen(),
+                                transitionDuration: Duration.zero,
+                              ),
+                            )
+                          });
                 }
               },
               child: const Text('Add Patient'),
