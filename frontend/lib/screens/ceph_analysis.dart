@@ -78,8 +78,6 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // final Storage _storage = new Storage();
-    // PlatformFile fr = [0] as PlatformFile;
     //This function refreshes the screen to bring back disappeared widgets.
     WidgetsBinding.instance?.addPostFrameCallback((_) {
       if (MediaQuery.of(context).size.width != _screenWidth ||
@@ -131,7 +129,6 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                         widget.changeCephAnalysisScreenCallback(
                             CephPredictScreen(
                                 widget.changeCephAnalysisScreenCallback,
-                                file: imageBytes as PlatformFile,
                                 imageBytes: imageBytes));
                       });
                     },
@@ -184,7 +181,6 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                               widget.changeCephAnalysisScreenCallback(
                                   CephPredictScreen(
                                       widget.changeCephAnalysisScreenCallback,
-                                      file: result!.files.single,
                                       imageBytes: imageBytes!));
                             },
                             child: const Text('Browse File'),
@@ -203,10 +199,10 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
 
 class CephPredictScreen extends StatefulWidget {
   Uint8List imageBytes;
-  PlatformFile file;
+
   Function changeCephAnalysisScreenCallback;
   CephPredictScreen(Function this.changeCephAnalysisScreenCallback,
-      {Key? key, required this.imageBytes, required PlatformFile this.file})
+      {Key? key, required this.imageBytes})
       : super(key: key);
 
   @override
@@ -325,7 +321,6 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
                           widget.changeCephAnalysisScreenCallback,
                           imageBytes: widget.imageBytes,
-                          file: widget.file,
                           coordinates: coordinatesList));
                     },
                     child: Text('Predict'))
@@ -343,14 +338,13 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 class CephResultsScreen extends StatefulWidget {
   Function changeCephAnalysisScreenCallback;
   Uint8List imageBytes;
-  PlatformFile file;
+
   List coordinates;
   CephResultsScreen(
     this.changeCephAnalysisScreenCallback, {
     Key? key,
     required this.imageBytes,
     required this.coordinates,
-    required PlatformFile this.file,
   }) : super(key: key);
 
   @override
@@ -679,11 +673,19 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                           // File(widget.imageBytes);
                           // result.files.single
                           print("Here in Save Button");
-                          print(widget.file);
-                          await _storage
-                              .uploadFiles(widget.file)
-                              .then((value) => print('File Uploaded!!'))
-                              .catchError((error) => print(error));
+
+                          screenshotController
+                              .capture(
+                                  pixelRatio:
+                                      MediaQuery.of(context).devicePixelRatio)
+                              .then((cephImageBytes) => _storage
+                                  .uploadFiles(cephImageBytes!)
+                                  .then((value) => print('File Uploaded!!'))
+                                  .catchError((error) => print(error)))
+                              .catchError((onError) {
+                            print(onError);
+                          });
+
                           // print(getImageSize());
                         },
                         child: Text("Save"),
