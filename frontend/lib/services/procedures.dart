@@ -9,7 +9,8 @@ import 'dart:math' as math;
 
 void generateLandmarksPDF(
     {required Uint8List cephImageBytes,
-    required Map<String, List> landmarks}) async {
+    required Map<String, List> landmarks,
+    required Map<String, List<dynamic>> measurements}) async {
   print(1);
   final pdf = pw.Document();
 
@@ -38,7 +39,7 @@ void generateLandmarksPDF(
                   flex: 5,
                   child: pw.Align(
                     alignment: pw.Alignment.centerRight,
-                    child: pw.Text("Patient Landmarks",
+                    child: pw.Text("Cephalometric Analysis",
                         style: pw.TextStyle(
                           fontSize: 24,
                         )),
@@ -50,17 +51,95 @@ void generateLandmarksPDF(
             child: pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
-                  pw.Expanded(flex: 1, child: pw.Image(cephImage)),
-                  pw.SizedBox(width: 24),
+                  pw.Image(cephImage),
+                ]),
+          ),
+        ]);
+      }));
+
+  pdf.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      build: (pw.Context context) {
+        return pw.Column(children: [
+          pw.Expanded(
+            flex: 1,
+            child: pw.Row(children: [
+              pw.Expanded(
+                flex: 2,
+                child: pw.Image(logoImage),
+              ),
+              pw.Expanded(
+                  flex: 5,
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.Text("Landmarks",
+                        style: pw.TextStyle(
+                          fontSize: 18,
+                        )),
+                  )),
+            ]),
+          ),
+          pw.Expanded(
+            flex: 10,
+            child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(
+                    flex: 1,
+                    child: pw.Expanded(
+                      flex: 1,
+                      child: pw.Table.fromTextArray(data: [
+                        ['Code', 'Name', 'Value'],
+                        for (MapEntry<String, List> entry in landmarks.entries)
+                          [
+                            entry.key,
+                            entry.value[0],
+                            '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})'
+                          ],
+                      ]),
+                    ),
+                  ),
+                ]),
+          ),
+        ]);
+      }));
+
+  pdf.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      build: (pw.Context context) {
+        return pw.Column(children: [
+          pw.Expanded(
+            flex: 1,
+            child: pw.Row(children: [
+              pw.Expanded(
+                flex: 2,
+                child: pw.Image(logoImage),
+              ),
+              pw.Expanded(
+                  flex: 5,
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.Text("Measurements",
+                        style: pw.TextStyle(
+                          fontSize: 18,
+                        )),
+                  )),
+            ]),
+          ),
+          pw.Expanded(
+            flex: 10,
+            child: pw.Row(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
                   pw.Expanded(
                     flex: 1,
                     child: pw.Table.fromTextArray(data: [
-                      ['No', 'Name', 'Coordinates'],
-                      for (MapEntry<String, List> entry in landmarks.entries)
+                      ['Code', 'Name', 'Value'],
+                      for (MapEntry<String, List> entry in measurements.entries)
                         [
                           entry.key,
                           entry.value[0],
-                          '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}'
+                          '${entry.value[1].toStringAsFixed(2)}'
                         ]
                     ]),
                   ),

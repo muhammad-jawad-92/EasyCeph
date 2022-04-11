@@ -171,7 +171,11 @@ class CustomDataSource extends DataTableSource {
                               (await rootBundle.load('assets/images/ceph.jpg'))
                                   .buffer
                                   .asUint8List(),
-                          landmarks: {});
+                          landmarks: {},
+                          measurements: {});
+                      ScaffoldMessenger.of(context!).showSnackBar(
+                        SnackBar(content: Text('Report generated')),
+                      );
                     },
                     icon: Icon(Icons.download)),
                 Text(

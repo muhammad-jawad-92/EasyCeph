@@ -265,11 +265,18 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                           'test.jpg',
                           originalImageWidth.toString(),
                           originalImageHeight.toString());
+                      print("corx$coordinates");
+                      if (coordinates == "error") {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Request failed')),
+                        );
+                      }
                       print("f1");
                       var coordinatesList = jsonDecode(coordinates);
                       print("f2");
                       // postBlogRequest();
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
+                          widget.changeCephAnalysisScreenCallback,
                           imageBytes: widget.imageBytes,
                           file: widget.file,
                           coordinates: coordinatesList));
@@ -287,10 +294,12 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 }
 
 class CephResultsScreen extends StatefulWidget {
+  Function changeCephAnalysisScreenCallback;
   Uint8List imageBytes;
   PlatformFile file;
   List coordinates;
-  CephResultsScreen({
+  CephResultsScreen(
+    this.changeCephAnalysisScreenCallback, {
     Key? key,
     required this.imageBytes,
     required this.coordinates,
@@ -553,7 +562,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                         ),
                         DataColumn(
                           label: Text(
-                            'Coordinates',
+                            'Value',
                             style: TextStyle(fontStyle: FontStyle.italic),
                           ),
                         ),
@@ -565,7 +574,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               DataCell(Text(entry.key)),
                               DataCell(Text(entry.value[0])),
                               DataCell(Text(
-                                  '${entry.value[1].dx.round()}, ${entry.value[1].dy.round()}')),
+                                  '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
                             ],
                           ),
                         for (MapEntry<String, List<dynamic>> entry
@@ -582,54 +591,64 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                   ),
                   flex: 3,
                 ),
-                Expanded(
-                  flex: 1,
-                  child: Center(
-                    child: Wrap(
-                      //crossAxisAlignment: WrapCrossAlignment.center,
-                      spacing: MediaQuery.of(context).size.width / 20,
-                      runSpacing: 24,
-                      children: [
-                        ElevatedButton(
-                          onPressed: () {
-                            screenshotController
-                                .capture(
-                                    pixelRatio:
-                                        MediaQuery.of(context).devicePixelRatio)
-                                .then((cephImageBytes) => generateLandmarksPDF(
-                                    cephImageBytes: cephImageBytes!,
-                                    landmarks: landmarks))
-                                .catchError((onError) {
-                              print(onError);
-                            });
-                          },
-                          child: Text("Export to PDF"),
-                        ),
-                        // Expanded(
-                        //   flex: 1,
-                        //   child: SizedBox(
-                        //       // width: MediaQuery.of(context).size.width / 12,
-                        //       ),
-                        // ),
-                        // SizedBox(
-                        //   height: double.infinity,
-                        // ),
-                        ElevatedButton(
-                          onPressed: () async {
-                            // File(widget.imageBytes);
-                            // result.files.single
-                            print("Here in Save Button");
-                            print(widget.file);
-                            await _storage
-                                .uploadFiles(widget.file)
-                                .then((value) => print('File Uploaded!!'))
-                                .catchError((error) => print(error));
-                            // print(getImageSize());
-                          },
-                          child: Text("Save"),
-                        ),
-                      ],
-                    ),
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Wrap(
+                    //crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: MediaQuery.of(context).size.width / 20,
+                    runSpacing: 24,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          screenshotController
+                              .capture(
+                                  pixelRatio:
+                                      MediaQuery.of(context).devicePixelRatio)
+                              .then((cephImageBytes) => generateLandmarksPDF(
+                                  cephImageBytes: cephImageBytes!,
+                                  landmarks: this.landmarks,
+                                  measurements: this.measurements))
+                              .catchError((onError) {
+                            print(onError);
+                          });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Report generated')),
+                          );
+                        },
+                        child: Text("Export to PDF"),
+                      ),
+                      // Expanded(
+                      //   flex: 1,
+                      //   child: SizedBox(
+                      //       // width: MediaQuery.of(context).size.width / 12,
+                      //       ),
+                      // ),
+                      // SizedBox(
+                      //   height: double.infinity,
+                      // ),
+                      ElevatedButton(
+                        onPressed: () async {
+                          // File(widget.imageBytes);
+                          // result.files.single
+                          print("Here in Save Button");
+                          print(widget.file);
+                          await _storage
+                              .uploadFiles(widget.file)
+                              .then((value) => print('File Uploaded!!'))
+                              .catchError((error) => print(error));
+                          // print(getImageSize());
+                        },
+                        child: Text("Save"),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          widget.changeCephAnalysisScreenCallback(
+                              CephAnalysisScreen());
+                        },
+                        child: Text("New Prediction"),
+                      ),
+                    ],
                   ),
                 )
               ],
