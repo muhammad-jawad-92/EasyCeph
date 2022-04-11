@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_storage/firebase_storage.dart';
@@ -7,7 +8,7 @@ import 'package:firebase_core/firebase_core.dart';
 class Storage {
   final FirebaseStorage _storage = FirebaseStorage.instance;
 
-  Future<String> uploadFiles(PlatformFile file) async {
+  Future<String> uploadFiles(Uint8List imageBytes) async {
     // File file = File(filePath);
     // try {
     //   await _storage.ref('cephImages/$fileName').putFile(file);
@@ -24,8 +25,8 @@ class Storage {
     try {
       final upTask = await _storage
           .ref()
-          .child('cephImages/${file.name}')
-          .putData(file.bytes!);
+          .child('cephImages/ceph')
+          .putData(imageBytes);
       final url = await upTask.ref.getDownloadURL();
       print(url);
       return url;
