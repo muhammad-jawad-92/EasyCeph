@@ -214,16 +214,63 @@ class CephPredictScreen extends StatefulWidget {
 }
 
 class _CephPredictScreenState extends State<CephPredictScreen> {
+  String? dropdownValue = null;
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
         Expanded(
           flex: 4,
-          child: Image.memory(
-            widget.imageBytes,
-            //key: _imageKey,
-            fit: BoxFit.contain,
+          child: Row(
+            children: [
+              Expanded(
+                child: Center(
+                  child: Image.memory(
+                    widget.imageBytes,
+                    //key: _imageKey,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+                flex: 1,
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: DropdownButtonFormField<String>(
+                    decoration: InputDecoration(
+                      hintText: 'Select patient',
+                      border: OutlineInputBorder(
+                          borderSide: BorderSide.none,
+                          borderRadius: BorderRadius.circular(8)),
+                      filled: true,
+                      fillColor: Colors.grey[200],
+                    ),
+                    value: dropdownValue,
+                    icon: const Icon(Icons.arrow_downward),
+                    elevation: 16,
+                    // style: const TextStyle(
+                    //     color: Colors.deepPurple),
+                    // underline: Container(
+                    //   height: 2,
+                    //   color: Colors.deepPurpleAccent,
+                    // ),
+                    onChanged: (String? newValue) {
+                      setState(() {
+                        dropdownValue = newValue!;
+                      });
+                    },
+                    items: <String>['Male', 'Female', 'Other']
+                        .map<DropdownMenuItem<String>>((String value) {
+                      return DropdownMenuItem<String>(
+                        value: value,
+                        child: Text(value),
+                      );
+                    }).toList(),
+                  ),
+                ),
+                flex: 1,
+              ),
+            ],
           ),
         ),
         Expanded(
