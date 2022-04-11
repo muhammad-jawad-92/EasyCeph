@@ -12,7 +12,10 @@ import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/drag_object.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:frontend/services/procedures.dart';
+import 'package:frontend/services/storage_serice.dart';
 import 'package:screenshot/screenshot.dart';
+// import 'package:image_picker_web/image_picker_web.dart';
+import 'package:image_picker/image_picker.dart';
 
 class CephAnalysisScreen extends StatefulWidget {
   CephAnalysisScreen({Key? key}) : super(key: key);
@@ -75,6 +78,8 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // final Storage _storage = new Storage();
+    // PlatformFile fr = [0] as PlatformFile;
     //This function refreshes the screen to bring back disappeared widgets.
     WidgetsBinding.instance?.addPostFrameCallback((_) {
       if (MediaQuery.of(context).size.width != _screenWidth ||
@@ -123,11 +128,11 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                       final imageBytes = await controller1.getFileData(ev);
                       //print(bytes.sublist(0, 20));
                       setState(() {
-                        widget
-                            .changeCephAnalysisScreenCallback(CephPredictScreen(
-                          widget.changeCephAnalysisScreenCallback,
-                          imageBytes: imageBytes,
-                        ));
+                        widget.changeCephAnalysisScreenCallback(
+                            CephPredictScreen(
+                                widget.changeCephAnalysisScreenCallback,
+                                file: imageBytes as PlatformFile,
+                                imageBytes: imageBytes));
                       });
                     },
                   ),
@@ -157,14 +162,29 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                             onPressed: () async {
                               FilePickerResult? result =
                                   await FilePicker.platform.pickFiles(
+                                allowMultiple: false,
                                 type: FileType.custom,
                                 allowedExtensions: ['jpg', 'png'],
                               );
+                              print("Here is image bytes");
+                              if (result != null) {
+                                var fileBytes = result.files.first.bytes;
+                                var fileName = result.files.first.name;
+                                // print(result.files.single);
+                                //Code to upload image to firebase storage
+                                // _storage
+                                //     .uploadFiles(result.files.single)
+                                //     .then((value) => print('File Uploaded!!'))
+                                //     .catchError((error) => print(error));
+                                print(fileName);
+                                // print(String.fromCharCodes(fileBytes!));
+                              }
                               Uint8List? imageBytes = result?.files.first.bytes;
 
                               widget.changeCephAnalysisScreenCallback(
                                   CephPredictScreen(
                                       widget.changeCephAnalysisScreenCallback,
+                                      file: result!.files.single,
                                       imageBytes: imageBytes!));
                             },
                             child: const Text('Browse File'),
@@ -183,9 +203,10 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
 
 class CephPredictScreen extends StatefulWidget {
   Uint8List imageBytes;
+  PlatformFile file;
   Function changeCephAnalysisScreenCallback;
   CephPredictScreen(Function this.changeCephAnalysisScreenCallback,
-      {Key? key, required this.imageBytes})
+      {Key? key, required this.imageBytes, required PlatformFile this.file})
       : super(key: key);
 
   @override
@@ -235,6 +256,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       var originalImage =
                           await decodeImageFromList(widget.imageBytes);
                       print("Original Image");
+                      print(widget.imageBytes);
                       int originalImageWidth = originalImage.width;
                       int originalImageHeight = originalImage.height;
 
@@ -249,6 +271,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       // postBlogRequest();
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
                           imageBytes: widget.imageBytes,
+                          file: widget.file,
                           coordinates: coordinatesList));
                     },
                     child: Text('Predict'))
@@ -265,11 +288,13 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 
 class CephResultsScreen extends StatefulWidget {
   Uint8List imageBytes;
+  PlatformFile file;
   List coordinates;
   CephResultsScreen({
     Key? key,
     required this.imageBytes,
     required this.coordinates,
+    required PlatformFile this.file,
   }) : super(key: key);
 
   @override
@@ -413,6 +438,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final Storage _storage = new Storage();
     WidgetsBinding.instance?.addPostFrameCallback((_) async {
       if (count == 0) {
         // var originalImage = await decodeImageFromList(widget.imageBytes);
@@ -589,8 +615,16 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                         //   height: double.infinity,
                         // ),
                         ElevatedButton(
-                          onPressed: () {
-                            print(getImageSize());
+                          onPressed: () async {
+                            // File(widget.imageBytes);
+                            // result.files.single
+                            print("Here in Save Button");
+                            print(widget.file);
+                            await _storage
+                                .uploadFiles(widget.file)
+                                .then((value) => print('File Uploaded!!'))
+                                .catchError((error) => print(error));
+                            // print(getImageSize());
                           },
                           child: Text("Save"),
                         ),

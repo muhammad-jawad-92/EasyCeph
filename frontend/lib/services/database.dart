@@ -1,11 +1,9 @@
-import 'dart:ffi';
-
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 class DatabaseService {
   final String? uid;
   DatabaseService({this.uid});
-  //collection Reference
+  //collection Refrence
   final CollectionReference userCollection =
       FirebaseFirestore.instance.collection('users');
 
@@ -28,7 +26,8 @@ class DatabaseService {
     });
   }
 
-  Future addCephImageAndLandmarks(String image, Array<Int64> landmarks) async {}
+  // Future addCephImageAndLandmarks(String image, Array<Int64> landmarks) async {}
 
-  Future updatePatientStatus(String status) async {}
+  // Future updatePatientStatus(String status) async {}
+
 }
