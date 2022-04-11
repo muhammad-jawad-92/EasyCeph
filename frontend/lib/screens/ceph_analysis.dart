@@ -585,6 +585,10 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               .catchError((onError) {
                             print(onError);
                           });
+
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Report generated')),
+                          );
                         },
                         child: Text("Export to PDF"),
                       ),

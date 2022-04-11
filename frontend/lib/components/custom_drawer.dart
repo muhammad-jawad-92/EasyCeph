@@ -4,6 +4,7 @@ import 'package:frontend/screens/dashboard.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/constants.dart';
 import 'package:frontend/screens/my_patients.dart';
+import 'package:frontend/util/authentication.dart';
 
 enum SideBarSelection {
   dashboard,
@@ -22,7 +23,7 @@ class CustomDrawer extends StatefulWidget {
 
 class _CustomDrawerState extends State<CustomDrawer> {
   SideBarSelection _drawerSelection = SideBarSelection.dashboard;
-
+  FirebaseAuthService auth = FirebaseAuthService();
   @override
   Widget build(BuildContext context) {
     print("in build ${_drawerSelection}");
@@ -204,17 +205,23 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       leading: Icon(Icons.logout),
                       title: Text('Logout'),
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Logout successful')),
-                        );
-                        Navigator.pushReplacement(
-                          context,
-                          PageRouteBuilder(
-                            pageBuilder: (context, animation1, animation2) =>
-                                SigninScreen(),
-                            transitionDuration: Duration.zero,
-                          ),
-                        );
+                        auth.signOut().then((res) {
+                          if (res) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Logout successful')),
+                            );
+
+                            Navigator.pushReplacement(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder:
+                                    (context, animation1, animation2) =>
+                                        SigninScreen(),
+                                transitionDuration: Duration.zero,
+                              ),
+                            );
+                          }
+                        });
                       },
                     ),
                   ),

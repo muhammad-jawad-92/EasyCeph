@@ -51,7 +51,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       auth.signOut().then((res) {
                         if (res) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Logout successful.')),
+                            SnackBar(content: Text('Logout successful')),
                           );
                           Navigator.pushReplacement(
                             context,
