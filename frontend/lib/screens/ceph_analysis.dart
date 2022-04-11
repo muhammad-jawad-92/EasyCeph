@@ -144,12 +144,17 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                         children: [
                           Text(message1),
                           Container(
+                            // width: 50.0,
+                            // height: 50.0,
                             decoration: BoxDecoration(
                                 image: DecorationImage(
-                                    image: AssetImage(
-                                        'assets/images/upload-icon.png'))),
+                              image: AssetImage('assets/images/folder.png'),
+                            )),
                           ),
-                          Image.asset('assets/images/upload-icon.png'),
+                          Container(
+                              width: 150.0,
+                              height: 150.0,
+                              child: Image.asset('assets/images/folder.png')),
                           Text(
                             'Drag and drop your ceph image here',
                             style: TextStyle(height: 3.5),
