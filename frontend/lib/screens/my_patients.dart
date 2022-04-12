@@ -1,3 +1,6 @@
+import 'dart:html';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -5,8 +8,10 @@ import 'package:frontend/components/add_patient_dialog.dart';
 import 'package:frontend/components/custom_form.dart';
 import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/components/landmarks_dialog.dart';
+import 'package:frontend/repository/patient_reposotory.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/screens/template.dart';
+import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:intl/intl.dart';
 
@@ -19,6 +24,22 @@ class MyPatientsScreen extends StatefulWidget {
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
   CustomDataSource _dataTableSource = CustomDataSource();
+  DatabaseService db = new DatabaseService();
+  final PatientRepository repository = PatientRepository();
+  List<dynamic> _patients = [];
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    // print(repository.getStream());
+    db.fetchPatientsAssignedToDoctor().then((value) {
+      setState(() {
+        _patients = value;
+      });
+      print("_patients" + _patients.toString());
+    });
+  }
 
   /* dropDownValue must be initialized with null to display the hint text */
 
@@ -70,38 +91,86 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                     border: Border.all(color: Colors.grey[500]!),
                     borderRadius: BorderRadius.all(Radius.circular(16.0))),
                 child: Theme(
-                  data: Theme.of(context).copyWith(
-                      dividerColor: Colors.grey[500],
-                      cardTheme: CardTheme(
-                          elevation: 6,
-                          margin: EdgeInsets.zero,
-                          shape: RoundedRectangleBorder(
-                              borderRadius:
-                                  BorderRadius.all(Radius.circular(16.0))))),
-                  child: PaginatedDataTable(
-                    columnSpacing: 28,
-                    showFirstLastButtons: true,
-                    dataRowHeight: MediaQuery.of(context).size.height / 10,
-                    header: Text("My Patients"),
-                    source: _dataTableSource,
-                    columns: [
-                      DataColumn(label: Text('Name')),
-                      DataColumn(label: Text('Age')),
-                      DataColumn(label: Text('Status')),
-                      DataColumn(label: Text('Actions')),
-                    ],
-                    rowsPerPage: 5,
-                    // actions: [
-                    //   IconButton(onPressed: () {}, icon: Icon())
-                    // ],
-                  ),
-                ),
+                    data: Theme.of(context).copyWith(
+                        dividerColor: Colors.grey[500],
+                        cardTheme: CardTheme(
+                            elevation: 6,
+                            margin: EdgeInsets.zero,
+                            shape: RoundedRectangleBorder(
+                                borderRadius:
+                                    BorderRadius.all(Radius.circular(16.0))))),
+                    child: StreamBuilder<QuerySnapshot>(
+                      stream: repository.getStream(),
+                      builder: (
+                        BuildContext context,
+                        AsyncSnapshot<QuerySnapshot> snapshot,
+                      ) {
+                        if (snapshot.hasError) {
+                          return Text('Error: ${snapshot.error}');
+                        }
+                        if (snapshot.connectionState ==
+                            ConnectionState.waiting) {
+                          return Center(child: CircularProgressIndicator());
+                        }
+
+                        // final data = snapshot.data?.docs;
+                        return PaginatedDataTable(
+                          columnSpacing: 28,
+                          showFirstLastButtons: true,
+                          dataRowHeight:
+                              MediaQuery.of(context).size.height / 10,
+                          header: Text("My Patients"),
+
+                          source: _dataTableSource,
+                          columns: [
+                            DataColumn(label: Text('Name')),
+                            DataColumn(label: Text('Age')),
+                            DataColumn(label: Text('Status')),
+                            DataColumn(label: Text('Actions')),
+                          ],
+                          rowsPerPage: 5,
+                          // actions: [
+                          //   IconButton(onPressed: () {}, icon: Icon())
+                          // ],
+                        );
+                      },
+                    )
+
+                    // PaginatedDataTable(
+                    //   columnSpacing: 28,
+                    //   showFirstLastButtons: true,
+                    //   dataRowHeight: MediaQuery.of(context).size.height / 10,
+                    //   header: Text("My Patients"),
+
+                    //   source: _dataTableSource,
+                    //   columns: [
+                    //     DataColumn(label: Text('Name')),
+                    //     DataColumn(label: Text('Age')),
+                    //     DataColumn(label: Text('Status')),
+                    //     DataColumn(label: Text('Actions')),
+                    //   ],
+                    //   rowsPerPage: 5,
+                    //   // actions: [
+                    //   //   IconButton(onPressed: () {}, icon: Icon())
+                    //   // ],
+                    // ),
+                    ),
               ),
             ),
           ),
         ),
       ],
     );
+  }
+
+  List<DataRow> _createRows() {
+    return _patients
+        .map((book) => DataRow(cells: [
+              DataCell(Text('#' + book['id'].toString())),
+              DataCell(Text(book['title'])),
+              DataCell(Text(book['author']))
+            ]))
+        .toList();
   }
 }
 
