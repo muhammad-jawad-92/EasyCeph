@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/services/procedures.dart';
+import 'package:frontend/services/storage_serice.dart';
 
 class LandmarksDialog extends StatefulWidget {
   const LandmarksDialog({Key? key}) : super(key: key);
@@ -9,6 +10,23 @@ class LandmarksDialog extends StatefulWidget {
 }
 
 class _LandmarksDialogState extends State<LandmarksDialog> {
+  Storage st = Storage();
+  String _url = "";
+  bool isLoading = false;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    st.getImage().then((value) {
+      isLoading = true;
+      setState(() {
+        _url = value;
+      });
+      isLoading = false;
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Dialog(
@@ -40,8 +58,12 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
-                        child: Image.asset(
-                          'assets/images/ceph.jpg',
+                        child: Image.network(
+                          isLoading
+                              ? "https://example.invalid"
+                              : _url,
+
+
                           // height: 400,
                           width: isMobileSize(context) || isTabletSize(context)
                               ? constraints.maxWidth

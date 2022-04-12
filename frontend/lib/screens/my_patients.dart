@@ -37,8 +37,15 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
       setState(() {
         _patients = value;
       });
-      print("_patients" + _patients.toString());
     });
+
+    // db.updatePatientById(
+    //     "demo-id",
+    //     "https://example.invalid",
+    //     "In Progress",
+    //     [30.9, 78.0, 89]).then((value) {
+    //   print(value);
+    // });
   }
 
   /* dropDownValue must be initialized with null to display the hint text */

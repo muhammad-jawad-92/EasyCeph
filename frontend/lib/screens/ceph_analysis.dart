@@ -129,6 +129,7 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                         widget.changeCephAnalysisScreenCallback(
                             CephPredictScreen(
                                 widget.changeCephAnalysisScreenCallback,
+                                filename: ev.name,
                                 imageBytes: imageBytes));
                       });
                     },
@@ -169,9 +170,10 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                                 allowedExtensions: ['jpg', 'png'],
                               );
                               print("Here is image bytes");
+                              var fileName;
                               if (result != null) {
                                 var fileBytes = result.files.first.bytes;
-                                var fileName = result.files.first.name;
+                                fileName = result.files.first.name;
                                 // print(result.files.single);
                                 //Code to upload image to firebase storage
                                 // _storage
@@ -186,6 +188,7 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
                               widget.changeCephAnalysisScreenCallback(
                                   CephPredictScreen(
                                       widget.changeCephAnalysisScreenCallback,
+                                      filename: fileName,
                                       imageBytes: imageBytes!));
                             },
                             child: const Text('Browse File'),
@@ -204,10 +207,10 @@ class _CephUploadScreenState extends State<CephUploadScreen> {
 
 class CephPredictScreen extends StatefulWidget {
   Uint8List imageBytes;
-
+  String filename;
   Function changeCephAnalysisScreenCallback;
   CephPredictScreen(Function this.changeCephAnalysisScreenCallback,
-      {Key? key, required this.imageBytes})
+      {Key? key, required this.imageBytes, required this.filename})
       : super(key: key);
 
   @override
@@ -326,6 +329,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       widget.changeCephAnalysisScreenCallback(CephResultsScreen(
                           widget.changeCephAnalysisScreenCallback,
                           imageBytes: widget.imageBytes,
+                          filename: widget.filename,
                           coordinates: coordinatesList));
                     },
                     child: Text('Predict'))
@@ -343,14 +347,14 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
 class CephResultsScreen extends StatefulWidget {
   Function changeCephAnalysisScreenCallback;
   Uint8List imageBytes;
-
+  String filename;
   List coordinates;
-  CephResultsScreen(
-    this.changeCephAnalysisScreenCallback, {
-    Key? key,
-    required this.imageBytes,
-    required this.coordinates,
-  }) : super(key: key);
+  CephResultsScreen(this.changeCephAnalysisScreenCallback,
+      {Key? key,
+      required this.imageBytes,
+      required this.coordinates,
+      required this.filename})
+      : super(key: key);
 
   @override
   _CephResultsScreenState createState() => _CephResultsScreenState();
@@ -684,7 +688,9 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                   pixelRatio:
                                       MediaQuery.of(context).devicePixelRatio)
                               .then((cephImageBytes) => _storage
-                                  .uploadFiles(cephImageBytes!)
+                                  // TODO:
+                                  //Need to add Patient ID here
+                                  .uploadFiles(cephImageBytes!, widget.filename)
                                   .then((value) => print('File Uploaded!!'))
                                   .catchError((error) => print(error)))
                               .catchError((onError) {
