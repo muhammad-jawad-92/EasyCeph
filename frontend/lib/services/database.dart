@@ -16,6 +16,7 @@ class DatabaseService {
   Future updateDoctorData(String name, String email) async {
     print("User Data Updated successfully!");
     return await userCollection.doc(uid).set({
+      'id': uid,
       'name': name,
       'email': email,
     });
@@ -100,29 +101,78 @@ class DatabaseService {
     });
   }
 
+/**
+ * REQUEST TYPE: GET
+ * GET patient by id
+ */
+
   Future getPatientById(String id) async {
     return await userCollection.doc(id).get();
   }
-  // Future addCephImageAndLandmarks(String image, Array<Int64> landmarks) async {}
 
-  // Future updatePatientStatus(String status) async {}
+  /**
+ * REQUEST TYPE: PUT
+ * Update patient status in firestore
+ */
+  Future updatePatientStatus(String id) async {
+    return await userCollection.doc(id).update({
+      'status': 'Pending',
+    });
+  }
 
+/*
+ * Below are the Profile APIs for Doctors
+ * 1. GET ALL DOCTORS
+ * 2. GET doctor by id
+ * 3. PUT Update doctor by id
+ * 4. GET Current logged in doctor
+ */
+
+/**
+ * REQUEST TYPE: GET
+ * GET all doctors from firestore
+ */
+  Future<List<Object?>> getAllDoctors() async {
+    List<Object?> doctors = [];
+    final QuerySnapshot result = await FirebaseFirestore.instance
+        .collection('users')
+        .where(
+          'role',
+          isEqualTo: 'Doctor',
+        )
+        .get();
+
+    result.docs.map((doc) => doctors.add(doc.data())).toList();
+    print(doctors);
+    return doctors;
+  }
+
+  /**
+ * REQUEST TYPE: GET
+ * GET doctor detail by id
+ */
+  Future<Object?> getDoctorById(String id) async {
+    return await userCollection.doc(id).get();
+  }
+
+  /**
+ * REQUEST TYPE: GET
+ * GET current logged in doctor
+ */
+  Future<Object?> getCurrentDoctor() async {
+    final User? user = auth.currentUser;
+    final uid = user?.uid;
+    return await userCollection.doc(uid).get();
+  }
+
+  /**
+ * REQUEST TYPE: PUT
+ * Update doctor data in firestore
+ */
+  Future updateDoctorById(String id, String name, String email) async {
+    return await userCollection.doc(id).update({
+      'name': name,
+      'email': email,
+    });
+  }
 }
-
-
-// FutureBuilder<QuerySnapshot>(
-//   future: FirebaseFirestore.instance.collection('classes').get(),
-//   builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-//     if (snapshot.hasData) {
-//       return Column(
-//         children: snapshot.data?.docs?.map((doc) {
-//           // your widget here(use doc data)
-//           return YourWidget();
-//         })?.toList() ?? [],
-//       );
-//     } else {
-//       // or your loading widget here
-//       return Container();
-//     }
-//   },
-// );
