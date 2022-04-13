@@ -7,7 +7,11 @@ import 'package:frontend/services/procedures.dart';
 import 'package:intl/intl.dart';
 
 class AddPatientDialog extends StatefulWidget {
-  const AddPatientDialog({Key? key}) : super(key: key);
+  Function refreshPatientsListCallback;
+  AddPatientDialog(
+    this.refreshPatientsListCallback, {
+    Key? key,
+  }) : super(key: key);
 
   @override
   _AddPatientDialogState createState() => _AddPatientDialogState();
@@ -141,23 +145,17 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
                   await DatabaseService()
                       .addPatient(nameController.text,
                           int.parse(ageController.text), dropdownValue)
-                      .then((value) => {
-                            // If the form is valid, display a Snackbar.
-                            // Scaffold.of(context).showSnackBar(
-                            //   SnackBar(
-                            //     content: Text('Patient Added Successfully!'),
-                            //   ),
-                            // ),
-                            Navigator.pushReplacement(
-                              context,
-                              PageRouteBuilder(
-                                pageBuilder:
-                                    (context, animation1, animation2) =>
-                                        TemplateScreen(),
-                                transitionDuration: Duration.zero,
-                              ),
-                            )
-                          });
+                      .then((value) {
+                    // If the form is valid, display a Snackbar.
+                    // Scaffold.of(context).showSnackBar(
+                    //   SnackBar(
+                    //     content: Text('Patient Added Successfully!'),
+                    //   ),
+                    // ),
+
+                    Navigator.pop(context);
+                    widget.refreshPatientsListCallback();
+                  });
                 }
               },
               child: const Text('Add Patient'),

@@ -24,27 +24,18 @@ class MyPatientsScreen extends StatefulWidget {
 }
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
-  late CustomDataSource _dataTableSource =
-      CustomDataSource(patients: this._patients);
   DatabaseService db = new DatabaseService();
   final PatientRepository repository = PatientRepository();
-  List<dynamic> _patients = [];
+
+  Future<List>? fetchPatientsFuture;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+
+    this.fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
     // print(repository.getStream());
-    db.fetchPatientsAssignedToDoctor().then((value) {
-      setState(() {
-        this._patients = value;
-        //Overwrite empty dataTableSource  with fetched data
-        _dataTableSource = CustomDataSource(
-            patients: this._patients, totalPatients: value.length);
-        print('value ${value[0].runtimeType}');
-        // print(jsonDecode(jsonEncode(value[0])) as Map);
-      });
-    });
 
     // db.updatePatientById(
     //     "demo-id",
@@ -57,9 +48,15 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
   /* dropDownValue must be initialized with null to display the hint text */
 
+  void refreshPatientsListCallback() {
+    setState(() {
+      fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    _dataTableSource.setContext(context);
+    // _dataTableSource.setContext(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -76,7 +73,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                   onPressed: () {
                     showDialog<String>(
                         context: context,
-                        builder: (BuildContext context) => AddPatientDialog());
+                        builder: (BuildContext context) => AddPatientDialog(
+                              refreshPatientsListCallback,
+                            ));
                   },
                   child: Text(
                     "Add Patient",
@@ -113,12 +112,10 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(16.0))))),
-                    child: StreamBuilder<QuerySnapshot>(
-                      stream: repository.getStream(),
-                      builder: (
-                        BuildContext context,
-                        AsyncSnapshot<QuerySnapshot> snapshot,
-                      ) {
+                    child: FutureBuilder<dynamic>(
+                      future: this.fetchPatientsFuture,
+                      builder: (BuildContext context,
+                          AsyncSnapshot<dynamic> snapshot) {
                         if (snapshot.hasError) {
                           return Text('Error: ${snapshot.error}');
                         }
@@ -127,6 +124,21 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                           return Center(child: CircularProgressIndicator());
                         }
 
+                        // db.fetchPatientsAssignedToDoctor().then((value) {
+                        //   this._patients = value;
+                        //   //Overwrite empty dataTableSource  with fetched data
+                        //   _dataTableSource = CustomDataSource(
+                        //       patients: this._patients,
+                        //       totalPatients: value.length);
+                        //   print('value ${value[0].runtimeType}');
+                        //   // print(jsonDecode(jsonEncode(value[0])) as Map);
+                        // });
+
+                        CustomDataSource _dataTableSource = CustomDataSource(
+                            patients: snapshot.data,
+                            totalPatients: snapshot.data.length);
+                        print("goody");
+                        print(snapshot.data);
                         // final data = snapshot.data?.docs;
                         return PaginatedDataTable(
                           columnSpacing: 28,
@@ -177,15 +189,15 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
     );
   }
 
-  List<DataRow> _createRows() {
-    return _patients
-        .map((book) => DataRow(cells: [
-              DataCell(Text('#' + book['id'].toString())),
-              DataCell(Text(book['title'])),
-              DataCell(Text(book['author']))
-            ]))
-        .toList();
-  }
+  // List<DataRow> _createRows() {
+  //   return _patients
+  //       .map((book) => DataRow(cells: [
+  //             DataCell(Text('#' + book['id'].toString())),
+  //             DataCell(Text(book['title'])),
+  //             DataCell(Text(book['author']))
+  //           ]))
+  //       .toList();
+  // }
 }
 
 class CustomDataSource extends DataTableSource {
