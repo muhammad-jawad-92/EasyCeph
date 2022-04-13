@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:html';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -23,7 +24,8 @@ class MyPatientsScreen extends StatefulWidget {
 }
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
-  CustomDataSource _dataTableSource = CustomDataSource();
+  late CustomDataSource _dataTableSource =
+      CustomDataSource(patients: this._patients);
   DatabaseService db = new DatabaseService();
   final PatientRepository repository = PatientRepository();
   List<dynamic> _patients = [];
@@ -35,7 +37,12 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
     // print(repository.getStream());
     db.fetchPatientsAssignedToDoctor().then((value) {
       setState(() {
-        _patients = value;
+        this._patients = value;
+        //Overwrite empty dataTableSource  with fetched data
+        _dataTableSource = CustomDataSource(
+            patients: this._patients, totalPatients: value.length);
+        print('value ${value[0].runtimeType}');
+        // print(jsonDecode(jsonEncode(value[0])) as Map);
       });
     });
 
@@ -183,12 +190,22 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
 class CustomDataSource extends DataTableSource {
   BuildContext? context;
-  CustomDataSource({this.context});
+  List<dynamic> patients;
+  int totalPatients;
+  CustomDataSource(
+      {this.context, this.patients = const ['hello'], this.totalPatients = 0});
 
-  final List<Map<String, dynamic>> _data = List.generate(
-      200,
-      (index) =>
-          {"name": "Example", "age": "${index + 1 + 20}", "status": "Pending"});
+  late final List<Map<String, dynamic>> _data = patients.isNotEmpty
+      ? List.generate(
+          this.totalPatients,
+          (index) => {
+                "name": this.patients[index]['name'],
+                "age": this.patients[index]['age'],
+                "status": this.patients[index]['age']
+              })
+      : [
+          {"name": 'No data', "age": "No data", "status": "No data"}
+        ];
 
   @override
   // TODO: implement isRowCountApproximate

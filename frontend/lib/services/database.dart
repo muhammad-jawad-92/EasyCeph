@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -63,7 +64,9 @@ class DatabaseService {
         )
         .get();
 
-    result.docs.map((doc) => patients.add(doc.data().toString())).toList();
+    result.docs
+        .map((doc) => patients.add(jsonDecode(jsonEncode(doc.data()))))
+        .toList();
     print(patients);
     return patients;
   }
@@ -108,7 +111,6 @@ class DatabaseService {
   // Future updatePatientStatus(String status) async {}
 
 }
-
 
 // FutureBuilder<QuerySnapshot>(
 //   future: FirebaseFirestore.instance.collection('classes').get(),
