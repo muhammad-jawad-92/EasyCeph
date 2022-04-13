@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:frontend/models/patient_model.dart';
@@ -83,6 +85,23 @@ class DatabaseService {
     result.docs.map((doc) => patients.add(doc.data())).toList();
     print(patients);
     return patients;
+  }
+
+/*
+  * PUT request to update patient status, imgUrl, CephLandmark
+  * Returns List<Object?> of all patients in the database
+*/
+  Future updatePatientById(String id, String? imgUrl, String? status,
+      List<double> cephLandmarks) async {
+    return await userCollection.doc(id).update({
+      'status': status,
+      'imgUrl': imgUrl ?? imgUrl ?? '',
+      'cephLandmarks': cephLandmarks,
+    });
+  }
+
+  Future getPatientById(String id) async {
+    return await userCollection.doc(id).get();
   }
   // Future addCephImageAndLandmarks(String image, Array<Int64> landmarks) async {}
 
