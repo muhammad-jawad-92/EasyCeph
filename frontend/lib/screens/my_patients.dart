@@ -136,7 +136,8 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
                         CustomDataSource _dataTableSource = CustomDataSource(
                             patients: snapshot.data,
-                            totalPatients: snapshot.data.length);
+                            totalPatients: snapshot.data.length,
+                            context: context);
                         print("goody");
                         print(snapshot.data);
                         // final data = snapshot.data?.docs;
@@ -205,7 +206,7 @@ class CustomDataSource extends DataTableSource {
   List<dynamic> patients;
   int totalPatients;
   CustomDataSource(
-      {this.context, this.patients = const ['hello'], this.totalPatients = 0});
+      {this.context, required this.patients, this.totalPatients = 0});
 
   late final List<Map<String, dynamic>> _data = patients.isNotEmpty
       ? List.generate(
