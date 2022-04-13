@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/services/procedures.dart';
-import 'package:frontend/services/storage_serice.dart';
+import 'package:frontend/services/storage_service.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class LandmarksDialog extends StatefulWidget {
   const LandmarksDialog({Key? key}) : super(key: key);
@@ -12,18 +13,16 @@ class LandmarksDialog extends StatefulWidget {
 class _LandmarksDialogState extends State<LandmarksDialog> {
   Storage st = Storage();
   String _url = "";
-  bool isLoading = false;
 
   @override
   void initState() {
     // TODO: implement initState
+    // TODO: called get patient objectc API
     super.initState();
     st.getImage().then((value) {
-      isLoading = true;
       setState(() {
         _url = value;
       });
-      isLoading = false;
     });
   }
 
@@ -50,25 +49,18 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
               Expanded(
                 flex: 10,
                 child: SingleChildScrollView(
-                  //primary: true,
                   child: Wrap(
                     alignment: WrapAlignment.center,
-                    //runAlignment: WrapAlignment.center,
-                    //crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
-                        child: Image.network(
-                          isLoading
-                              ? "https://example.invalid"
-                              : _url,
-
-
-                          // height: 400,
-                          width: isMobileSize(context) || isTabletSize(context)
-                              ? constraints.maxWidth
-                              : constraints.maxWidth * 0.5,
-                          height: constraints.maxHeight * 0.8,
+                        child: CachedNetworkImage(
+                          imageUrl: _url,
+                          placeholder: (context, url) =>
+                              Center(child: CircularProgressIndicator()),
+                          errorWidget: (context, url, error) =>
+                              Icon(Icons.error),
+                          fit: BoxFit.fill,
                         ),
                       ),
                       DataTable(

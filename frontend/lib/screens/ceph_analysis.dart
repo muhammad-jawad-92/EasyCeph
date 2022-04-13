@@ -12,7 +12,7 @@ import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/drag_object.dart';
 import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:frontend/services/procedures.dart';
-import 'package:frontend/services/storage_serice.dart';
+import 'package:frontend/services/storage_service.dart';
 import 'package:screenshot/screenshot.dart';
 // import 'package:image_picker_web/image_picker_web.dart';
 import 'package:image_picker/image_picker.dart';
@@ -690,7 +690,9 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               .then((cephImageBytes) => _storage
                                   // TODO:
                                   //Need to add Patient ID here
-                                  .uploadFiles(cephImageBytes!, widget.filename)
+                                  //Hardcoded values
+                                  .uploadFiles(cephImageBytes!, "demo-id",
+                                      [90, 89], widget.filename)
                                   .then((value) => print('File Uploaded!!'))
                                   .catchError((error) => print(error)))
                               .catchError((onError) {
