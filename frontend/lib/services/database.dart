@@ -16,6 +16,7 @@ class DatabaseService {
   Future updateDoctorData(String name, String email) async {
     print("User Data Updated successfully!");
     return await userCollection.doc(uid).set({
+      'id': uid,
       'name': name,
       'email': email,
     });
@@ -35,6 +36,7 @@ class DatabaseService {
 
     // doc id
     String id = userCollection.doc().id;
+    // Date now = Date().now();
     // Add a new patient to user collection
     return await userCollection.doc(id).set({
       'name': name,
@@ -43,7 +45,8 @@ class DatabaseService {
       'gender': gender,
       'status': 'Pending',
       'doctorId': uid,
-      'id': id
+      'id': id,
+      'time': FieldValue.serverTimestamp()
     });
   }
 
@@ -100,29 +103,147 @@ class DatabaseService {
     });
   }
 
+/**
+ * REQUEST TYPE: GET
+ * GET patient by id
+ */
+
   Future getPatientById(String id) async {
     return await userCollection.doc(id).get();
   }
-  // Future addCephImageAndLandmarks(String image, Array<Int64> landmarks) async {}
 
-  // Future updatePatientStatus(String status) async {}
+  /**
+ * REQUEST TYPE: PUT
+ * Update patient status in firestore
+ */
+  Future updatePatientStatus(String id) async {
+    return await userCollection.doc(id).update({
+      'status': 'Pending',
+    });
+  }
 
+/*
+ * Below are the Profile APIs for Doctors
+ * 1. GET ALL DOCTORS
+ * 2. GET doctor by id
+ * 3. PUT Update doctor by id
+ * 4. GET Current logged in doctor
+ */
+
+/**
+ * REQUEST TYPE: GET
+ * GET all doctors from firestore
+ */
+  Future<List<Object?>> getAllDoctors() async {
+    List<Object?> doctors = [];
+    final QuerySnapshot result = await FirebaseFirestore.instance
+        .collection('users')
+        .where(
+          'role',
+          isEqualTo: 'Doctor',
+        )
+        .get();
+
+    result.docs.map((doc) => doctors.add(doc.data())).toList();
+    print(doctors);
+    return doctors;
+  }
+
+  /**
+ * REQUEST TYPE: GET
+ * GET doctor detail by id
+ */
+  Future<Object?> getDoctorById(String id) async {
+    return await userCollection.doc(id).get();
+  }
+
+  /**
+ * REQUEST TYPE: GET
+ * GET current logged in doctor
+ */
+  Future<Object?> getCurrentDoctor() async {
+    final User? user = auth.currentUser;
+    final uid = user?.uid;
+    return await userCollection.doc(uid).get();
+  }
+
+  /**
+ * REQUEST TYPE: PUT
+ * Update doctor data in firestore
+ */
+  Future updateDoctorById(String id, String name, String email) async {
+    return await userCollection.doc(id).update({
+      'name': name,
+      'email': email,
+    });
+  }
+
+  // > Making some statistics API
+  // > To return document count
+  // > For  a. Intreatment b. Pending c.Completed
+
+  Future<Map> getDoctorStats() async {
+    final User? user = auth.currentUser;
+    Map stats = {};
+    final uid = user?.uid;
+    final QuerySnapshot intreatmentCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Intreatment')
+        .get();
+
+    final QuerySnapshot pendingCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Pending')
+        .get();
+
+    final QuerySnapshot completedCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Completed')
+        .get();
+
+    stats["Intreatment"] = intreatmentCount.docs.length;
+    stats["Pending"] = pendingCount.docs.length;
+    stats["Completed"] = completedCount.docs.length;
+
+    print("Stats: $stats");
+    return stats;
+  }
+
+  Future<Map> getMonthlyPatientCount() async {
+    final QuerySnapshot result = await FirebaseFirestore.instance
+        .collection('users')
+        .where('role', isEqualTo: 'Patient')
+        .get();
+
+    final List<String> months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+
+    Map<String, int> stats = {};
+    result.docs.map((doc) {
+      // if ('time':doc.data()['time']) {
+      if (doc.data().toString().contains('time') && doc.get('time') != null) {
+        final Timestamp date = doc.get('time');
+        final int monthNum = date.toDate().month - 1;
+        if (!stats.containsKey(months[monthNum])) {
+          stats[months[monthNum]] = 1;
+        } else {
+          stats[months[monthNum]] = (stats[months[monthNum]]! + 1);
+        }
+      }
+    }).toList();
+    print(stats);
+    return stats;
+  }
 }
-
-
-// FutureBuilder<QuerySnapshot>(
-//   future: FirebaseFirestore.instance.collection('classes').get(),
-//   builder: (BuildContext context, AsyncSnapshot<QuerySnapshot> snapshot) {
-//     if (snapshot.hasData) {
-//       return Column(
-//         children: snapshot.data?.docs?.map((doc) {
-//           // your widget here(use doc data)
-//           return YourWidget();
-//         })?.toList() ?? [],
-//       );
-//     } else {
-//       // or your loading widget here
-//       return Container();
-//     }
-//   },
-// );
