@@ -36,6 +36,7 @@ class DatabaseService {
 
     // doc id
     String id = userCollection.doc().id;
+    // Date now = Date().now();
     // Add a new patient to user collection
     return await userCollection.doc(id).set({
       'name': name,
@@ -44,7 +45,8 @@ class DatabaseService {
       'gender': gender,
       'status': 'Pending',
       'doctorId': uid,
-      'id': id
+      'id': id,
+      'time': FieldValue.serverTimestamp()
     });
   }
 
@@ -174,5 +176,74 @@ class DatabaseService {
       'name': name,
       'email': email,
     });
+  }
+
+  // > Making some statistics API
+  // > To return document count
+  // > For  a. Intreatment b. Pending c.Completed
+
+  Future<Map> getDoctorStats() async {
+    final User? user = auth.currentUser;
+    Map stats = {};
+    final uid = user?.uid;
+    final QuerySnapshot intreatmentCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Intreatment')
+        .get();
+
+    final QuerySnapshot pendingCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Pending')
+        .get();
+
+    final QuerySnapshot completedCount = await userCollection
+        .where('doctorId', isEqualTo: uid)
+        .where('status', isEqualTo: 'Completed')
+        .get();
+
+    stats["Intreatment"] = intreatmentCount.docs.length;
+    stats["Pending"] = pendingCount.docs.length;
+    stats["Completed"] = completedCount.docs.length;
+
+    print("Stats: $stats");
+    return stats;
+  }
+
+  Future<Map> getMonthlyPatientCount() async {
+    final QuerySnapshot result = await FirebaseFirestore.instance
+        .collection('users')
+        .where('role', isEqualTo: 'Patient')
+        .get();
+
+    final List<String> months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December'
+    ];
+
+    Map<String, int> stats = {};
+    result.docs.map((doc) {
+      // if ('time':doc.data()['time']) {
+      if (doc.data().toString().contains('time') && doc.get('time') != null) {
+        final Timestamp date = doc.get('time');
+        final int monthNum = date.toDate().month - 1;
+        if (!stats.containsKey(months[monthNum])) {
+          stats[months[monthNum]] = 1;
+        } else {
+          stats[months[monthNum]] = (stats[months[monthNum]]! + 1);
+        }
+      }
+    }).toList();
+    print(stats);
+    return stats;
   }
 }

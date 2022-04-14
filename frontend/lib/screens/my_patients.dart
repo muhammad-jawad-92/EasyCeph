@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:html';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -37,6 +38,11 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
       setState(() {
         _patients = value;
       });
+    });
+
+    db.getMonthlyPatientCount().then((value) {
+      // String data = jsonDecode(value.toString());
+      // print(value);
     });
 
     // db.updatePatientById(
