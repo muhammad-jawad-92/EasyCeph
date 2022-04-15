@@ -150,6 +150,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
                           source: _dataTableSource,
                           columns: [
+                            DataColumn(label: Text('ID')),
                             DataColumn(label: Text('Name')),
                             DataColumn(label: Text('Age')),
                             DataColumn(label: Text('Status')),
@@ -211,9 +212,10 @@ class CustomDataSource extends DataTableSource {
   late final List<Map<String, dynamic>> _data = List.generate(
       this.totalPatients,
       (index) => {
+            "id": this.patients[index]['id'],
             "name": this.patients[index]['name'],
             "age": this.patients[index]['age'],
-            "status": this.patients[index]['age']
+            "status": this.patients[index]['age'],
           });
 
   @override
@@ -235,6 +237,7 @@ class CustomDataSource extends DataTableSource {
   DataRow? getRow(int index) {
     return this._data.isNotEmpty
         ? DataRow(cells: [
+            DataCell(Text(_data[index]['id'].toString())),
             DataCell(Text(_data[index]['name'].toString())),
             DataCell(Text(_data[index]["age"].toString())),
             DataCell(Text(_data[index]["status"].toString())),
@@ -250,7 +253,9 @@ class CustomDataSource extends DataTableSource {
                             showDialog<String>(
                                 context: context!,
                                 builder: (BuildContext context) =>
-                                    LandmarksDialog());
+                                    LandmarksDialog(
+                                      selectedPatient: this.patients[index],
+                                    ));
                           },
                           icon: Icon(Icons.find_in_page_outlined)),
                       Text(

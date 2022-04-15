@@ -224,6 +224,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
   Future<List>? fetchPatientsFuture;
   DatabaseService db = new DatabaseService();
   Map<String, dynamic> selectedPatient = {};
+  bool showPredictButton = false;
 
   @override
   void initState() {
@@ -282,11 +283,17 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                               for (var patient in snapshot.data!) {
                                 if (text!.contains(patient['id'])) {
                                   this.selectedPatient = patient;
+                                  this.showPredictButton = true;
+
                                   break;
                                 }
                               }
+
                               print(
                                   "selected patient is :${this.selectedPatient}");
+                              setState(() {
+                                this.showPredictButton = true;
+                              });
                             },
                           );
                         })),
@@ -320,38 +327,42 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width / 30,
                 ),
-                ElevatedButton(
-                    onPressed: () async {
-                      var originalImage =
-                          await decodeImageFromList(widget.imageBytes);
-                      print("Original Image");
-                      print(widget.imageBytes);
-                      int originalImageWidth = originalImage.width;
-                      int originalImageHeight = originalImage.height;
+                Visibility(
+                  visible: this.showPredictButton,
+                  child: ElevatedButton(
+                      onPressed: () async {
+                        var originalImage =
+                            await decodeImageFromList(widget.imageBytes);
+                        print("Original Image");
+                        print(widget.imageBytes);
+                        int originalImageWidth = originalImage.width;
+                        int originalImageHeight = originalImage.height;
 
-                      var coordinates = await uploadCephImage(
-                          widget.imageBytes,
-                          'test.jpg',
-                          originalImageWidth.toString(),
-                          originalImageHeight.toString());
-                      print("corx$coordinates");
-                      if (coordinates == "error") {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Request failed')),
-                        );
-                      }
-                      print("f1");
-                      var coordinatesList = jsonDecode(coordinates);
-                      print("f2");
-                      // postBlogRequest();
-                      widget.changeCephAnalysisScreenCallback(CephResultsScreen(
-                          widget.changeCephAnalysisScreenCallback,
-                          imageBytes: widget.imageBytes,
-                          filename: widget.filename,
-                          selectedPatient: this.selectedPatient,
-                          coordinates: coordinatesList));
-                    },
-                    child: Text('Predict'))
+                        var coordinates = await uploadCephImage(
+                            widget.imageBytes,
+                            'test.jpg',
+                            originalImageWidth.toString(),
+                            originalImageHeight.toString());
+                        print("corx$coordinates");
+                        if (coordinates == "error") {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Request failed')),
+                          );
+                        }
+                        print("f1");
+                        var coordinatesList = jsonDecode(coordinates);
+                        print("f2");
+                        // postBlogRequest();
+                        widget.changeCephAnalysisScreenCallback(
+                            CephResultsScreen(
+                                widget.changeCephAnalysisScreenCallback,
+                                imageBytes: widget.imageBytes,
+                                filename: widget.filename,
+                                selectedPatient: this.selectedPatient,
+                                coordinates: coordinatesList));
+                      },
+                      child: Text('Predict')),
+                )
               ],
             ),
           ),
@@ -739,8 +750,12 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                     widget.selectedPatient['id'],
                                     getLandmarksAndMeasurementsList(),
                                     widget.filename)
-                                .then((value) => print('File Uploaded!!'))
-                                .catchError((error) => print(error));
+                                .then((value) {
+                              print('File Uploaded!!');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Saved')),
+                              );
+                            }).catchError((error) => print(error));
                           }).catchError((onError) {
                             print(onError);
                           });
