@@ -67,9 +67,7 @@ class DatabaseService {
         )
         .get();
 
-    result.docs
-        .map((doc) => patients.add(jsonDecode(jsonEncode(doc.data()))))
-        .toList();
+    result.docs.map((doc) => patients.add(((doc.data())))).toList();
     print(patients);
     return patients;
   }

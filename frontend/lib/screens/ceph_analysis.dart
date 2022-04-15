@@ -225,6 +225,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
   DatabaseService db = new DatabaseService();
   Map<String, dynamic> selectedPatient = {};
   bool showPredictButton = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -270,7 +271,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                             // showSelectedItem: true,
                             items: [
                               for (var patientMap in snapshot.data!)
-                                "(${patientMap['id']}) - ${patientMap['name']}",
+                                "${patientMap['name']} - ${patientMap['id']}"
                             ],
 
                             label: "select patient",
@@ -282,6 +283,8 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                             onChanged: (text) {
                               for (var patient in snapshot.data!) {
                                 if (text!.contains(patient['id'])) {
+                                  print("here in search dropdown");
+                                  print(patient['id']);
                                   this.selectedPatient = patient;
                                   this.showPredictButton = true;
 
@@ -292,6 +295,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                               print(
                                   "selected patient is :${this.selectedPatient}");
                               setState(() {
+                                print("In set state");
                                 this.showPredictButton = true;
                               });
                             },
@@ -327,41 +331,76 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width / 30,
                 ),
-                Visibility(
-                  visible: this.showPredictButton,
-                  child: ElevatedButton(
-                      onPressed: () async {
-                        var originalImage =
-                            await decodeImageFromList(widget.imageBytes);
-                        print("Original Image");
-                        print(widget.imageBytes);
-                        int originalImageWidth = originalImage.width;
-                        int originalImageHeight = originalImage.height;
-
-                        var coordinates = await uploadCephImage(
-                            widget.imageBytes,
-                            'test.jpg',
-                            originalImageWidth.toString(),
-                            originalImageHeight.toString());
-                        print("corx$coordinates");
-                        if (coordinates == "error") {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Request failed')),
-                          );
-                        }
-                        print("f1");
-                        var coordinatesList = jsonDecode(coordinates);
-                        print("f2");
-                        // postBlogRequest();
-                        widget.changeCephAnalysisScreenCallback(
-                            CephResultsScreen(
-                                widget.changeCephAnalysisScreenCallback,
-                                imageBytes: widget.imageBytes,
-                                filename: widget.filename,
-                                selectedPatient: this.selectedPatient,
-                                coordinates: coordinatesList));
+                ElevatedButton(
+                  style: ButtonStyle(
+                    backgroundColor: MaterialStateProperty.resolveWith<Color>(
+                      (Set<MaterialState> states) {
+                        if (states.contains(MaterialState.pressed))
+                          return Theme.of(context)
+                              .colorScheme
+                              .primary
+                              .withOpacity(0.5);
+                        else if (states.contains(MaterialState.disabled))
+                          return (
+                              // set foreground color to white
+                              Theme.of(context).colorScheme.primary.withOpacity(
+                                    0.5,
+                                  ));
+                        // Color.fromARGB(209, 231, 231, 231));
+                        // Use the component's default.
+                        return Theme.of(context).colorScheme.primary;
                       },
-                      child: Text('Predict')),
+                    ),
+                    textStyle: MaterialStateProperty.resolveWith((states) {
+                      Color textColor = states.contains(MaterialState.disabled)
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary;
+                      return TextStyle(color: textColor);
+                    }),
+                  ),
+                  onPressed: this.showPredictButton
+                      ? () async {
+                          var originalImage =
+                              await decodeImageFromList(widget.imageBytes);
+                          print("Original Image");
+                          print(widget.imageBytes);
+                          int originalImageWidth = originalImage.width;
+                          int originalImageHeight = originalImage.height;
+
+                          setState(() {
+                            _isLoading = true;
+                          });
+                          // _isLoading ? CircularProgressIndicator() : null;
+                          var coordinates = await uploadCephImage(
+                              widget.imageBytes,
+                              'test.jpg',
+                              originalImageWidth.toString(),
+                              originalImageHeight.toString());
+                          print("corx$coordinates");
+
+                          print("f1");
+                          setState(() {
+                            _isLoading = false;
+                          });
+                          if (coordinates == "error") {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Request failed')),
+                            );
+                          }
+                          var coordinatesList = jsonDecode(coordinates);
+                          print("f2");
+                          // postBlogRequest();
+
+                          widget.changeCephAnalysisScreenCallback(
+                              CephResultsScreen(
+                                  widget.changeCephAnalysisScreenCallback,
+                                  imageBytes: widget.imageBytes,
+                                  filename: widget.filename,
+                                  selectedPatient: this.selectedPatient,
+                                  coordinates: coordinatesList));
+                        }
+                      : null,
+                  child: Text('Predict'),
                 )
               ],
             ),

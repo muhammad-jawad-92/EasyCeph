@@ -138,14 +138,19 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                         //   print('value ${value[0].runtimeType}');
                         //   // print(jsonDecode(jsonEncode(value[0])) as Map);
                         // });
-
+                        if (snapshot.connectionState == ConnectionState.done) {
+                          if (snapshot.data.length == 0) {
+                            return Center(
+                              child: Text("No Patients Assigned"),
+                            );
+                          }
+                        }
                         CustomDataSource _dataTableSource = CustomDataSource(
                             patients: snapshot.data,
                             totalPatients: snapshot.data.length,
                             context: context);
                         print("goody");
                         print(snapshot.data);
-                        // final data = snapshot.data?.docs;
                         return PaginatedDataTable(
                           columnSpacing: 28,
                           showFirstLastButtons: true,
@@ -155,7 +160,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
                           source: _dataTableSource,
                           columns: [
-                            DataColumn(label: Text('ID')),
+                            // DataColumn(label: Text('ID')),
                             DataColumn(label: Text('Name')),
                             DataColumn(label: Text('Age')),
                             DataColumn(label: Text('Status')),
@@ -166,6 +171,8 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                           //   IconButton(onPressed: () {}, icon: Icon())
                           // ],
                         );
+
+                        // final data = snapshot.data?.docs;
                       },
                     )
 
@@ -217,10 +224,10 @@ class CustomDataSource extends DataTableSource {
   late final List<Map<String, dynamic>> _data = List.generate(
       this.totalPatients,
       (index) => {
-            "id": this.patients[index]['id'],
+            // "id": this.patients[index]['id'],
             "name": this.patients[index]['name'],
             "age": this.patients[index]['age'],
-            "status": this.patients[index]['age'],
+            "status": this.patients[index]['status'],
           });
 
   @override
@@ -242,7 +249,7 @@ class CustomDataSource extends DataTableSource {
   DataRow? getRow(int index) {
     return this._data.isNotEmpty
         ? DataRow(cells: [
-            DataCell(Text(_data[index]['id'].toString())),
+            // DataCell(Text(_data[index]['id'].toString())),
             DataCell(Text(_data[index]['name'].toString())),
             DataCell(Text(_data[index]["age"].toString())),
             DataCell(Text(_data[index]["status"].toString())),
