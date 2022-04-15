@@ -24,21 +24,18 @@ class MyPatientsScreen extends StatefulWidget {
 }
 
 class _MyPatientsScreenState extends State<MyPatientsScreen> {
-  CustomDataSource _dataTableSource = CustomDataSource();
   DatabaseService db = new DatabaseService();
   final PatientRepository repository = PatientRepository();
-  List<dynamic> _patients = [];
+
+  Future<List>? fetchPatientsFuture;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+
+    this.fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
     // print(repository.getStream());
-    db.fetchPatientsAssignedToDoctor().then((value) {
-      setState(() {
-        _patients = value;
-      });
-    });
 
     db.getMonthlyPatientCount().then((value) {
       // String data = jsonDecode(value.toString());
@@ -56,9 +53,15 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
   /* dropDownValue must be initialized with null to display the hint text */
 
+  void refreshPatientsListCallback() {
+    setState(() {
+      fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
-    _dataTableSource.setContext(context);
+    // _dataTableSource.setContext(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -75,7 +78,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                   onPressed: () {
                     showDialog<String>(
                         context: context,
-                        builder: (BuildContext context) => AddPatientDialog());
+                        builder: (BuildContext context) => AddPatientDialog(
+                              refreshPatientsListCallback,
+                            ));
                   },
                   child: Text(
                     "Add Patient",
@@ -112,12 +117,10 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                             shape: RoundedRectangleBorder(
                                 borderRadius:
                                     BorderRadius.all(Radius.circular(16.0))))),
-                    child: StreamBuilder<QuerySnapshot>(
-                      stream: repository.getStream(),
-                      builder: (
-                        BuildContext context,
-                        AsyncSnapshot<QuerySnapshot> snapshot,
-                      ) {
+                    child: FutureBuilder<dynamic>(
+                      future: this.fetchPatientsFuture,
+                      builder: (BuildContext context,
+                          AsyncSnapshot<dynamic> snapshot) {
                         if (snapshot.hasError) {
                           return Text('Error: ${snapshot.error}');
                         }
@@ -126,6 +129,22 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                           return Center(child: CircularProgressIndicator());
                         }
 
+                        // db.fetchPatientsAssignedToDoctor().then((value) {
+                        //   this._patients = value;
+                        //   //Overwrite empty dataTableSource  with fetched data
+                        //   _dataTableSource = CustomDataSource(
+                        //       patients: this._patients,
+                        //       totalPatients: value.length);
+                        //   print('value ${value[0].runtimeType}');
+                        //   // print(jsonDecode(jsonEncode(value[0])) as Map);
+                        // });
+
+                        CustomDataSource _dataTableSource = CustomDataSource(
+                            patients: snapshot.data,
+                            totalPatients: snapshot.data.length,
+                            context: context);
+                        print("goody");
+                        print(snapshot.data);
                         // final data = snapshot.data?.docs;
                         return PaginatedDataTable(
                           columnSpacing: 28,
@@ -136,6 +155,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 
                           source: _dataTableSource,
                           columns: [
+                            DataColumn(label: Text('ID')),
                             DataColumn(label: Text('Name')),
                             DataColumn(label: Text('Age')),
                             DataColumn(label: Text('Status')),
@@ -176,25 +196,32 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
     );
   }
 
-  List<DataRow> _createRows() {
-    return _patients
-        .map((book) => DataRow(cells: [
-              DataCell(Text('#' + book['id'].toString())),
-              DataCell(Text(book['title'])),
-              DataCell(Text(book['author']))
-            ]))
-        .toList();
-  }
+  // List<DataRow> _createRows() {
+  //   return _patients
+  //       .map((book) => DataRow(cells: [
+  //             DataCell(Text('#' + book['id'].toString())),
+  //             DataCell(Text(book['title'])),
+  //             DataCell(Text(book['author']))
+  //           ]))
+  //       .toList();
+  // }
 }
 
 class CustomDataSource extends DataTableSource {
   BuildContext? context;
-  CustomDataSource({this.context});
+  List<dynamic> patients;
+  int totalPatients;
+  CustomDataSource(
+      {this.context, required this.patients, this.totalPatients = 0});
 
-  final List<Map<String, dynamic>> _data = List.generate(
-      200,
-      (index) =>
-          {"name": "Example", "age": "${index + 1 + 20}", "status": "Pending"});
+  late final List<Map<String, dynamic>> _data = List.generate(
+      this.totalPatients,
+      (index) => {
+            "id": this.patients[index]['id'],
+            "name": this.patients[index]['name'],
+            "age": this.patients[index]['age'],
+            "status": this.patients[index]['age'],
+          });
 
   @override
   // TODO: implement isRowCountApproximate
@@ -213,62 +240,68 @@ class CustomDataSource extends DataTableSource {
 
   @override
   DataRow? getRow(int index) {
-    return DataRow(cells: [
-      DataCell(Text(_data[index]['name'].toString())),
-      DataCell(Text(_data[index]["age"].toString())),
-      DataCell(Text(_data[index]["status"].toString())),
-      DataCell(Row(
-        children: [
-          FittedBox(
-            fit: BoxFit.contain,
-            child: Column(
+    return this._data.isNotEmpty
+        ? DataRow(cells: [
+            DataCell(Text(_data[index]['id'].toString())),
+            DataCell(Text(_data[index]['name'].toString())),
+            DataCell(Text(_data[index]["age"].toString())),
+            DataCell(Text(_data[index]["status"].toString())),
+            DataCell(Row(
               children: [
-                IconButton(
-                    color: Colors.grey,
-                    onPressed: () {
-                      showDialog<String>(
-                          context: context!,
-                          builder: (BuildContext context) => LandmarksDialog());
-                    },
-                    icon: Icon(Icons.find_in_page_outlined)),
-                Text(
-                  "View Landmarks",
-                  style: TextStyle(fontSize: 10),
-                )
+                FittedBox(
+                  fit: BoxFit.contain,
+                  child: Column(
+                    children: [
+                      IconButton(
+                          color: Colors.grey,
+                          onPressed: () {
+                            showDialog<String>(
+                                context: context!,
+                                builder: (BuildContext context) =>
+                                    LandmarksDialog(
+                                      selectedPatient: this.patients[index],
+                                    ));
+                          },
+                          icon: Icon(Icons.find_in_page_outlined)),
+                      Text(
+                        "View Landmarks",
+                        style: TextStyle(fontSize: 10),
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 12,
+                ),
+                FittedBox(
+                  fit: BoxFit.contain,
+                  child: Column(
+                    children: [
+                      IconButton(
+                          color: Colors.grey,
+                          onPressed: () async {
+                            generateLandmarksPDF(
+                                cephImageBytes: (await rootBundle
+                                        .load('assets/images/ceph.jpg'))
+                                    .buffer
+                                    .asUint8List(),
+                                landmarks: {},
+                                measurements: {});
+                            ScaffoldMessenger.of(context!).showSnackBar(
+                              SnackBar(content: Text('Report generated')),
+                            );
+                          },
+                          icon: Icon(Icons.download)),
+                      Text(
+                        "Download",
+                        style: TextStyle(fontSize: 10),
+                      )
+                    ],
+                  ),
+                ),
               ],
-            ),
-          ),
-          SizedBox(
-            width: 12,
-          ),
-          FittedBox(
-            fit: BoxFit.contain,
-            child: Column(
-              children: [
-                IconButton(
-                    color: Colors.grey,
-                    onPressed: () async {
-                      generateLandmarksPDF(
-                          cephImageBytes:
-                              (await rootBundle.load('assets/images/ceph.jpg'))
-                                  .buffer
-                                  .asUint8List(),
-                          landmarks: {},
-                          measurements: {});
-                      ScaffoldMessenger.of(context!).showSnackBar(
-                        SnackBar(content: Text('Report generated')),
-                      );
-                    },
-                    icon: Icon(Icons.download)),
-                Text(
-                  "Download",
-                  style: TextStyle(fontSize: 10),
-                )
-              ],
-            ),
-          ),
-        ],
-      ))
-    ]);
+            ))
+          ])
+        : DataRow(cells: []);
   }
 }

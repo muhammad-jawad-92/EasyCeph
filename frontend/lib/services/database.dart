@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -66,7 +67,9 @@ class DatabaseService {
         )
         .get();
 
-    result.docs.map((doc) => patients.add(doc.data().toString())).toList();
+    result.docs
+        .map((doc) => patients.add(jsonDecode(jsonEncode(doc.data()))))
+        .toList();
     print(patients);
     return patients;
   }

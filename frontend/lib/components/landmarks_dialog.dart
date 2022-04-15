@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:http/http.dart';
 
 class LandmarksDialog extends StatefulWidget {
-  const LandmarksDialog({Key? key}) : super(key: key);
+  Map selectedPatient;
+  LandmarksDialog({Key? key, required this.selectedPatient}) : super(key: key);
 
   @override
   _LandmarksDialogState createState() => _LandmarksDialogState();
@@ -14,16 +16,72 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
   Storage st = Storage();
   String _url = "";
 
+  late Map<String, List> landmarks = {
+    '1': ['Sella turcica', Offset(0, 0)],
+    '2': ['Naison,', Offset(0, 0)],
+    '3': ['Orbitale', Offset(0, 0)],
+    '4': ['Porion', Offset(0, 0)],
+    '5': ['Subspinale', Offset(0, 0)],
+    '6': ['Supramentale', Offset(0, 0)],
+    '7': ['Pogonion', Offset(0, 0)],
+    '8': ['Menton', Offset(0, 0)],
+    '9': ['Gnathion', Offset(0, 0)],
+    '10': ['Gonion', Offset(0, 0)],
+    '11': ['Lower incisal incision', Offset(0, 0)],
+    '12': ['Upper incisal incision', Offset(0, 0)],
+    '13': ['Upper lip', Offset(0, 0)],
+    '14': ['Lower lip', Offset(0, 0)],
+    '15': ['Subnasale', Offset(0, 0)],
+    '16': ['Soft tissue pogonion', Offset(0, 0)],
+    '17': ['Posterior nasal spine', Offset(0, 0)],
+    '18': ['Anterior nasal spine', Offset(0, 0)],
+    '19': ['Articulate', Offset(0, 0)],
+  };
+
+  late Map<String, List<dynamic>> measurements = {
+    'ANB': ['Angle ANB', 0],
+    'SNB': ['Angle SNB', 0],
+    'SNA': ['Angle SNA', 0],
+    'ODI': ['Overbite Depth Indicator', 0],
+    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
+    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
+    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
+  };
+
+  populateLandmarksMeasurements() {
+    if (widget.selectedPatient['cephLandmarks'] == null) return;
+
+    List landmarksMeasurementsList = widget.selectedPatient['cephLandmarks'];
+
+    for (int i = 1; i <= 19; i++) {
+      double x = landmarksMeasurementsList[(i - 1) * 2];
+      double y = landmarksMeasurementsList[(i - 1) * 2 + 1];
+      landmarks['$i']?.removeLast();
+      landmarks['$i']?.add(Offset(x, y));
+    }
+
+    measurements['ANB']?[1] = landmarksMeasurementsList[38];
+    measurements['SNB']?[1] = landmarksMeasurementsList[39];
+    measurements['SNA']?[1] = landmarksMeasurementsList[40];
+    measurements['ODI']?[1] = landmarksMeasurementsList[41];
+    measurements['APDI']?[1] = landmarksMeasurementsList[42];
+    measurements['FHI']?[1] = landmarksMeasurementsList[43];
+    measurements['FMA']?[1] = landmarksMeasurementsList[44];
+  }
+
   @override
   void initState() {
     // TODO: implement initState
     // TODO: called get patient objectc API
     super.initState();
-    st.getImage().then((value) {
-      setState(() {
-        _url = value;
-      });
-    });
+    populateLandmarksMeasurements();
+    // st.getImage().then((value) {
+    //   setState(() {
+    //     _url = value;
+    //   });
+    // });
+
+    print('landmarks patient ${widget.selectedPatient}');
   }
 
   @override
@@ -55,7 +113,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
                         child: CachedNetworkImage(
-                          imageUrl: _url,
+                          imageUrl: widget.selectedPatient['imgUrl'] ?? "",
                           placeholder: (context, url) =>
                               Center(child: CircularProgressIndicator()),
                           errorWidget: (context, url, error) =>
@@ -67,7 +125,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                         columns: const <DataColumn>[
                           DataColumn(
                             label: Text(
-                              'No',
+                              'Code',
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                           ),
@@ -79,54 +137,32 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                           ),
                           DataColumn(
                             label: Text(
-                              'Coordinates',
+                              'Value',
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
                           ),
                         ],
-                        rows: const <DataRow>[
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('1')),
-                              DataCell(Text('Sella Turcica')),
-                              DataCell(Text('19, 25')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('2')),
-                              DataCell(Text('Naison')),
-                              DataCell(Text('200, 500')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('3')),
-                              DataCell(Text('Orbitale')),
-                              DataCell(Text('230, 270')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('4')),
-                              DataCell(Text('Porion')),
-                              DataCell(Text('320, 800')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('5')),
-                              DataCell(Text('Subspinale')),
-                              DataCell(Text('249, 137')),
-                            ],
-                          ),
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text('6')),
-                              DataCell(Text('Supramentale')),
-                              DataCell(Text('20, 160')),
-                            ],
-                          ),
+                        rows: <DataRow>[
+                          for (MapEntry<String, List> entry
+                              in landmarks.entries)
+                            DataRow(
+                              cells: <DataCell>[
+                                DataCell(Text(entry.key)),
+                                DataCell(Text(entry.value[0])),
+                                DataCell(Text(
+                                    '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
+                              ],
+                            ),
+                          for (MapEntry<String, List<dynamic>> entry
+                              in this.measurements.entries)
+                            DataRow(
+                              cells: <DataCell>[
+                                DataCell(Text(entry.key)),
+                                DataCell(Text(entry.value[0])),
+                                DataCell(
+                                    Text(entry.value[1].toStringAsFixed(2))),
+                              ],
+                            ),
                         ],
                       ),
                     ],

@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'dart:html';
 import 'dart:math';
 import 'dart:typed_data';
+import 'package:dropdown_search/dropdown_search.dart';
+import 'package:frontend/services/database.dart';
 import 'package:frontend/services/networking.dart';
 import 'package:dotted_border/dotted_border.dart';
 import 'package:file_picker/file_picker.dart';
@@ -219,6 +221,17 @@ class CephPredictScreen extends StatefulWidget {
 
 class _CephPredictScreenState extends State<CephPredictScreen> {
   String? dropdownValue = null;
+  Future<List>? fetchPatientsFuture;
+  DatabaseService db = new DatabaseService();
+  Map<String, dynamic> selectedPatient = {};
+  bool showPredictButton = false;
+
+  @override
+  void initState() {
+    super.initState();
+    this.fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -239,39 +252,51 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
               ),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: DropdownButtonFormField<String>(
-                    decoration: InputDecoration(
-                      hintText: 'Select patient',
-                      border: OutlineInputBorder(
-                          borderSide: BorderSide.none,
-                          borderRadius: BorderRadius.circular(8)),
-                      filled: true,
-                      fillColor: Colors.grey[200],
-                    ),
-                    value: dropdownValue,
-                    icon: const Icon(Icons.arrow_downward),
-                    elevation: 16,
-                    // style: const TextStyle(
-                    //     color: Colors.deepPurple),
-                    // underline: Container(
-                    //   height: 2,
-                    //   color: Colors.deepPurpleAccent,
-                    // ),
-                    onChanged: (String? newValue) {
-                      setState(() {
-                        dropdownValue = newValue!;
-                      });
-                    },
-                    items: <String>['Male', 'Female', 'Other']
-                        .map<DropdownMenuItem<String>>((String value) {
-                      return DropdownMenuItem<String>(
-                        value: value,
-                        child: Text(value),
-                      );
-                    }).toList(),
-                  ),
-                ),
+                    padding: const EdgeInsets.all(16.0),
+                    child: FutureBuilder<List<dynamic>>(
+                        future: fetchPatientsFuture,
+                        builder: (context, snapshot) {
+                          if (snapshot.hasError) {
+                            return Text('Error: ${snapshot.error}');
+                          }
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return Center(child: CircularProgressIndicator());
+                          }
+
+                          return DropdownSearch<String>(
+                            showSearchBox: true,
+                            mode: Mode.MENU,
+                            // showSelectedItem: true,
+                            items: [
+                              for (var patientMap in snapshot.data!)
+                                "(${patientMap['id']}) - ${patientMap['name']}",
+                            ],
+
+                            label: "select patient",
+                            hint: "select patient",
+                            // dropdownSearchDecoration: InputDecoration(
+                            //     label: Text("select patient"),
+                            //     hintText: "select patient"),
+
+                            onChanged: (text) {
+                              for (var patient in snapshot.data!) {
+                                if (text!.contains(patient['id'])) {
+                                  this.selectedPatient = patient;
+                                  this.showPredictButton = true;
+
+                                  break;
+                                }
+                              }
+
+                              print(
+                                  "selected patient is :${this.selectedPatient}");
+                              setState(() {
+                                this.showPredictButton = true;
+                              });
+                            },
+                          );
+                        })),
                 flex: 1,
               ),
             ],
@@ -302,37 +327,42 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                 SizedBox(
                   width: MediaQuery.of(context).size.width / 30,
                 ),
-                ElevatedButton(
-                    onPressed: () async {
-                      var originalImage =
-                          await decodeImageFromList(widget.imageBytes);
-                      print("Original Image");
-                      print(widget.imageBytes);
-                      int originalImageWidth = originalImage.width;
-                      int originalImageHeight = originalImage.height;
+                Visibility(
+                  visible: this.showPredictButton,
+                  child: ElevatedButton(
+                      onPressed: () async {
+                        var originalImage =
+                            await decodeImageFromList(widget.imageBytes);
+                        print("Original Image");
+                        print(widget.imageBytes);
+                        int originalImageWidth = originalImage.width;
+                        int originalImageHeight = originalImage.height;
 
-                      var coordinates = await uploadCephImage(
-                          widget.imageBytes,
-                          'test.jpg',
-                          originalImageWidth.toString(),
-                          originalImageHeight.toString());
-                      print("corx$coordinates");
-                      if (coordinates == "error") {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Request failed')),
-                        );
-                      }
-                      print("f1");
-                      var coordinatesList = jsonDecode(coordinates);
-                      print("f2");
-                      // postBlogRequest();
-                      widget.changeCephAnalysisScreenCallback(CephResultsScreen(
-                          widget.changeCephAnalysisScreenCallback,
-                          imageBytes: widget.imageBytes,
-                          filename: widget.filename,
-                          coordinates: coordinatesList));
-                    },
-                    child: Text('Predict'))
+                        var coordinates = await uploadCephImage(
+                            widget.imageBytes,
+                            'test.jpg',
+                            originalImageWidth.toString(),
+                            originalImageHeight.toString());
+                        print("corx$coordinates");
+                        if (coordinates == "error") {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Request failed')),
+                          );
+                        }
+                        print("f1");
+                        var coordinatesList = jsonDecode(coordinates);
+                        print("f2");
+                        // postBlogRequest();
+                        widget.changeCephAnalysisScreenCallback(
+                            CephResultsScreen(
+                                widget.changeCephAnalysisScreenCallback,
+                                imageBytes: widget.imageBytes,
+                                filename: widget.filename,
+                                selectedPatient: this.selectedPatient,
+                                coordinates: coordinatesList));
+                      },
+                      child: Text('Predict')),
+                )
               ],
             ),
           ),
@@ -349,11 +379,13 @@ class CephResultsScreen extends StatefulWidget {
   Uint8List imageBytes;
   String filename;
   List coordinates;
+  Map selectedPatient;
   CephResultsScreen(this.changeCephAnalysisScreenCallback,
       {Key? key,
       required this.imageBytes,
       required this.coordinates,
-      required this.filename})
+      required this.filename,
+      required this.selectedPatient})
       : super(key: key);
 
   @override
@@ -365,6 +397,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   String _coord = "";
   final _imageKey = GlobalKey();
   ScreenshotController screenshotController = ScreenshotController();
+  DatabaseService db = new DatabaseService();
   int count = 0;
   Size imageSize = Size(0, 0);
 
@@ -399,6 +432,20 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
     'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
     'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
   };
+
+  List<double> getLandmarksAndMeasurementsList() {
+    List<double> list = [];
+    for (MapEntry<String, List> entry in landmarks.entries) {
+      list.add(entry.value[1].dx);
+      list.add(entry.value[1].dy);
+    }
+
+    for (MapEntry<String, List<dynamic>> entry in this.measurements.entries) {
+      list.add(double.parse(entry.value[1].toStringAsFixed(2)));
+    }
+
+    return list;
+  }
 
   Offset randCoord() {
     return Offset(Random().nextDouble() * 500, Random().nextDouble() * 500);
@@ -548,7 +595,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
           this.measurements = getMeasurements();
         });
       }
-      print(getMeasurements());
+      // print(getMeasurements());
     });
     return Row(
       children: [
@@ -687,15 +734,29 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               .capture(
                                   pixelRatio:
                                       MediaQuery.of(context).devicePixelRatio)
-                              .then((cephImageBytes) => _storage
-                                  // TODO:
-                                  //Need to add Patient ID here
-                                  //Hardcoded values
-                                  .uploadFiles(cephImageBytes!, "demo-id",
-                                      [90, 89], widget.filename)
-                                  .then((value) => print('File Uploaded!!'))
-                                  .catchError((error) => print(error)))
-                              .catchError((onError) {
+                              .then((cephImageBytes) async {
+                            print("tester1");
+
+                            await db.updatePatientById(
+                                widget.selectedPatient['id'],
+                                '',
+                                widget.selectedPatient['status'],
+                                getLandmarksAndMeasurementsList());
+                            print("tester2");
+
+                            _storage
+                                .uploadFiles(
+                                    cephImageBytes!,
+                                    widget.selectedPatient['id'],
+                                    getLandmarksAndMeasurementsList(),
+                                    widget.filename)
+                                .then((value) {
+                              print('File Uploaded!!');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Saved')),
+                              );
+                            }).catchError((error) => print(error));
+                          }).catchError((onError) {
                             print(onError);
                           });
 
