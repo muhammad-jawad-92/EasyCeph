@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
+import 'package:frontend/screens/profile_screen.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/screens/my_patients.dart';
 import 'package:frontend/util/authentication.dart';
@@ -48,6 +49,9 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
+                      widget.changeScreenCallback(profileScreen());
+                      break;
+                    case 5:
                       auth.signOut().then((res) {
                         if (res) {
                           ScaffoldMessenger.of(context).showSnackBar(
@@ -109,6 +113,10 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                     children: [Text("Ceph"), Text("Analysis")],
                   ),
                 ),
+                NavigationRailDestination(
+                    icon: Icon(Icons.person),
+                    selectedIcon: Icon(Icons.person),
+                    label: Text("Profile")),
                 NavigationRailDestination(
                     icon: Icon(Icons.logout),
                     selectedIcon: Icon(Icons.logout),
