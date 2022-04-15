@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
+import 'package:frontend/screens/profile_screen.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/constants.dart';
 import 'package:frontend/screens/my_patients.dart';
@@ -10,6 +11,7 @@ enum SideBarSelection {
   dashboard,
   myPatients,
   patientsDirectory,
+  profile,
   cephAnalysis,
 }
 
@@ -191,6 +193,23 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         //     transitionDuration: Duration.zero,
                         //   ),
                         // );
+                      },
+                    ),
+                  ),
+                  ListTileTheme(
+                    textColor: Theme.of(context).colorScheme.primary,
+                    iconColor: Theme.of(context).colorScheme.primary,
+                    selectedColor: Colors.white,
+                    selectedTileColor: Theme.of(context).colorScheme.primary,
+                    child: ListTile(
+                      leading: Icon(Icons.person),
+                      title: Text('Profile'),
+                      selected: _drawerSelection == SideBarSelection.profile,
+                      onTap: () {
+                        setState(() {
+                          _drawerSelection = SideBarSelection.profile;
+                          widget.changeScreenCallback(profileScreen());
+                        });
                       },
                     ),
                   ),
