@@ -208,17 +208,13 @@ class CustomDataSource extends DataTableSource {
   CustomDataSource(
       {this.context, required this.patients, this.totalPatients = 0});
 
-  late final List<Map<String, dynamic>> _data = patients.isNotEmpty
-      ? List.generate(
-          this.totalPatients,
-          (index) => {
-                "name": this.patients[index]['name'],
-                "age": this.patients[index]['age'],
-                "status": this.patients[index]['age']
-              })
-      : [
-          {"name": 'No data', "age": "No data", "status": "No data"}
-        ];
+  late final List<Map<String, dynamic>> _data = List.generate(
+      this.totalPatients,
+      (index) => {
+            "name": this.patients[index]['name'],
+            "age": this.patients[index]['age'],
+            "status": this.patients[index]['age']
+          });
 
   @override
   // TODO: implement isRowCountApproximate
@@ -237,62 +233,65 @@ class CustomDataSource extends DataTableSource {
 
   @override
   DataRow? getRow(int index) {
-    return DataRow(cells: [
-      DataCell(Text(_data[index]['name'].toString())),
-      DataCell(Text(_data[index]["age"].toString())),
-      DataCell(Text(_data[index]["status"].toString())),
-      DataCell(Row(
-        children: [
-          FittedBox(
-            fit: BoxFit.contain,
-            child: Column(
+    return this._data.isNotEmpty
+        ? DataRow(cells: [
+            DataCell(Text(_data[index]['name'].toString())),
+            DataCell(Text(_data[index]["age"].toString())),
+            DataCell(Text(_data[index]["status"].toString())),
+            DataCell(Row(
               children: [
-                IconButton(
-                    color: Colors.grey,
-                    onPressed: () {
-                      showDialog<String>(
-                          context: context!,
-                          builder: (BuildContext context) => LandmarksDialog());
-                    },
-                    icon: Icon(Icons.find_in_page_outlined)),
-                Text(
-                  "View Landmarks",
-                  style: TextStyle(fontSize: 10),
-                )
+                FittedBox(
+                  fit: BoxFit.contain,
+                  child: Column(
+                    children: [
+                      IconButton(
+                          color: Colors.grey,
+                          onPressed: () {
+                            showDialog<String>(
+                                context: context!,
+                                builder: (BuildContext context) =>
+                                    LandmarksDialog());
+                          },
+                          icon: Icon(Icons.find_in_page_outlined)),
+                      Text(
+                        "View Landmarks",
+                        style: TextStyle(fontSize: 10),
+                      )
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 12,
+                ),
+                FittedBox(
+                  fit: BoxFit.contain,
+                  child: Column(
+                    children: [
+                      IconButton(
+                          color: Colors.grey,
+                          onPressed: () async {
+                            generateLandmarksPDF(
+                                cephImageBytes: (await rootBundle
+                                        .load('assets/images/ceph.jpg'))
+                                    .buffer
+                                    .asUint8List(),
+                                landmarks: {},
+                                measurements: {});
+                            ScaffoldMessenger.of(context!).showSnackBar(
+                              SnackBar(content: Text('Report generated')),
+                            );
+                          },
+                          icon: Icon(Icons.download)),
+                      Text(
+                        "Download",
+                        style: TextStyle(fontSize: 10),
+                      )
+                    ],
+                  ),
+                ),
               ],
-            ),
-          ),
-          SizedBox(
-            width: 12,
-          ),
-          FittedBox(
-            fit: BoxFit.contain,
-            child: Column(
-              children: [
-                IconButton(
-                    color: Colors.grey,
-                    onPressed: () async {
-                      generateLandmarksPDF(
-                          cephImageBytes:
-                              (await rootBundle.load('assets/images/ceph.jpg'))
-                                  .buffer
-                                  .asUint8List(),
-                          landmarks: {},
-                          measurements: {});
-                      ScaffoldMessenger.of(context!).showSnackBar(
-                        SnackBar(content: Text('Report generated')),
-                      );
-                    },
-                    icon: Icon(Icons.download)),
-                Text(
-                  "Download",
-                  style: TextStyle(fontSize: 10),
-                )
-              ],
-            ),
-          ),
-        ],
-      ))
-    ]);
+            ))
+          ])
+        : DataRow(cells: []);
   }
 }
