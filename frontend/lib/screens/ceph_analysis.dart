@@ -362,8 +362,7 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                       ? () async {
                           var originalImage =
                               await decodeImageFromList(widget.imageBytes);
-                          print("Original Image");
-                          print(widget.imageBytes);
+
                           int originalImageWidth = originalImage.width;
                           int originalImageHeight = originalImage.height;
 
@@ -376,7 +375,6 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                               'test.jpg',
                               originalImageWidth.toString(),
                               originalImageHeight.toString());
-                          print("corx$coordinates");
 
                           print("f1");
                           setState(() {
@@ -432,7 +430,7 @@ class CephResultsScreen extends StatefulWidget {
 }
 
 class _CephResultsScreenState extends State<CephResultsScreen> {
-  static double dragObjectSize = 24;
+  static double dragObjectSize = 10;
   String _coord = "";
   final _imageKey = GlobalKey();
   ScreenshotController screenshotController = ScreenshotController();
@@ -598,8 +596,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
         setState(() {
           for (int i = 1; i <= 19; i++) {
             imageSize = getImageSize();
-            print("Getty");
-            print(imageSize);
+
             double x = widget.coordinates[(i - 1) * 2];
             double y = widget.coordinates[(i - 1) * 2 + 1];
             x = x * (getImageSize().width / 1935);
@@ -710,7 +707,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               DataCell(Text(entry.key)),
                               DataCell(Text(entry.value[0])),
                               DataCell(Text(
-                                  '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
+                                  '(${entry.value[1].dx.round() + dragObjectSize / 2}, ${entry.value[1].dy.round() + dragObjectSize / 2})')),
                             ],
                           ),
                         for (MapEntry<String, List<dynamic>> entry
