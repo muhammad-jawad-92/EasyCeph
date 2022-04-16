@@ -43,20 +43,23 @@ class _DragObjectState extends State<DragObject> {
         left: widget.x,
         top: widget.y,
         child: Draggable(
-          child: Stack(
+          child: Row(
               //key: _dragObjectKey,
-              alignment: Alignment.center,
+              // alignment: Alignment.center,
               children: [
                 Container(),
                 Icon(
                   Icons.circle,
-                  color: Colors.green[800],
+                  color: Colors.greenAccent[700],
                   size: widget.size,
                   key: _dragObjectKey,
                 ),
                 Text(
                   widget.no,
-                  style: TextStyle(color: Colors.white),
+                  style: TextStyle(
+                      color: Colors.orange,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold),
                 ),
               ]),
           feedback: Icon(
