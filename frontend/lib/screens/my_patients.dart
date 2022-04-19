@@ -293,7 +293,8 @@ class CustomDataSource extends DataTableSource {
                                     .buffer
                                     .asUint8List(),
                                 landmarks: {},
-                                measurements: {});
+                                measurements: {},
+                                patient: {});
                             ScaffoldMessenger.of(context!).showSnackBar(
                               SnackBar(content: Text('Report generated')),
                             );
