@@ -236,6 +236,62 @@ void generateLandmarksPDF(
   anchor.click();
 }
 
+List populateLandmarksMeasurements(Map selectedPatient) {
+  Map<String, List> landmarks = {
+    '1': ['Sella turcica', Offset(0, 0)],
+    '2': ['Naison,', Offset(0, 0)],
+    '3': ['Orbitale', Offset(0, 0)],
+    '4': ['Porion', Offset(0, 0)],
+    '5': ['Subspinale', Offset(0, 0)],
+    '6': ['Supramentale', Offset(0, 0)],
+    '7': ['Pogonion', Offset(0, 0)],
+    '8': ['Menton', Offset(0, 0)],
+    '9': ['Gnathion', Offset(0, 0)],
+    '10': ['Gonion', Offset(0, 0)],
+    '11': ['Lower incisal incision', Offset(0, 0)],
+    '12': ['Upper incisal incision', Offset(0, 0)],
+    '13': ['Upper lip', Offset(0, 0)],
+    '14': ['Lower lip', Offset(0, 0)],
+    '15': ['Subnasale', Offset(0, 0)],
+    '16': ['Soft tissue pogonion', Offset(0, 0)],
+    '17': ['Posterior nasal spine', Offset(0, 0)],
+    '18': ['Anterior nasal spine', Offset(0, 0)],
+    '19': ['Articulate', Offset(0, 0)],
+  };
+
+  Map<String, List<dynamic>> measurements = {
+    'ANB': ['Angle ANB', 0],
+    'SNB': ['Angle SNB', 0],
+    'SNA': ['Angle SNA', 0],
+    'ODI': ['Overbite Depth Indicator', 0],
+    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
+    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
+    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
+  };
+
+  if (selectedPatient['cephLandmarks'] == null)
+    return [landmarks, measurements];
+
+  List landmarksMeasurementsList = selectedPatient['cephLandmarks'];
+
+  for (int i = 1; i <= 19; i++) {
+    double x = landmarksMeasurementsList[(i - 1) * 2];
+    double y = landmarksMeasurementsList[(i - 1) * 2 + 1];
+    landmarks['$i']?.removeLast();
+    landmarks['$i']?.add(Offset(x, y));
+  }
+
+  measurements['ANB']?[1] = landmarksMeasurementsList[38];
+  measurements['SNB']?[1] = landmarksMeasurementsList[39];
+  measurements['SNA']?[1] = landmarksMeasurementsList[40];
+  measurements['ODI']?[1] = landmarksMeasurementsList[41];
+  measurements['APDI']?[1] = landmarksMeasurementsList[42];
+  measurements['FHI']?[1] = landmarksMeasurementsList[43];
+  measurements['FMA']?[1] = landmarksMeasurementsList[44];
+
+  return [landmarks, measurements];
+}
+
 generatePatientsPDF() async {
   final pdf = pw.Document();
 

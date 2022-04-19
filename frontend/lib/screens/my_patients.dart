@@ -15,6 +15,7 @@ import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 
 class MyPatientsScreen extends StatefulWidget {
   const MyPatientsScreen({Key? key}) : super(key: key);
@@ -89,9 +90,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 width: MediaQuery.of(context).size.width / 30,
               ),
               ElevatedButton(
-                onPressed: () {
-                  generatePatientsPDF();
-                },
+                onPressed: () {},
                 child: Text(
                   "Download PDF",
                 ),
@@ -215,6 +214,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 }
 
 class CustomDataSource extends DataTableSource {
+  GlobalKey landmarksDialogKey = GlobalKey();
   BuildContext? context;
   List<dynamic> patients;
   int totalPatients;
@@ -287,14 +287,30 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () async {
+                            // generateLandmarksPDF(
+                            //     cephImageBytes: (await rootBundle
+                            //             .load('assets/images/ceph.jpg'))
+                            //         .buffer
+                            //         .asUint8List(),
+                            //     landmarks: {},
+                            //     measurements: {},
+                            //     patient: {});
+                            List tempPopulateLandmarksMeasurements =
+                                populateLandmarksMeasurements(
+                                    this.patients[index]);
+                            late Map<String, List> landmarks =
+                                tempPopulateLandmarksMeasurements[0];
+                            late Map<String, List> measurements =
+                                tempPopulateLandmarksMeasurements[1];
                             generateLandmarksPDF(
-                                cephImageBytes: (await rootBundle
-                                        .load('assets/images/ceph.jpg'))
-                                    .buffer
-                                    .asUint8List(),
-                                landmarks: {},
-                                measurements: {},
-                                patient: {});
+                                cephImageBytes: (await http.get(
+                                  Uri.parse(this.patients[index]['imgUrl']),
+                                ))
+                                    .bodyBytes,
+                                landmarks: landmarks,
+                                measurements: measurements,
+                                patient: this.patients[index]);
+
                             ScaffoldMessenger.of(context!).showSnackBar(
                               SnackBar(content: Text('Report generated')),
                             );
