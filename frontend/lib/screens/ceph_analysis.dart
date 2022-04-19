@@ -4,6 +4,7 @@ import 'dart:html';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:frontend/components/magnifier/magnifier_core.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/networking.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -637,37 +638,39 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
       children: [
         Expanded(
           flex: 1,
-          child: Screenshot(
-            controller: screenshotController,
-            child: Stack(
-              children: [
-                Image.memory(
-                  widget.imageBytes,
-                  key: _imageKey,
-                  fit: BoxFit.contain,
-                ),
+          child: MagnifierCore(
+            child: Screenshot(
+              controller: screenshotController,
+              child: Stack(
+                children: [
+                  Image.memory(
+                    widget.imageBytes,
+                    key: _imageKey,
+                    fit: BoxFit.contain,
+                  ),
 
-                // DragObject(coordCallback, name: "S1", x: 12, y: 50),
-                // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+                  // DragObject(coordCallback, name: "S1", x: 12, y: 50),
+                  // DragObject(coordCallback, name: "S2", x: 12, y: 50),
 
-                CustomPaint(
-                  child: Container(),
-                  painter: ShapePainter(
-                      landmarks: landmarks, dragObjectSize: dragObjectSize),
-                ),
+                  CustomPaint(
+                    child: Container(),
+                    painter: ShapePainter(
+                        landmarks: landmarks, dragObjectSize: dragObjectSize),
+                  ),
 
-                for (MapEntry<String, List> entry in landmarks.entries)
-                  DragObject(tableUpdateCallback,
-                      no: entry.key,
-                      x: entry.value[1].dx,
-                      y: entry.value[1].dy,
-                      size: dragObjectSize),
+                  for (MapEntry<String, List> entry in landmarks.entries)
+                    DragObject(tableUpdateCallback,
+                        no: entry.key,
+                        x: entry.value[1].dx,
+                        y: entry.value[1].dy,
+                        size: dragObjectSize),
 
-                // landmarks.forEach((name, offset) {
-                //   return DragObject(coordCallback,
-                //       name: name, x: offset.dx, y: offset.dy);
-                // })
-              ],
+                  // landmarks.forEach((name, offset) {
+                  //   return DragObject(coordCallback,
+                  //       name: name, x: offset.dx, y: offset.dy);
+                  // })
+                ],
+              ),
             ),
           ),
         ),
