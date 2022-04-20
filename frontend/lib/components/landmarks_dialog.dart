@@ -28,13 +28,9 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
     // TODO: implement initState
     // TODO: called get patient objectc API
     super.initState();
-    //populateLandmarksMeasurements();
-    // st.getImage().then((value) {
-    //   setState(() {
-    //     _url = value;
-    //   });
-    // });
 
+/* The below method is used to convert the firebase
+                            ceph data into maps*/
     List tempPopulateLandmarksMeasurements =
         populateLandmarksMeasurements(widget.selectedPatient);
     landmarks = tempPopulateLandmarksMeasurements[0];

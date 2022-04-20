@@ -235,6 +235,8 @@ void generateLandmarksPDF(
   html.document.body?.children.add(anchor);
   anchor.click();
 }
+/* The function is used to convert the firebase
+                            ceph data into maps*/
 
 List populateLandmarksMeasurements(Map selectedPatient) {
   Map<String, List> landmarks = {

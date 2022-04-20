@@ -287,14 +287,8 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () async {
-                            // generateLandmarksPDF(
-                            //     cephImageBytes: (await rootBundle
-                            //             .load('assets/images/ceph.jpg'))
-                            //         .buffer
-                            //         .asUint8List(),
-                            //     landmarks: {},
-                            //     measurements: {},
-                            //     patient: {});
+                            /* The below method is used to convert the firebase
+                            ceph data into maps*/
                             List tempPopulateLandmarksMeasurements =
                                 populateLandmarksMeasurements(
                                     this.patients[index]);
