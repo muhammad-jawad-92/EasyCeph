@@ -294,7 +294,7 @@ List populateLandmarksMeasurements(Map selectedPatient) {
   return [landmarks, measurements];
 }
 
-generatePatientsPDF() async {
+generatePatientsPDF(List patients) async {
   final pdf = pw.Document();
 
   final logoImage = pw.MemoryImage(
@@ -331,7 +331,14 @@ generatePatientsPDF() async {
       build: (pw.Context context) {
         return <pw.Widget>[
           pw.Table.fromTextArray(data: [
-            ['Name', 'Age', 'Status'],
+            ['Name', 'Age', 'Status', 'ID'],
+            for (Map patient in patients)
+              [
+                patient['name'],
+                patient['age'],
+                patient['status'],
+                patient['id']
+              ],
           ]),
         ];
       }));

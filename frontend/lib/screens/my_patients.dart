@@ -29,6 +29,8 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
   final PatientRepository repository = PatientRepository();
 
   Future<List>? fetchPatientsFuture;
+  bool enabledDownloadPatientsList = false;
+  List patients = [];
 
   @override
   void initState() {
@@ -90,9 +92,16 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 width: MediaQuery.of(context).size.width / 30,
               ),
               ElevatedButton(
-                onPressed: () {},
+                onPressed: enabledDownloadPatientsList
+                    ? () {
+                        generatePatientsPDF(this.patients);
+                        ScaffoldMessenger.of(context!).showSnackBar(
+                          SnackBar(content: Text('Report generated')),
+                        );
+                      }
+                    : null,
                 child: Text(
-                  "Download PDF",
+                  "Download Patients List",
                 ),
               ),
             ],
@@ -144,11 +153,23 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                             );
                           }
                         }
+
                         CustomDataSource _dataTableSource = CustomDataSource(
                             patients: snapshot.data,
                             totalPatients: snapshot.data.length,
                             context: context);
                         print("goody");
+
+                        WidgetsBinding.instance
+                            ?.addPostFrameCallback((_) async {
+                          if (!this.enabledDownloadPatientsList &&
+                              snapshot.hasData) {
+                            setState(() {
+                              this.enabledDownloadPatientsList = true;
+                            });
+                          }
+                        });
+                        this.patients = snapshot.data;
                         print(snapshot.data);
                         return PaginatedDataTable(
                           columnSpacing: 28,
@@ -225,9 +246,9 @@ class CustomDataSource extends DataTableSource {
       this.totalPatients,
       (index) => {
             // "id": this.patients[index]['id'],
-            "name": this.patients[index]['name'],
-            "age": this.patients[index]['age'],
-            "status": this.patients[index]['status'],
+            "name": this.patients[index]['name'] ?? '',
+            "age": this.patients[index]['age'] ?? '',
+            "status": this.patients[index]['status'] ?? '',
           });
 
   @override
@@ -262,6 +283,14 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () {
+                            if (this.patients[index]['imgUrl'] == null) {
+                              ScaffoldMessenger.of(context!).showSnackBar(
+                                SnackBar(
+                                    content: Text('No landmarks data found')),
+                              );
+                              return;
+                            }
+
                             showDialog<String>(
                                 context: context!,
                                 builder: (BuildContext context) =>
@@ -287,6 +316,14 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () async {
+                            if (this.patients[index]['imgUrl'] == null) {
+                              ScaffoldMessenger.of(context!).showSnackBar(
+                                SnackBar(
+                                    content: Text('No landmarks data found')),
+                              );
+                              return;
+                            }
+
                             /* The below method is used to convert the firebase
                             ceph data into maps*/
                             List tempPopulateLandmarksMeasurements =
