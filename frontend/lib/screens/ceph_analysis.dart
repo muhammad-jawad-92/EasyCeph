@@ -743,7 +743,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                               .then((cephImageBytes) => generateLandmarksPDF(
                                   cephImageBytes: cephImageBytes!,
                                   landmarks: this.landmarks,
-                                  measurements: this.measurements))
+                                  measurements: this.measurements,
+                                  patient: widget.selectedPatient))
                               .catchError((onError) {
                             print(onError);
                           });
