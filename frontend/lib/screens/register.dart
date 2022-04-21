@@ -36,6 +36,7 @@ class RegisterScreenState extends State<RegisterScreen> {
   final confirmPasswordController = TextEditingController();
 
   FirebaseAuthService auth = FirebaseAuthService();
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -132,36 +133,50 @@ class RegisterScreenState extends State<RegisterScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: ElevatedButton(
-                onPressed: () async {
-                  // // Validate returns true if the form is valid, or false otherwise.
-                  if (formKey.currentState!.validate()) {
-                    // If the form is valid, display a Snackbar.
-                    await auth
-                        .registerWithEmailPassword(
-                            nameController.text,
-                            emailController.text,
-                            passwordController.text,
-                            context)
-                        .then((res) {
-                      if (res != null) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Registration successful.')),
-                        );
-                        Navigator.pushReplacement(
-                          context,
-                          PageRouteBuilder(
-                            pageBuilder: (context, animation1, animation2) =>
-                                SigninScreen(),
-                            transitionDuration: Duration.zero,
-                          ),
-                        );
-                      }
-                    });
-                  }
-                },
-                child: const Text('Register'),
-              ),
+              child: this._isLoading
+                  ? Center(
+                      child: CircularProgressIndicator(),
+                    )
+                  : ElevatedButton(
+                      onPressed: () {
+                        // // Validate returns true if the form is valid, or false otherwise.
+                        if (formKey.currentState!.validate()) {
+                          // If the form is valid, display a Snackbar.
+                          auth
+                              .registerWithEmailPassword(
+                                  nameController.text,
+                                  emailController.text,
+                                  passwordController.text,
+                                  context)
+                              .then((res) {
+                            if (res != null) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                    content: Text('Registration successful.')),
+                              );
+                              Navigator.pushReplacement(
+                                context,
+                                PageRouteBuilder(
+                                  pageBuilder:
+                                      (context, animation1, animation2) =>
+                                          SigninScreen(),
+                                  transitionDuration: Duration.zero,
+                                ),
+                              );
+                            } else {
+                              setState(() {
+                                this._isLoading = false;
+                              });
+                            }
+                          });
+
+                          setState(() {
+                            this._isLoading = true;
+                          });
+                        }
+                      },
+                      child: const Text('Register'),
+                    ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,

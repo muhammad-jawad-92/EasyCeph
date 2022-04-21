@@ -530,6 +530,10 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
           if (snapshot.hasData) {
             this._coordinates = jsonDecode(snapshot.data);
+          } else {
+            return Center(
+              child: Text('Error: Could not fetch predictions'),
+            );
           }
           WidgetsBinding.instance?.addPostFrameCallback((_) async {
             if (count == 0) {
