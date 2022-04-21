@@ -418,7 +418,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   Size imageSize = Size(0, 0);
   List _coordinates = List.filled(38, 0);
   Future? _coordinatesFuture;
-
+  bool _isLoadingSave = false;
+  bool _isLoadingCephReport = false;
   late Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
     '2': ['Naison,', Offset(0, 0)],
@@ -690,28 +691,41 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                           spacing: MediaQuery.of(context).size.width / 20,
                           runSpacing: 24,
                           children: [
-                            ElevatedButton(
-                              onPressed: () {
-                                screenshotController
-                                    .capture(
-                                        pixelRatio: MediaQuery.of(context)
-                                            .devicePixelRatio)
-                                    .then((cephImageBytes) =>
+                            this._isLoadingCephReport
+                                ? CircularProgressIndicator()
+                                : ElevatedButton(
+                                    onPressed: () {
+                                      setState(() {
+                                        this._isLoadingCephReport = true;
+                                      });
+                                      screenshotController
+                                          .capture(
+                                              pixelRatio: MediaQuery.of(context)
+                                                  .devicePixelRatio)
+                                          .then((cephImageBytes) {
                                         generateLandmarksPDF(
                                             cephImageBytes: cephImageBytes!,
                                             landmarks: this.landmarks,
                                             measurements: this.measurements,
-                                            patient: widget.selectedPatient))
-                                    .catchError((onError) {
-                                  print(onError);
-                                });
-
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Report generated')),
-                                );
-                              },
-                              child: Text("Export to PDF"),
-                            ),
+                                            patient: widget.selectedPatient);
+                                        setState(() {
+                                          this._isLoadingCephReport = false;
+                                        });
+                                        Future.delayed(Duration(seconds: 5))
+                                            .then((value) {
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                                content:
+                                                    Text('Report generated')),
+                                          );
+                                        });
+                                      }).catchError((onError) {
+                                        print(onError);
+                                      });
+                                    },
+                                    child: Text("Export to PDF"),
+                                  ),
                             // Expanded(
                             //   flex: 1,
                             //   child: SizedBox(
@@ -721,46 +735,56 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                             // SizedBox(
                             //   height: double.infinity,
                             // ),
-                            ElevatedButton(
-                              onPressed: () async {
-                                // File(widget.imageBytes);
-                                // result.files.single
-                                print("Here in Save Button");
+                            this._isLoadingSave
+                                ? CircularProgressIndicator()
+                                : ElevatedButton(
+                                    onPressed: () async {
+                                      setState(() {
+                                        this._isLoadingSave = true;
+                                      });
 
-                                screenshotController
-                                    .capture(
-                                        pixelRatio: MediaQuery.of(context)
-                                            .devicePixelRatio)
-                                    .then((cephImageBytes) async {
-                                  print("tester1");
+                                      // File(widget.imageBytes);
+                                      // result.files.single
+                                      print("Here in Save Button");
 
-                                  await db.updatePatientById(
-                                      widget.selectedPatient['id'],
-                                      '',
-                                      widget.selectedPatient['status'],
-                                      getLandmarksAndMeasurementsList());
-                                  print("tester2");
+                                      screenshotController
+                                          .capture(
+                                              pixelRatio: MediaQuery.of(context)
+                                                  .devicePixelRatio)
+                                          .then((cephImageBytes) async {
+                                        print("tester1");
 
-                                  _storage
-                                      .uploadFiles(
-                                          cephImageBytes!,
-                                          widget.selectedPatient['id'],
-                                          getLandmarksAndMeasurementsList(),
-                                          widget.filename)
-                                      .then((value) {
-                                    print('File Uploaded!!');
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(content: Text('Saved')),
-                                    );
-                                  }).catchError((error) => print(error));
-                                }).catchError((onError) {
-                                  print(onError);
-                                });
+                                        await db.updatePatientById(
+                                            widget.selectedPatient['id'],
+                                            '',
+                                            widget.selectedPatient['status'],
+                                            getLandmarksAndMeasurementsList());
+                                        print("tester2");
 
-                                // print(getImageSize());
-                              },
-                              child: Text("Save"),
-                            ),
+                                        _storage
+                                            .uploadFiles(
+                                                cephImageBytes!,
+                                                widget.selectedPatient['id'],
+                                                getLandmarksAndMeasurementsList(),
+                                                widget.filename)
+                                            .then((value) {
+                                          print('File Uploaded!!');
+                                          setState(() {
+                                            this._isLoadingSave = false;
+                                          });
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(content: Text('Saved')),
+                                          );
+                                        }).catchError((error) => print(error));
+                                      }).catchError((onError) {
+                                        print(onError);
+                                      });
+
+                                      // print(getImageSize());
+                                    },
+                                    child: Text("Save"),
+                                  ),
                             ElevatedButton(
                               onPressed: () {
                                 widget.changeCephAnalysisScreenCallback(
