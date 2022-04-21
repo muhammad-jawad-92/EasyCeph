@@ -31,6 +31,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
   Future<List>? fetchPatientsFuture;
   bool enabledDownloadPatientsList = false;
   List patients = [];
+  bool _isLoadingPatientsReport = false;
 
   @override
   void initState() {
@@ -91,19 +92,27 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width / 30,
               ),
-              ElevatedButton(
-                onPressed: enabledDownloadPatientsList
-                    ? () {
-                        generatePatientsPDF(this.patients);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Report generated')),
-                        );
-                      }
-                    : null,
-                child: Text(
-                  "Download Patients List",
-                ),
-              ),
+              this._isLoadingPatientsReport
+                  ? CircularProgressIndicator()
+                  : ElevatedButton(
+                      onPressed: enabledDownloadPatientsList
+                          ? () {
+                              setState(() {
+                                _isLoadingPatientsReport = true;
+                              });
+                              generatePatientsPDF(this.patients);
+                              // ScaffoldMessenger.of(context).showSnackBar(
+                              //   SnackBar(content: Text('Report generated')),
+                              // );
+                              setState(() {
+                                _isLoadingPatientsReport = false;
+                              });
+                            }
+                          : null,
+                      child: Text(
+                        "Download Patients List",
+                      ),
+                    ),
             ],
           ),
         ),
@@ -342,9 +351,9 @@ class CustomDataSource extends DataTableSource {
                                 measurements: measurements,
                                 patient: this.patients[index]);
 
-                            ScaffoldMessenger.of(context!).showSnackBar(
-                              SnackBar(content: Text('Report generated')),
-                            );
+                            // ScaffoldMessenger.of(context!).showSnackBar(
+                            //   SnackBar(content: Text('Report generated')),
+                            // );
                           },
                           icon: Icon(Icons.download)),
                       Text(
