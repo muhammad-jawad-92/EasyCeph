@@ -25,21 +25,30 @@ Future<String> uploadCephImage(imageBytes, String filename,
     "originalImageHeight": originalImageHeight,
   });
   http.StreamedResponse res;
-  try {
-    res = await request.send();
-  } on Exception catch (e) {
-    return "error";
-  }
 
-  if (res.statusCode == 200) {
-    var coordinates = (await http.Response.fromStream(res)).body;
-    print(coordinates);
-    return coordinates;
-  } else if (res.statusCode == 401) {
-    // logoutProcedure();
-    return "error";
-  } else {
-    return "error";
-  }
+  res = await request.send();
+  // new code has no error handling or if conditions as errors are handled by the future builder
+  var coordinates = (await http.Response.fromStream(res)).body;
+  print(coordinates);
+  return coordinates;
+
+  // below code has error handling
+
+  // try {
+  //   res = await request.send();
+  // } on Exception catch (e) {
+  //   return "error";
+  // }
+  //
+  // if (res.statusCode == 200) {
+  //   var coordinates = (await http.Response.fromStream(res)).body;
+  //   print(coordinates);
+  //   return coordinates;
+  // } else if (res.statusCode == 401) {
+  //   // logoutProcedure();
+  //   return "error";
+  // } else {
+  //   return "error";
+  // }
   return "error";
 }

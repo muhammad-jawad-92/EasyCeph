@@ -95,7 +95,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 onPressed: enabledDownloadPatientsList
                     ? () {
                         generatePatientsPDF(this.patients);
-                        ScaffoldMessenger.of(context!).showSnackBar(
+                        ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(content: Text('Report generated')),
                         );
                       }
