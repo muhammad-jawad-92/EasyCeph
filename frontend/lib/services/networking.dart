@@ -41,5 +41,5 @@ Future<String> uploadCephImage(imageBytes, String filename,
   } else {
     return "error";
   }
-  return "error";
+  // return "error";
 }
