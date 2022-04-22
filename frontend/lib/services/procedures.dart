@@ -10,7 +10,8 @@ import 'dart:math' as math;
 void generateLandmarksPDF(
     {required Uint8List cephImageBytes,
     required Map<String, List> landmarks,
-    required Map<String, List<dynamic>> measurements}) async {
+    required Map<String, List<dynamic>> measurements,
+    required Map patient}) async {
   print(1);
   final pdf = pw.Document();
 
@@ -39,9 +40,85 @@ void generateLandmarksPDF(
                   flex: 5,
                   child: pw.Align(
                     alignment: pw.Alignment.centerRight,
-                    child: pw.Text("Cephalometric Analysis",
+                    child: pw.Text("Cephalometric Analysis Report",
                         style: pw.TextStyle(
                           fontSize: 24,
+                        )),
+                  )),
+            ]),
+          ),
+          pw.Expanded(
+            flex: 10,
+            child: pw.Column(
+                mainAxisAlignment: pw.MainAxisAlignment.start,
+                crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                children: [
+                  pw.Table(
+                    children: [
+                      pw.TableRow(children: [
+                        pw.Text(
+                          '\n\nPatient Name\n\n\n',
+                          style: pw.TextStyle(fontSize: 20),
+                        ),
+                        pw.Text('\n\n${patient['name']}',
+                            style: pw.TextStyle(fontSize: 20))
+                      ]),
+                      // pw.TableRow(children: [
+                      //   pw.Text(
+                      //     ' ',
+                      //     style: pw.TextStyle(fontSize: 20),
+                      //   ),
+                      //   pw.Text('', style: pw.TextStyle(fontSize: 20))
+                      // ]),
+                      pw.TableRow(children: [
+                        pw.Text(
+                          'Patient ID\n\n\n',
+                          style: pw.TextStyle(fontSize: 20),
+                        ),
+                        pw.Text(patient['id'],
+                            style: pw.TextStyle(fontSize: 20))
+                      ]),
+                      pw.TableRow(children: [
+                        pw.Text(
+                          'Patient Age\n\n\n',
+                          style: pw.TextStyle(fontSize: 20),
+                        ),
+                        pw.Text(patient['age'].toString(),
+                            style: pw.TextStyle(fontSize: 20))
+                      ]),
+                      pw.TableRow(children: [
+                        pw.Text(
+                          'Patient Gender\n\n\n',
+                          style: pw.TextStyle(fontSize: 20),
+                        ),
+                        pw.Text(patient['gender'],
+                            style: pw.TextStyle(fontSize: 20))
+                      ]),
+                    ],
+                  )
+                ]),
+          ),
+        ]);
+      }));
+
+  pdf.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      build: (pw.Context context) {
+        return pw.Column(children: [
+          pw.Expanded(
+            flex: 1,
+            child: pw.Row(children: [
+              pw.Expanded(
+                flex: 2,
+                child: pw.Image(logoImage),
+              ),
+              pw.Expanded(
+                  flex: 5,
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.Text("Cephalometric X-Ray",
+                        style: pw.TextStyle(
+                          fontSize: 18,
                         )),
                   )),
             ]),
@@ -158,8 +235,66 @@ void generateLandmarksPDF(
   html.document.body?.children.add(anchor);
   anchor.click();
 }
+/* The function is used to convert the firebase
+                            ceph data into maps*/
 
-generatePatientsPDF() async {
+List populateLandmarksMeasurements(Map selectedPatient) {
+  Map<String, List> landmarks = {
+    '1': ['Sella turcica', Offset(0, 0)],
+    '2': ['Naison,', Offset(0, 0)],
+    '3': ['Orbitale', Offset(0, 0)],
+    '4': ['Porion', Offset(0, 0)],
+    '5': ['Subspinale', Offset(0, 0)],
+    '6': ['Supramentale', Offset(0, 0)],
+    '7': ['Pogonion', Offset(0, 0)],
+    '8': ['Menton', Offset(0, 0)],
+    '9': ['Gnathion', Offset(0, 0)],
+    '10': ['Gonion', Offset(0, 0)],
+    '11': ['Lower incisal incision', Offset(0, 0)],
+    '12': ['Upper incisal incision', Offset(0, 0)],
+    '13': ['Upper lip', Offset(0, 0)],
+    '14': ['Lower lip', Offset(0, 0)],
+    '15': ['Subnasale', Offset(0, 0)],
+    '16': ['Soft tissue pogonion', Offset(0, 0)],
+    '17': ['Posterior nasal spine', Offset(0, 0)],
+    '18': ['Anterior nasal spine', Offset(0, 0)],
+    '19': ['Articulate', Offset(0, 0)],
+  };
+
+  Map<String, List<dynamic>> measurements = {
+    'ANB': ['Angle ANB', 0],
+    'SNB': ['Angle SNB', 0],
+    'SNA': ['Angle SNA', 0],
+    'ODI': ['Overbite Depth Indicator', 0],
+    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
+    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
+    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
+  };
+
+  if (selectedPatient['cephLandmarks'] == null)
+    return [landmarks, measurements];
+
+  List landmarksMeasurementsList = selectedPatient['cephLandmarks'];
+
+  for (int i = 1; i <= 19; i++) {
+    double x = landmarksMeasurementsList[(i - 1) * 2];
+    double y = landmarksMeasurementsList[(i - 1) * 2 + 1];
+    landmarks['$i']?.removeLast();
+    landmarks['$i']?.add(Offset(x, y));
+  }
+
+  measurements['ANB']?[1] = landmarksMeasurementsList[38];
+  measurements['SNB']?[1] = landmarksMeasurementsList[39];
+  measurements['SNA']?[1] = landmarksMeasurementsList[40];
+  measurements['ODI']?[1] = landmarksMeasurementsList[41];
+  measurements['APDI']?[1] = landmarksMeasurementsList[42];
+  measurements['FHI']?[1] = landmarksMeasurementsList[43];
+  measurements['FMA']?[1] = landmarksMeasurementsList[44];
+
+  return [landmarks, measurements];
+}
+
+generatePatientsPDF(List patients) async {
   final pdf = pw.Document();
 
   final logoImage = pw.MemoryImage(
@@ -196,7 +331,14 @@ generatePatientsPDF() async {
       build: (pw.Context context) {
         return <pw.Widget>[
           pw.Table.fromTextArray(data: [
-            ['Name', 'Age', 'Status'],
+            ['Name', 'Age', 'Status', 'ID'],
+            for (Map patient in patients)
+              [
+                patient['name'],
+                patient['age'],
+                patient['status'],
+                patient['id']
+              ],
           ]),
         ];
       }));
@@ -278,4 +420,22 @@ double vecGradient(Offset vec1) {
   its origin is at the top right corner
   */
   return (vec1.dy / vec1.dx) * -1;
+}
+
+showLoaderDialog(BuildContext context, {String text = 'Loading...'}) {
+  AlertDialog alert = AlertDialog(
+    content: new Row(
+      children: [
+        CircularProgressIndicator(),
+        Container(margin: EdgeInsets.only(left: 7), child: Text(text)),
+      ],
+    ),
+  );
+  showDialog(
+    barrierDismissible: false,
+    context: context,
+    builder: (BuildContext context) {
+      return alert;
+    },
+  );
 }

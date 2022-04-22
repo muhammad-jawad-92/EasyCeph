@@ -15,6 +15,7 @@ import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:intl/intl.dart';
+import 'package:http/http.dart' as http;
 
 class MyPatientsScreen extends StatefulWidget {
   const MyPatientsScreen({Key? key}) : super(key: key);
@@ -28,6 +29,8 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
   final PatientRepository repository = PatientRepository();
 
   Future<List>? fetchPatientsFuture;
+  bool enabledDownloadPatientsList = false;
+  List patients = [];
 
   @override
   void initState() {
@@ -89,11 +92,20 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                 width: MediaQuery.of(context).size.width / 30,
               ),
               ElevatedButton(
-                onPressed: () {
-                  generatePatientsPDF();
-                },
+                onPressed: enabledDownloadPatientsList
+                    ? () {
+                        showLoaderDialog(context,
+                            text: "Generating patients list...");
+                        generatePatientsPDF(this.patients);
+                        // ScaffoldMessenger.of(context).showSnackBar(
+                        //   SnackBar(content: Text('Report generated')),
+                        // );
+
+                        Navigator.of(context).pop();
+                      }
+                    : null,
                 child: Text(
-                  "Download PDF",
+                  "Download Patients List",
                 ),
               ),
             ],
@@ -145,11 +157,23 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                             );
                           }
                         }
+
                         CustomDataSource _dataTableSource = CustomDataSource(
                             patients: snapshot.data,
                             totalPatients: snapshot.data.length,
                             context: context);
                         print("goody");
+
+                        WidgetsBinding.instance
+                            ?.addPostFrameCallback((_) async {
+                          if (!this.enabledDownloadPatientsList &&
+                              snapshot.hasData) {
+                            setState(() {
+                              this.enabledDownloadPatientsList = true;
+                            });
+                          }
+                        });
+                        this.patients = snapshot.data;
                         print(snapshot.data);
                         return PaginatedDataTable(
                           columnSpacing: 28,
@@ -215,6 +239,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
 }
 
 class CustomDataSource extends DataTableSource {
+  GlobalKey landmarksDialogKey = GlobalKey();
   BuildContext? context;
   List<dynamic> patients;
   int totalPatients;
@@ -225,9 +250,9 @@ class CustomDataSource extends DataTableSource {
       this.totalPatients,
       (index) => {
             // "id": this.patients[index]['id'],
-            "name": this.patients[index]['name'],
-            "age": this.patients[index]['age'],
-            "status": this.patients[index]['status'],
+            "name": this.patients[index]['name'] ?? '',
+            "age": this.patients[index]['age'] ?? '',
+            "status": this.patients[index]['status'] ?? '',
           });
 
   @override
@@ -262,6 +287,14 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () {
+                            if (this.patients[index]['imgUrl'] == null) {
+                              ScaffoldMessenger.of(context!).showSnackBar(
+                                SnackBar(
+                                    content: Text('No landmarks data found')),
+                              );
+                              return;
+                            }
+
                             showDialog<String>(
                                 context: context!,
                                 builder: (BuildContext context) =>
@@ -287,16 +320,35 @@ class CustomDataSource extends DataTableSource {
                       IconButton(
                           color: Colors.grey,
                           onPressed: () async {
+                            if (this.patients[index]['imgUrl'] == null) {
+                              ScaffoldMessenger.of(context!).showSnackBar(
+                                SnackBar(
+                                    content: Text('No landmarks data found')),
+                              );
+                              return;
+                            }
+
+                            /* The below method is used to convert the firebase
+                            ceph data into maps*/
+                            List tempPopulateLandmarksMeasurements =
+                                populateLandmarksMeasurements(
+                                    this.patients[index]);
+                            late Map<String, List> landmarks =
+                                tempPopulateLandmarksMeasurements[0];
+                            late Map<String, List> measurements =
+                                tempPopulateLandmarksMeasurements[1];
                             generateLandmarksPDF(
-                                cephImageBytes: (await rootBundle
-                                        .load('assets/images/ceph.jpg'))
-                                    .buffer
-                                    .asUint8List(),
-                                landmarks: {},
-                                measurements: {});
-                            ScaffoldMessenger.of(context!).showSnackBar(
-                              SnackBar(content: Text('Report generated')),
-                            );
+                                cephImageBytes: (await http.get(
+                                  Uri.parse(this.patients[index]['imgUrl']),
+                                ))
+                                    .bodyBytes,
+                                landmarks: landmarks,
+                                measurements: measurements,
+                                patient: this.patients[index]);
+
+                            // ScaffoldMessenger.of(context!).showSnackBar(
+                            //   SnackBar(content: Text('Report generated')),
+                            // );
                           },
                           icon: Icon(Icons.download)),
                       Text(

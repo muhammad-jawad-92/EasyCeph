@@ -1,8 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:http/http.dart';
+import 'package:http/http.dart' as http;
 
 class LandmarksDialog extends StatefulWidget {
   Map selectedPatient;
@@ -16,70 +20,22 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
   Storage st = Storage();
   String _url = "";
 
-  late Map<String, List> landmarks = {
-    '1': ['Sella turcica', Offset(0, 0)],
-    '2': ['Naison,', Offset(0, 0)],
-    '3': ['Orbitale', Offset(0, 0)],
-    '4': ['Porion', Offset(0, 0)],
-    '5': ['Subspinale', Offset(0, 0)],
-    '6': ['Supramentale', Offset(0, 0)],
-    '7': ['Pogonion', Offset(0, 0)],
-    '8': ['Menton', Offset(0, 0)],
-    '9': ['Gnathion', Offset(0, 0)],
-    '10': ['Gonion', Offset(0, 0)],
-    '11': ['Lower incisal incision', Offset(0, 0)],
-    '12': ['Upper incisal incision', Offset(0, 0)],
-    '13': ['Upper lip', Offset(0, 0)],
-    '14': ['Lower lip', Offset(0, 0)],
-    '15': ['Subnasale', Offset(0, 0)],
-    '16': ['Soft tissue pogonion', Offset(0, 0)],
-    '17': ['Posterior nasal spine', Offset(0, 0)],
-    '18': ['Anterior nasal spine', Offset(0, 0)],
-    '19': ['Articulate', Offset(0, 0)],
-  };
-
-  late Map<String, List<dynamic>> measurements = {
-    'ANB': ['Angle ANB', 0],
-    'SNB': ['Angle SNB', 0],
-    'SNA': ['Angle SNA', 0],
-    'ODI': ['Overbite Depth Indicator', 0],
-    'APDI': ['AnteroPosterior Dysplasia Indicator', 0],
-    'FHI': ['Ratio of Posterior and Anterior Face Height', 0],
-    'FMA': ['Angle between lines (1, 2) and (10, 9)', 0],
-  };
-
-  populateLandmarksMeasurements() {
-    if (widget.selectedPatient['cephLandmarks'] == null) return;
-
-    List landmarksMeasurementsList = widget.selectedPatient['cephLandmarks'];
-
-    for (int i = 1; i <= 19; i++) {
-      double x = landmarksMeasurementsList[(i - 1) * 2];
-      double y = landmarksMeasurementsList[(i - 1) * 2 + 1];
-      landmarks['$i']?.removeLast();
-      landmarks['$i']?.add(Offset(x, y));
-    }
-
-    measurements['ANB']?[1] = landmarksMeasurementsList[38];
-    measurements['SNB']?[1] = landmarksMeasurementsList[39];
-    measurements['SNA']?[1] = landmarksMeasurementsList[40];
-    measurements['ODI']?[1] = landmarksMeasurementsList[41];
-    measurements['APDI']?[1] = landmarksMeasurementsList[42];
-    measurements['FHI']?[1] = landmarksMeasurementsList[43];
-    measurements['FMA']?[1] = landmarksMeasurementsList[44];
-  }
+  late Map<String, List> landmarks;
+  late Map<String, List> measurements;
+  bool _isLoadingCephReport = false;
 
   @override
   void initState() {
     // TODO: implement initState
     // TODO: called get patient objectc API
     super.initState();
-    populateLandmarksMeasurements();
-    // st.getImage().then((value) {
-    //   setState(() {
-    //     _url = value;
-    //   });
-    // });
+
+/* The below method is used to convert the firebase
+                            ceph data into maps*/
+    List tempPopulateLandmarksMeasurements =
+        populateLandmarksMeasurements(widget.selectedPatient);
+    landmarks = tempPopulateLandmarksMeasurements[0];
+    measurements = tempPopulateLandmarksMeasurements[1];
 
     print('landmarks patient ${widget.selectedPatient}');
   }
@@ -175,8 +131,31 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   // mainAxisSize: MainAxisSize.min,
                   children: [
-                    ElevatedButton(
-                        onPressed: () {}, child: Text("Download PDF")),
+                    this._isLoadingCephReport
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : ElevatedButton(
+                            onPressed: () async {
+                              setState(() {
+                                this._isLoadingCephReport = true;
+                              });
+                              generateLandmarksPDF(
+                                  cephImageBytes: (await http.get(
+                                    Uri.parse(widget.selectedPatient['imgUrl']),
+                                  ))
+                                      .bodyBytes,
+                                  landmarks: this.landmarks,
+                                  measurements: this.measurements,
+                                  patient: widget.selectedPatient);
+                              setState(() {
+                                this._isLoadingCephReport = false;
+                              });
+                              // ScaffoldMessenger.of(context!).showSnackBar(
+                              //   SnackBar(content: Text('Report generated')),
+                              // );
+                            },
+                            child: Text("Download PDF")),
                   ],
                 ),
               )

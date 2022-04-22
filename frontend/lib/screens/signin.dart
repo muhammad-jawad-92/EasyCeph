@@ -32,6 +32,7 @@ class SigninScreenState extends State<SigninScreen> {
   final formKey = GlobalKey<FormState>();
   final emailController = TextEditingController();
   final passwordController = TextEditingController();
+  bool _isLoading = false;
 
   FirebaseAuthService auth = FirebaseAuthService();
 
@@ -103,31 +104,43 @@ class SigninScreenState extends State<SigninScreen> {
             ),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16.0),
-              child: ElevatedButton(
-                onPressed: () async {
-                  // // Validate returns true if the form is valid, or false otherwise.
-                  if (formKey.currentState!.validate()) {
-                    await auth
-                        .signInWithEmailPassword(emailController.text,
-                            passwordController.text, context)
-                        .then((res) {
-                      if (res != null) {
-                        print("Res $res");
+              child: this._isLoading
+                  ? Center(
+                      child: CircularProgressIndicator(),
+                    )
+                  : ElevatedButton(
+                      onPressed: () {
+                        // // Validate returns true if the form is valid, or false otherwise.
+                        if (formKey.currentState!.validate()) {
+                          auth
+                              .signInWithEmailPassword(emailController.text,
+                                  passwordController.text, context)
+                              .then((res) {
+                            if (res != null) {
+                              print("Res $res");
 
-                        Navigator.pushReplacement(
-                          context,
-                          PageRouteBuilder(
-                            pageBuilder: (context, animation1, animation2) =>
-                                TemplateScreen(),
-                            transitionDuration: Duration.zero,
-                          ),
-                        );
-                      }
-                    });
-                  }
-                },
-                child: const Text('Sign in'),
-              ),
+                              Navigator.pushReplacement(
+                                context,
+                                PageRouteBuilder(
+                                  pageBuilder:
+                                      (context, animation1, animation2) =>
+                                          TemplateScreen(),
+                                  transitionDuration: Duration.zero,
+                                ),
+                              );
+                            } else {
+                              setState(() {
+                                this._isLoading = false;
+                              });
+                            }
+                          });
+                          setState(() {
+                            this._isLoading = true;
+                          });
+                        }
+                      },
+                      child: const Text('Sign in'),
+                    ),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
