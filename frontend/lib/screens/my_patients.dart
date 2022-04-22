@@ -31,7 +31,6 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
   Future<List>? fetchPatientsFuture;
   bool enabledDownloadPatientsList = false;
   List patients = [];
-  bool _isLoadingPatientsReport = false;
 
   @override
   void initState() {
@@ -92,27 +91,23 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
               SizedBox(
                 width: MediaQuery.of(context).size.width / 30,
               ),
-              this._isLoadingPatientsReport
-                  ? CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: enabledDownloadPatientsList
-                          ? () {
-                              setState(() {
-                                _isLoadingPatientsReport = true;
-                              });
-                              generatePatientsPDF(this.patients);
-                              // ScaffoldMessenger.of(context).showSnackBar(
-                              //   SnackBar(content: Text('Report generated')),
-                              // );
-                              setState(() {
-                                _isLoadingPatientsReport = false;
-                              });
-                            }
-                          : null,
-                      child: Text(
-                        "Download Patients List",
-                      ),
-                    ),
+              ElevatedButton(
+                onPressed: enabledDownloadPatientsList
+                    ? () {
+                        showLoaderDialog(context,
+                            text: "Generating patients list...");
+                        generatePatientsPDF(this.patients);
+                        // ScaffoldMessenger.of(context).showSnackBar(
+                        //   SnackBar(content: Text('Report generated')),
+                        // );
+
+                        Navigator.of(context).pop();
+                      }
+                    : null,
+                child: Text(
+                  "Download Patients List",
+                ),
+              ),
             ],
           ),
         ),
