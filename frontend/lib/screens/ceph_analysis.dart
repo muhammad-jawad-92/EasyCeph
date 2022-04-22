@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:dropdown_search/dropdown_search.dart';
 import 'package:frontend/components/magnifier/magnifier_core.dart';
+import 'package:frontend/components/shape_painter.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/networking.dart';
 import 'package:dotted_border/dotted_border.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_dropzone/flutter_dropzone.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:screenshot/screenshot.dart';
+import 'package:frontend/services/ceph_procedures.dart';
 // import 'package:image_picker_web/image_picker_web.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -364,39 +366,14 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
                           var originalImage =
                               await decodeImageFromList(widget.imageBytes);
 
-                          int originalImageWidth = originalImage.width;
-                          int originalImageHeight = originalImage.height;
-
-                          setState(() {
-                            _isLoading = true;
-                          });
-                          // _isLoading ? CircularProgressIndicator() : null;
-                          var coordinates = await uploadCephImage(
-                              widget.imageBytes,
-                              'test.jpg',
-                              originalImageWidth.toString(),
-                              originalImageHeight.toString());
-
-                          print("f1");
-                          setState(() {
-                            _isLoading = false;
-                          });
-                          if (coordinates == "error") {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Request failed')),
-                            );
-                          }
-                          var coordinatesList = jsonDecode(coordinates);
-                          print("f2");
-                          // postBlogRequest();
-
                           widget.changeCephAnalysisScreenCallback(
                               CephResultsScreen(
-                                  widget.changeCephAnalysisScreenCallback,
-                                  imageBytes: widget.imageBytes,
-                                  filename: widget.filename,
-                                  selectedPatient: this.selectedPatient,
-                                  coordinates: coordinatesList));
+                            widget.changeCephAnalysisScreenCallback,
+                            imageBytes: widget.imageBytes,
+                            originalImage: originalImage,
+                            filename: widget.filename,
+                            selectedPatient: this.selectedPatient,
+                          ));
                         }
                       : null,
                   child: Text('Predict'),
@@ -416,12 +393,13 @@ class CephResultsScreen extends StatefulWidget {
   Function changeCephAnalysisScreenCallback;
   Uint8List imageBytes;
   String filename;
-  List coordinates;
+  var originalImage;
+
   Map selectedPatient;
   CephResultsScreen(this.changeCephAnalysisScreenCallback,
       {Key? key,
       required this.imageBytes,
-      required this.coordinates,
+      required this.originalImage,
       required this.filename,
       required this.selectedPatient})
       : super(key: key);
@@ -438,7 +416,10 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   DatabaseService db = new DatabaseService();
   int count = 0;
   Size imageSize = Size(0, 0);
-
+  List _coordinates = List.filled(38, 0);
+  Future? _coordinatesFuture;
+  bool _isLoadingSave = false;
+  bool _isLoadingCephReport = false;
   late Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
     '2': ['Naison,', Offset(0, 0)],
@@ -492,83 +473,37 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   @override
   void initState() {
     super.initState();
-  }
+    this._coordinatesFuture = uploadCephImage(
+        widget.imageBytes,
+        'test.jpg',
+        widget.originalImage.width.toString(),
+        widget.originalImage.height.toString());
 
-  Map<String, List<dynamic>> getMeasurements() {
-    double ANB = getAngleBetweenThreePoints(
-        landmarks['5']?[1], landmarks['2']?[1], landmarks['6']?[1]);
-    double SNB = getAngleBetweenThreePoints(
-        landmarks['1']?[1], landmarks['2']?[1], landmarks['6']?[1]);
-    double SNA = getAngleBetweenThreePoints(
-        landmarks['1']?[1], landmarks['2']?[1], landmarks['5']?[1]);
+    // decodeImageFromList(widget.imageBytes).then((originalImage) {
+    //   int originalImageWidth = originalImage.width;
+    //   int originalImageHeight = originalImage.height;
+    //   this._coordinatesFuture = uploadCephImage(widget.imageBytes, 'test.jpg',
+    //       originalImageWidth.toString(), originalImageHeight.toString());
+    // });
 
-    //ODI
+    // setState(() {
+    //   _isLoading = true;
+    // });
 
-    //1)MPAB
-    double MPAB = getAngleBetweenTwoVectors(landmarks['8']?[1],
-        landmarks['10']?[1], landmarks['5']?[1], landmarks['6']?[1]);
+    // _isLoading ? CircularProgressIndicator() : null;
 
-    //2)FHPP
-    double FHPP = 0;
-    if (vecGradient(directionVec(landmarks['17']?[1], landmarks['18']?[1])) >
-        vecGradient(directionVec(landmarks['4']?[1], landmarks['3']?[1])))
-      FHPP = getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
-          landmarks['17']?[1], landmarks['18']?[1]);
-    else {
-      FHPP = -1 *
-          getAngleBetweenTwoVectors(landmarks['4']?[1], landmarks['3']?[1],
-              landmarks['17']?[1], landmarks['18']?[1]);
-    }
-    double ODI = MPAB + FHPP;
-
-    //APDI
-    //1)  FHFP
-
-    double FHFP = getAngleBetweenTwoVectors(landmarks['3']?[1],
-        landmarks['4']?[1], landmarks['2']?[1], landmarks['7']?[1]);
-    print("FHFP $FHFP");
-
-    double FPAB = getAngleBetweenTwoVectors(landmarks['2']?[1],
-        landmarks['7']?[1], landmarks['5']?[1], landmarks['6']?[1]);
-
-    if (landmarks['5']?[1].dx >= landmarks['6']?[1].dx) {
-      FPAB = -1 * FPAB;
-    }
-    print("FPAB $FPAB");
-
-    double APDI = FHFP + FPAB + FHPP;
-
-    double FHI =
-        vecMagnitude(directionVec(landmarks['1']?[1], landmarks['10']?[1])) /
-            vecMagnitude(directionVec(landmarks['2']?[1], landmarks['8']?[1]));
-    double FMA = getAngleBetweenTwoVectors(landmarks['1']?[1],
-        landmarks['2']?[1], landmarks['10']?[1], landmarks['9']?[1]);
-
-    return {
-      'ANB': ['Angle ANB', ANB],
-      'SNB': ['Angle SNB', SNB],
-      'SNA': ['Angle SNA', SNA],
-      'ODI': ['Overbite Depth Indicator', ODI],
-      'APDI': ['AnteroPosterior Dysplasia Indicator', APDI],
-      'FHI': ['Ratio of Posterior and Anterior Face Height', FHI],
-      'FMA': ['Angle between lines (1, 2) and (10, 9)', FMA],
-    };
-    // return {
-    //   'ANB': 0,
-    //   'SNB': 0,
-    //   'SNA': 0,
-    //   'ODI': 0,
-    //   'APDI': 0,
-    //   'FHI': 0,
-    //   'FMA': 0,
-    //   'MW': 0
-    // };
+    // if (coordinates == "error") {
+    //   ScaffoldMessenger.of(context).showSnackBar(
+    //     SnackBar(content: Text('Request failed')),
+    //   );
+    // }
+    //var coordinatesList = jsonDecode(coordinates);
   }
 
   void tableUpdateCallback(String no, Offset offset) {
     setState(() {
       landmarks[no]?[1] = offset;
-      this.measurements = getMeasurements();
+      this.measurements = getMeasurements(this.landmarks);
     });
   }
 
@@ -583,358 +518,277 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   @override
   Widget build(BuildContext context) {
     final Storage _storage = new Storage();
-    WidgetsBinding.instance?.addPostFrameCallback((_) async {
-      if (count == 0) {
-        // var originalImage = await decodeImageFromList(widget.imageBytes);
-        // print("Original Image");
-        // int originalImageWidth = originalImage.width;
-        // int originalImageHeight = originalImage.height;
-        //
-        // print(originalImageWidth);
-        // print(originalImageHeight);
-        // print("Original End");
 
-        setState(() {
-          for (int i = 1; i <= 19; i++) {
-            imageSize = getImageSize();
-
-            double x = widget.coordinates[(i - 1) * 2];
-            double y = widget.coordinates[(i - 1) * 2 + 1];
-            x = x * (getImageSize().width / 1935);
-            y = y * (getImageSize().height / 2400);
-            landmarks['$i']?.removeLast();
-            landmarks['$i']?.add(Offset(x, y));
+    return FutureBuilder<dynamic>(
+        future: this._coordinatesFuture,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Prediction Failed: ${snapshot.error}'));
+          }
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
           }
 
-          this.measurements = getMeasurements();
-        });
-
-        count++;
-      }
-
-      print(getImageSize());
-      if (getImageSize().height != imageSize.height ||
-          getImageSize().width != imageSize.width) {
-        setState(() {
-          //imageSize = getImageSize();
-
-          for (int i = 1; i <= 19; i++) {
-            double x = landmarks['$i']?[1].dx *
-                (getImageSize().width / imageSize.width);
-            double y = landmarks['$i']?[1].dy *
-                (getImageSize().height / imageSize.height);
-
-            landmarks['$i']?.removeLast();
-            landmarks['$i']?.add(Offset(x, y));
+          if (snapshot.hasData) {
+            this._coordinates = jsonDecode(snapshot.data);
+          } else {
+            return Center(
+              child: Text('Error: Could not fetch predictions'),
+            );
           }
-          imageSize = getImageSize();
+          WidgetsBinding.instance?.addPostFrameCallback((_) async {
+            if (count == 0) {
+              // var originalImage = await decodeImageFromList(widget.imageBytes);
+              // print("Original Image");
+              // int originalImageWidth = originalImage.width;
+              // int originalImageHeight = originalImage.height;
+              //
+              // print(originalImageWidth);
+              // print(originalImageHeight);
+              // print("Original End");
 
-          this.measurements = getMeasurements();
-        });
-      }
-      // print(getMeasurements());
-    });
-    return Row(
-      children: [
-        Expanded(
-          flex: 1,
-          child: MagnifierCore(
-            child: Screenshot(
-              controller: screenshotController,
-              child: Stack(
-                children: [
-                  Image.memory(
-                    widget.imageBytes,
-                    key: _imageKey,
-                    fit: BoxFit.contain,
-                  ),
+              setState(() {
+                for (int i = 1; i <= 19; i++) {
+                  imageSize = getImageSize();
 
-                  // DragObject(coordCallback, name: "S1", x: 12, y: 50),
-                  // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+                  double x = this._coordinates[(i - 1) * 2];
+                  double y = this._coordinates[(i - 1) * 2 + 1];
+                  x = x * (getImageSize().width / 1935);
+                  y = y * (getImageSize().height / 2400);
+                  landmarks['$i']?.removeLast();
+                  landmarks['$i']?.add(Offset(x, y));
+                }
 
-                  CustomPaint(
-                    child: Container(),
-                    painter: ShapePainter(
-                        landmarks: landmarks, dragObjectSize: dragObjectSize),
-                  ),
+                this.measurements = getMeasurements(this.landmarks);
+              });
 
-                  for (MapEntry<String, List> entry in landmarks.entries)
-                    DragObject(tableUpdateCallback,
-                        no: entry.key,
-                        x: entry.value[1].dx,
-                        y: entry.value[1].dy,
-                        size: dragObjectSize),
+              count++;
+            }
 
-                  // landmarks.forEach((name, offset) {
-                  //   return DragObject(coordCallback,
-                  //       name: name, x: offset.dx, y: offset.dy);
-                  // })
-                ],
-              ),
-            ),
-          ),
-        ),
-        Expanded(
-          flex: 1,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(0, 16, 16, 0),
-            child: Column(
-              children: [
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: DataTable(
-                      columns: const <DataColumn>[
-                        DataColumn(
-                          label: Text(
-                            'Code',
-                            style: TextStyle(fontStyle: FontStyle.italic),
-                          ),
+            print(getImageSize());
+            if (getImageSize().height != imageSize.height ||
+                getImageSize().width != imageSize.width) {
+              setState(() {
+                //imageSize = getImageSize();
+
+                for (int i = 1; i <= 19; i++) {
+                  double x = landmarks['$i']?[1].dx *
+                      (getImageSize().width / imageSize.width);
+                  double y = landmarks['$i']?[1].dy *
+                      (getImageSize().height / imageSize.height);
+
+                  landmarks['$i']?.removeLast();
+                  landmarks['$i']?.add(Offset(x, y));
+                }
+                imageSize = getImageSize();
+
+                this.measurements = getMeasurements(this.landmarks);
+              });
+            }
+            // print(getMeasurements());
+          });
+
+          return Row(
+            children: [
+              Expanded(
+                flex: 1,
+                child: MagnifierCore(
+                  child: Screenshot(
+                    controller: screenshotController,
+                    child: Stack(
+                      children: [
+                        Image.memory(
+                          widget.imageBytes,
+                          key: _imageKey,
+                          fit: BoxFit.contain,
                         ),
-                        DataColumn(
-                          label: Text(
-                            'Name',
-                            style: TextStyle(fontStyle: FontStyle.italic),
-                          ),
+
+                        // DragObject(coordCallback, name: "S1", x: 12, y: 50),
+                        // DragObject(coordCallback, name: "S2", x: 12, y: 50),
+
+                        CustomPaint(
+                          child: Container(),
+                          painter: ShapePainter(
+                              landmarks: landmarks,
+                              dragObjectSize: dragObjectSize),
                         ),
-                        DataColumn(
-                          label: Text(
-                            'Value',
-                            style: TextStyle(fontStyle: FontStyle.italic),
-                          ),
-                        ),
-                      ],
-                      rows: <DataRow>[
+
                         for (MapEntry<String, List> entry in landmarks.entries)
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(entry.key)),
-                              DataCell(Text(entry.value[0])),
-                              DataCell(Text(
-                                  '(${entry.value[1].dx.round() + dragObjectSize / 2}, ${entry.value[1].dy.round() + dragObjectSize / 2})')),
-                            ],
-                          ),
-                        for (MapEntry<String, List<dynamic>> entry
-                            in this.measurements.entries)
-                          DataRow(
-                            cells: <DataCell>[
-                              DataCell(Text(entry.key)),
-                              DataCell(Text(entry.value[0])),
-                              DataCell(Text(entry.value[1].toStringAsFixed(2))),
-                            ],
-                          ),
+                          DragObject(tableUpdateCallback,
+                              no: entry.key,
+                              x: entry.value[1].dx,
+                              y: entry.value[1].dy,
+                              size: dragObjectSize),
+
+                        // landmarks.forEach((name, offset) {
+                        //   return DragObject(coordCallback,
+                        //       name: name, x: offset.dx, y: offset.dy);
+                        // })
                       ],
                     ),
                   ),
-                  flex: 3,
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Wrap(
-                    //crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: MediaQuery.of(context).size.width / 20,
-                    runSpacing: 24,
+              ),
+              Expanded(
+                flex: 1,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 16, 16, 0),
+                  child: Column(
                     children: [
-                      ElevatedButton(
-                        onPressed: () {
-                          screenshotController
-                              .capture(
-                                  pixelRatio:
-                                      MediaQuery.of(context).devicePixelRatio)
-                              .then((cephImageBytes) => generateLandmarksPDF(
-                                  cephImageBytes: cephImageBytes!,
-                                  landmarks: this.landmarks,
-                                  measurements: this.measurements,
-                                  patient: widget.selectedPatient))
-                              .catchError((onError) {
-                            print(onError);
-                          });
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Report generated')),
-                          );
-                        },
-                        child: Text("Export to PDF"),
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: DataTable(
+                            columns: const <DataColumn>[
+                              DataColumn(
+                                label: Text(
+                                  'Code',
+                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                ),
+                              ),
+                              DataColumn(
+                                label: Text(
+                                  'Name',
+                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                ),
+                              ),
+                              DataColumn(
+                                label: Text(
+                                  'Value',
+                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                ),
+                              ),
+                            ],
+                            rows: <DataRow>[
+                              for (MapEntry<String, List> entry
+                                  in landmarks.entries)
+                                DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(entry.key)),
+                                    DataCell(Text(entry.value[0])),
+                                    DataCell(Text(
+                                        '(${entry.value[1].dx.round() + dragObjectSize / 2}, ${entry.value[1].dy.round() + dragObjectSize / 2})')),
+                                  ],
+                                ),
+                              for (MapEntry<String, List<dynamic>> entry
+                                  in this.measurements.entries)
+                                DataRow(
+                                  cells: <DataCell>[
+                                    DataCell(Text(entry.key)),
+                                    DataCell(Text(entry.value[0])),
+                                    DataCell(Text(
+                                        entry.value[1].toStringAsFixed(2))),
+                                  ],
+                                ),
+                            ],
+                          ),
+                        ),
+                        flex: 3,
                       ),
-                      // Expanded(
-                      //   flex: 1,
-                      //   child: SizedBox(
-                      //       // width: MediaQuery.of(context).size.width / 12,
-                      //       ),
-                      // ),
-                      // SizedBox(
-                      //   height: double.infinity,
-                      // ),
-                      ElevatedButton(
-                        onPressed: () async {
-                          // File(widget.imageBytes);
-                          // result.files.single
-                          print("Here in Save Button");
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Wrap(
+                          //crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: MediaQuery.of(context).size.width / 20,
+                          runSpacing: 24,
+                          children: [
+                            ElevatedButton(
+                              onPressed: () {
+                                showLoaderDialog(context,
+                                    text: "Generating report...");
+                                screenshotController
+                                    .capture(
+                                        pixelRatio: MediaQuery.of(context)
+                                            .devicePixelRatio)
+                                    .then((cephImageBytes) {
+                                  generateLandmarksPDF(
+                                      cephImageBytes: cephImageBytes!,
+                                      landmarks: this.landmarks,
+                                      measurements: this.measurements,
+                                      patient: widget.selectedPatient);
 
-                          screenshotController
-                              .capture(
-                                  pixelRatio:
-                                      MediaQuery.of(context).devicePixelRatio)
-                              .then((cephImageBytes) async {
-                            print("tester1");
+                                  Future.delayed(Duration(seconds: 5))
+                                      .then((value) {
+                                    Navigator.of(context).pop();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                          content: Text('Report generated')),
+                                    );
+                                  });
+                                }).catchError((onError) {
+                                  print(onError);
+                                });
+                              },
+                              child: Text("Export to PDF"),
+                            ),
+                            // Expanded(
+                            //   flex: 1,
+                            //   child: SizedBox(
+                            //       // width: MediaQuery.of(context).size.width / 12,
+                            //       ),
+                            // ),
+                            // SizedBox(
+                            //   height: double.infinity,
+                            // ),
+                            ElevatedButton(
+                              onPressed: () async {
+                                showLoaderDialog(context, text: "Saving...");
 
-                            await db.updatePatientById(
-                                widget.selectedPatient['id'],
-                                '',
-                                widget.selectedPatient['status'],
-                                getLandmarksAndMeasurementsList());
-                            print("tester2");
+                                // File(widget.imageBytes);
+                                // result.files.single
+                                print("Here in Save Button");
 
-                            _storage
-                                .uploadFiles(
-                                    cephImageBytes!,
-                                    widget.selectedPatient['id'],
-                                    getLandmarksAndMeasurementsList(),
-                                    widget.filename)
-                                .then((value) {
-                              print('File Uploaded!!');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(content: Text('Saved')),
-                              );
-                            }).catchError((error) => print(error));
-                          }).catchError((onError) {
-                            print(onError);
-                          });
+                                screenshotController
+                                    .capture(
+                                        pixelRatio: MediaQuery.of(context)
+                                            .devicePixelRatio)
+                                    .then((cephImageBytes) async {
+                                  print("tester1");
 
-                          // print(getImageSize());
-                        },
-                        child: Text("Save"),
-                      ),
-                      ElevatedButton(
-                        onPressed: () {
-                          widget.changeCephAnalysisScreenCallback(
-                              CephAnalysisScreen());
-                        },
-                        child: Text("New Prediction"),
-                      ),
+                                  await db.updatePatientById(
+                                      widget.selectedPatient['id'],
+                                      '',
+                                      widget.selectedPatient['status'],
+                                      getLandmarksAndMeasurementsList());
+                                  print("tester2");
+
+                                  _storage
+                                      .uploadFiles(
+                                          cephImageBytes!,
+                                          widget.selectedPatient['id'],
+                                          getLandmarksAndMeasurementsList(),
+                                          widget.filename)
+                                      .then((value) {
+                                    print('File Uploaded!!');
+
+                                    Navigator.pop(context);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(content: Text('Saved')),
+                                    );
+                                  }).catchError((error) => print(error));
+                                }).catchError((onError) {
+                                  print(onError);
+                                });
+
+                                // print(getImageSize());
+                              },
+                              child: Text("Save"),
+                            ),
+                            ElevatedButton(
+                              onPressed: () {
+                                widget.changeCephAnalysisScreenCallback(
+                                    CephAnalysisScreen());
+                              },
+                              child: Text("New Prediction"),
+                            ),
+                          ],
+                        ),
+                      )
                     ],
                   ),
-                )
-              ],
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class ShapePainter extends CustomPainter {
-  Map<String, List> landmarks;
-  double dragObjectSize;
-  ShapePainter({required this.landmarks, required this.dragObjectSize});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    var paint = Paint()
-      ..color = Colors.red
-      ..strokeWidth = 2
-      ..strokeCap = StrokeCap.round;
-    Offset l1,
-        l2,
-        l3,
-        l4,
-        l5,
-        l6,
-        l7,
-        l8,
-        l9,
-        l10,
-        l11,
-        l12,
-        l13,
-        l14,
-        l15,
-        l16,
-        l17,
-        l18,
-        l19;
-
-    //Angle 526 (ANB)
-    l5 = landmarks['5']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l6 = landmarks['6']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l5, l2, paint);
-    canvas.drawLine(l2, l6, paint);
-
-    //Angle 126 (SNB)
-    l1 = landmarks['1']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l6 = landmarks['6']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l1, l2, paint);
-    canvas.drawLine(l2, l6, paint);
-
-    //Angle 125 (SNA)
-    l1 = landmarks['1']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l5 = landmarks['5']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l1, l2, paint);
-    canvas.drawLine(l2, l5, paint);
-
-    //ODI
-
-    //1)MPAB
-    l8 = landmarks['8']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l10 = landmarks['10']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l5 = landmarks['5']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l6 = landmarks['6']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l8, l10, paint);
-    canvas.drawLine(l5, l6, paint);
-
-    //2)FHPP
-
-    l4 = landmarks['4']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l3 = landmarks['3']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l17 = landmarks['17']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l18 = landmarks['18']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l4, l3, paint);
-    canvas.drawLine(l17, l18, paint);
-
-    //APDI
-    //1)  FHFP
-
-    l3 = landmarks['3']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l4 = landmarks['4']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l7 = landmarks['7']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l4, l3, paint);
-    canvas.drawLine(l17, l18, paint);
-
-    //2)  FPAB
-
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l7 = landmarks['7']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l5 = landmarks['5']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l6 = landmarks['6']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l2, l7, paint);
-    canvas.drawLine(l5, l6, paint);
-
-    //Already drawn FHPP
-
-    //FHI
-    l1 = landmarks['1']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l10 = landmarks['10']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l8 = landmarks['8']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l1, l10, paint);
-    canvas.drawLine(l2, l8, paint);
-
-    double FMA = getAngleBetweenTwoVectors(landmarks['1']?[1],
-        landmarks['2']?[1], landmarks['10']?[1], landmarks['9']?[1]);
-    l1 = landmarks['1']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l2 = landmarks['2']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l10 = landmarks['10']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    l9 = landmarks['9']?[1].translate(dragObjectSize / 2, dragObjectSize / 2);
-    canvas.drawLine(l1, l2, paint);
-    canvas.drawLine(l10, l9, paint);
-  }
-
-  @override
-  bool shouldRepaint(CustomPainter oldDelegate) {
-    return false;
+                ),
+              ),
+            ],
+          );
+        });
   }
 }

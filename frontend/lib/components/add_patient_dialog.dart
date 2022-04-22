@@ -24,6 +24,7 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
   final ageController = TextEditingController();
   final genderController = TextEditingController();
   String? dropdownValue = null;
+  bool _isLoadingAddPatient = false;
 
   @override
   void dispose() {
@@ -138,28 +139,36 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16.0),
-            child: ElevatedButton(
-              onPressed: () async {
-                // // Validate returns true if the form is valid, or false otherwise.
-                if (formKey.currentState!.validate()) {
-                  await DatabaseService()
-                      .addPatient(nameController.text,
-                          int.parse(ageController.text), dropdownValue)
-                      .then((value) {
-                    // If the form is valid, display a Snackbar.
-                    // Scaffold.of(context).showSnackBar(
-                    //   SnackBar(
-                    //     content: Text('Patient Added Successfully!'),
-                    //   ),
-                    // ),
+            child: this._isLoadingAddPatient
+                ? Center(child: CircularProgressIndicator())
+                : ElevatedButton(
+                    onPressed: () async {
+                      // // Validate returns true if the form is valid, or false otherwise.
+                      if (formKey.currentState!.validate()) {
+                        setState(() {
+                          this._isLoadingAddPatient = true;
+                        });
+                        await DatabaseService()
+                            .addPatient(nameController.text,
+                                int.parse(ageController.text), dropdownValue)
+                            .then((value) {
+                          setState(() {
+                            this._isLoadingAddPatient = false;
+                          });
+                          // If the form is valid, display a Snackbar.
+                          // Scaffold.of(context).showSnackBar(
+                          //   SnackBar(
+                          //     content: Text('Patient Added Successfully!'),
+                          //   ),
+                          // ),
 
-                    Navigator.pop(context);
-                    widget.refreshPatientsListCallback();
-                  });
-                }
-              },
-              child: const Text('Add Patient'),
-            ),
+                          Navigator.pop(context);
+                          widget.refreshPatientsListCallback();
+                        });
+                      }
+                    },
+                    child: const Text('Add Patient'),
+                  ),
           ),
         ],
       ),

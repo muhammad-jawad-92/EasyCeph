@@ -22,6 +22,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
 
   late Map<String, List> landmarks;
   late Map<String, List> measurements;
+  bool _isLoadingCephReport = false;
 
   @override
   void initState() {
@@ -130,18 +131,31 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   // mainAxisSize: MainAxisSize.min,
                   children: [
-                    ElevatedButton(
-                        onPressed: () async {
-                          generateLandmarksPDF(
-                              cephImageBytes: (await http.get(
-                                Uri.parse(widget.selectedPatient['imgUrl']),
-                              ))
-                                  .bodyBytes,
-                              landmarks: this.landmarks,
-                              measurements: this.measurements,
-                              patient: widget.selectedPatient);
-                        },
-                        child: Text("Download PDF")),
+                    this._isLoadingCephReport
+                        ? Center(
+                            child: CircularProgressIndicator(),
+                          )
+                        : ElevatedButton(
+                            onPressed: () async {
+                              setState(() {
+                                this._isLoadingCephReport = true;
+                              });
+                              generateLandmarksPDF(
+                                  cephImageBytes: (await http.get(
+                                    Uri.parse(widget.selectedPatient['imgUrl']),
+                                  ))
+                                      .bodyBytes,
+                                  landmarks: this.landmarks,
+                                  measurements: this.measurements,
+                                  patient: widget.selectedPatient);
+                              setState(() {
+                                this._isLoadingCephReport = false;
+                              });
+                              // ScaffoldMessenger.of(context!).showSnackBar(
+                              //   SnackBar(content: Text('Report generated')),
+                              // );
+                            },
+                            child: Text("Download PDF")),
                   ],
                 ),
               )

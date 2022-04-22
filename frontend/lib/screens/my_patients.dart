@@ -94,10 +94,14 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
               ElevatedButton(
                 onPressed: enabledDownloadPatientsList
                     ? () {
+                        showLoaderDialog(context,
+                            text: "Generating patients list...");
                         generatePatientsPDF(this.patients);
-                        ScaffoldMessenger.of(context!).showSnackBar(
-                          SnackBar(content: Text('Report generated')),
-                        );
+                        // ScaffoldMessenger.of(context).showSnackBar(
+                        //   SnackBar(content: Text('Report generated')),
+                        // );
+
+                        Navigator.of(context).pop();
                       }
                     : null,
                 child: Text(
@@ -342,9 +346,9 @@ class CustomDataSource extends DataTableSource {
                                 measurements: measurements,
                                 patient: this.patients[index]);
 
-                            ScaffoldMessenger.of(context!).showSnackBar(
-                              SnackBar(content: Text('Report generated')),
-                            );
+                            // ScaffoldMessenger.of(context!).showSnackBar(
+                            //   SnackBar(content: Text('Report generated')),
+                            // );
                           },
                           icon: Icon(Icons.download)),
                       Text(
