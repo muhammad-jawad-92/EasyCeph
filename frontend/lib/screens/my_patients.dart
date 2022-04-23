@@ -1,20 +1,9 @@
-import 'dart:convert';
-import 'dart:html';
-
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:frontend/components/add_patient_dialog.dart';
-import 'package:frontend/components/custom_form.dart';
-import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/components/landmarks_dialog.dart';
 import 'package:frontend/repository/patient_reposotory.dart';
-import 'package:frontend/screens/signin.dart';
-import 'package:frontend/screens/template.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
-import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
 class MyPatientsScreen extends StatefulWidget {
@@ -114,6 +103,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
         Expanded(
           flex: 5,
           child: SingleChildScrollView(
+            controller: ScrollController(),
             child: Padding(
               padding: const EdgeInsets.all(8.0),
               child: Container(

@@ -189,7 +189,7 @@ class DatabaseService {
     final uid = user?.uid;
     final QuerySnapshot intreatmentCount = await userCollection
         .where('doctorId', isEqualTo: uid)
-        .where('status', isEqualTo: 'Intreatment')
+        .where('status', isEqualTo: 'Ongoing')
         .get();
 
     final QuerySnapshot pendingCount = await userCollection
@@ -202,7 +202,7 @@ class DatabaseService {
         .where('status', isEqualTo: 'Completed')
         .get();
 
-    stats["Intreatment"] = intreatmentCount.docs.length;
+    stats["Ongoing"] = intreatmentCount.docs.length;
     stats["Pending"] = pendingCount.docs.length;
     stats["Completed"] = completedCount.docs.length;
 
@@ -231,20 +231,34 @@ class DatabaseService {
       'December'
     ];
 
-    Map<String, int> stats = {};
+    Map<String, double> stats = {
+      'January': 0,
+      'February': 0,
+      'March': 0,
+      'April': 0,
+      'May': 0,
+      'June': 0,
+      'July': 0,
+      'August': 0,
+      'September': 0,
+      'October': 0,
+      'November': 0,
+      'December': 0
+    };
     result.docs.map((doc) {
       // if ('time':doc.data()['time']) {
       if (doc.data().toString().contains('time') && doc.get('time') != null) {
         final Timestamp date = doc.get('time');
         final int monthNum = date.toDate().month - 1;
-        if (!stats.containsKey(months[monthNum])) {
+        if (stats.containsKey(months[monthNum]) &&
+            stats[months[monthNum]] == 0) {
           stats[months[monthNum]] = 1;
         } else {
           stats[months[monthNum]] = (stats[months[monthNum]]! + 1);
         }
       }
     }).toList();
-    print(stats);
+    // print(stats);
     return stats;
   }
 }

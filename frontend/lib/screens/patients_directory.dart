@@ -1,69 +1,156 @@
-import 'dart:math';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:frontend/components/indicator.dart';
 
 class PatientsDirectory extends StatefulWidget {
   const PatientsDirectory({Key? key}) : super(key: key);
 
   @override
-  State<PatientsDirectory> createState() => _PatientsDirectoryState();
+  State<StatefulWidget> createState() => PieChart2State();
 }
 
-class _PatientsDirectoryState extends State<PatientsDirectory> {
-  final List<DataItem> _myData = List.generate(
-      30,
-      (index) => DataItem(
-            x: index,
-            y1: Random().nextInt(20) + Random().nextDouble(),
-            y2: Random().nextInt(20) + Random().nextDouble(),
-            y3: Random().nextInt(20) + Random().nextDouble(),
-          ));
+class PieChart2State extends State {
+  int touchedIndex = -1;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 300,
-      height: 600,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: 3000,
-            child: BarChart(BarChartData(
-                // alignment: BarChartAlignment.end,
-                borderData: FlBorderData(
-                    border: const Border(
-                  top: BorderSide.none,
-                  right: BorderSide.none,
-                  left: BorderSide(width: 1),
-                  bottom: BorderSide(width: 1),
-                )),
-                groupsSpace: 3,
-                barGroups: _myData
-                    .map((dataItem) =>
-                        BarChartGroupData(x: dataItem.x, barRods: [
-                          BarChartRodData(
-                              toY: dataItem.y1, width: 15, color: Colors.amber),
-                          // BarChartRodData(
-                          //     toY: dataItem.y2, width: 15, color: Colors.red),
-                          // BarChartRodData(
-                          //     toY: dataItem.y3, width: 15, color: Colors.blue),
-                        ]))
-                    .toList())),
-          ),
+    return AspectRatio(
+      aspectRatio: 1.3,
+      child: Card(
+        color: Colors.white,
+        child: Row(
+          children: <Widget>[
+            const SizedBox(
+              height: 18,
+            ),
+            Expanded(
+              child: AspectRatio(
+                aspectRatio: 1,
+                child: PieChart(
+                  PieChartData(
+                      pieTouchData: PieTouchData(touchCallback:
+                          (FlTouchEvent event, pieTouchResponse) {
+                        setState(() {
+                          if (!event.isInterestedForInteractions ||
+                              pieTouchResponse == null ||
+                              pieTouchResponse.touchedSection == null) {
+                            touchedIndex = -1;
+                            return;
+                          }
+                          touchedIndex = pieTouchResponse
+                              .touchedSection!.touchedSectionIndex;
+                        });
+                      }),
+                      borderData: FlBorderData(
+                        show: false,
+                      ),
+                      sectionsSpace: 0,
+                      centerSpaceRadius: 40,
+                      sections: showingSections()),
+                ),
+              ),
+            ),
+            Column(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: MainAxisAlignment.end,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: const <Widget>[
+                Indicator(
+                  color: Color(0xff0293ee),
+                  text: 'First',
+                  isSquare: true,
+                ),
+                SizedBox(
+                  height: 4,
+                ),
+                Indicator(
+                  color: Color(0xfff8b250),
+                  text: 'Second',
+                  isSquare: true,
+                ),
+                SizedBox(
+                  height: 4,
+                ),
+                Indicator(
+                  color: Color(0xff845bef),
+                  text: 'Third',
+                  isSquare: true,
+                ),
+                SizedBox(
+                  height: 4,
+                ),
+                Indicator(
+                  color: Color(0xff13d38e),
+                  text: 'Fourth',
+                  isSquare: true,
+                ),
+                SizedBox(
+                  height: 18,
+                ),
+              ],
+            ),
+            const SizedBox(
+              width: 28,
+            ),
+          ],
         ),
       ),
     );
   }
-}
 
-class DataItem {
-  int x;
-  double y1;
-  double y2;
-  double y3;
-  DataItem(
-      {required this.x, required this.y1, required this.y2, required this.y3});
+  List<PieChartSectionData> showingSections() {
+    return List.generate(4, (i) {
+      final isTouched = i == touchedIndex;
+      final fontSize = isTouched ? 25.0 : 16.0;
+      final radius = isTouched ? 60.0 : 50.0;
+      switch (i) {
+        case 0:
+          return PieChartSectionData(
+            color: const Color(0xff0293ee),
+            value: 40,
+            title: '40%',
+            radius: radius,
+            titleStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xffffffff)),
+          );
+        case 1:
+          return PieChartSectionData(
+            color: const Color(0xfff8b250),
+            value: 30,
+            title: '30%',
+            radius: radius,
+            titleStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xffffffff)),
+          );
+        case 2:
+          return PieChartSectionData(
+            color: const Color(0xff845bef),
+            value: 15,
+            title: '15%',
+            radius: radius,
+            titleStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xffffffff)),
+          );
+        case 3:
+          return PieChartSectionData(
+            color: const Color(0xff13d38e),
+            value: 15,
+            title: '15%',
+            radius: radius,
+            titleStyle: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.bold,
+                color: const Color(0xffffffff)),
+          );
+        default:
+          throw Error();
+      }
+    });
+  }
 }

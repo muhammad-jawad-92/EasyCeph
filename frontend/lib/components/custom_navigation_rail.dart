@@ -44,13 +44,13 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(MyPatientsScreen());
                       break;
                     case 2:
-                      widget.changeScreenCallback(PatientsDirectory());
+                      // widget.changeScreenCallback(PatientsDirectory());
                       break;
                     case 3:
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
-                      widget.changeScreenCallback(profileScreen());
+                      // widget.changeScreenCallback(profileScreen());
                       break;
                     case 5:
                       auth.signOut().then((res) {
