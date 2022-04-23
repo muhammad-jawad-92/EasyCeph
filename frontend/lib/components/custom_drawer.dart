@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
@@ -225,6 +227,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       title: Text('Logout'),
                       onTap: () {
                         auth.signOut().then((res) {
+                          window.localStorage.clear();
                           if (res) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('Logout successful')),

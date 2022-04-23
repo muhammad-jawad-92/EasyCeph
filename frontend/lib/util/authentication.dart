@@ -3,6 +3,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:frontend/services/database.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:html';
 
 class FirebaseAuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -67,7 +68,11 @@ class FirebaseAuthService {
         userEmail = user.email;
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
+
         await prefs.setBool('auth', true);
+        // await prefs.setString('auth', uid.toString());
+
+        window.localStorage['uid'] = uid.toString();
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {

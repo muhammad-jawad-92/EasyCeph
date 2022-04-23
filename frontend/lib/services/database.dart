@@ -154,7 +154,7 @@ class DatabaseService {
  * REQUEST TYPE: GET
  * GET doctor detail by id
  */
-  Future<Object?> getDoctorById(String id) async {
+  Future<DocumentSnapshot> getDoctorById(String id) async {
     return await userCollection.doc(id).get();
   }
 
@@ -172,11 +172,11 @@ class DatabaseService {
  * REQUEST TYPE: PUT
  * Update doctor data in firestore
  */
-  Future updateDoctorById(String id, String name, String email) async {
-    return await userCollection.doc(id).update({
-      'name': name,
-      'email': email,
-    });
+  Future updateDoctorById(
+      String id, String name, String email, String designation) async {
+    return await userCollection
+        .doc(id)
+        .update({'name': name, 'email': email, 'designation': designation});
   }
 
   // > Making some statistics API

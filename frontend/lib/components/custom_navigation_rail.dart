@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
@@ -54,6 +56,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                     case 5:
                       auth.signOut().then((res) {
                         if (res) {
+                          window.localStorage.clear();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Logout successful')),
                           );
