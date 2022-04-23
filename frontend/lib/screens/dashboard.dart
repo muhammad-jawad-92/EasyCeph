@@ -339,13 +339,60 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _sidebarOpen = false;
   final List<DataItem> _myData = List.generate(
-      30,
+      12,
       (index) => DataItem(
             x: index,
             y1: Random().nextInt(20) + Random().nextDouble(),
             y2: Random().nextInt(20) + Random().nextDouble(),
             y3: Random().nextInt(20) + Random().nextDouble(),
           ));
+
+  Widget bottomTitles(double value, TitleMeta meta) {
+    const style = TextStyle(color: Color(0xff939393), fontSize: 10);
+    String text;
+    switch (value.toInt()) {
+      case 0:
+        text = 'Jan';
+        break;
+      case 1:
+        text = 'Feb';
+        break;
+      case 2:
+        text = 'Mar';
+        break;
+      case 3:
+        text = 'Apr';
+        break;
+      case 4:
+        text = 'May';
+        break;
+      case 5:
+        text = 'Jun';
+        break;
+      case 6:
+        text = 'Jul';
+        break;
+      case 7:
+        text = 'Aug';
+        break;
+      case 8:
+        text = 'Sep';
+        break;
+      case 9:
+        text = 'Oct';
+        break;
+      case 10:
+        text = 'Nov';
+        break;
+      case 11:
+        text = 'Dec';
+        break;
+      default:
+        text = '';
+        break;
+    }
+    return Center(child: Text(text, style: style));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -605,6 +652,23 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                               left: BorderSide(width: 1),
                                               bottom: BorderSide(width: 1),
                                             )),
+                                            titlesData: FlTitlesData(
+                                              bottomTitles: AxisTitles(
+                                                sideTitles: SideTitles(
+                                                  showTitles: true,
+                                                  reservedSize: 28,
+                                                  getTitlesWidget: bottomTitles,
+                                                ),
+                                              ),
+                                              topTitles: AxisTitles(
+                                                sideTitles: SideTitles(
+                                                    showTitles: false),
+                                              ),
+                                              rightTitles: AxisTitles(
+                                                sideTitles: SideTitles(
+                                                    showTitles: false),
+                                              ),
+                                            ),
                                             groupsSpace: 3,
                                             barGroups: _myData
                                                 .map((dataItem) =>
