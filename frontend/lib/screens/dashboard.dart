@@ -260,9 +260,9 @@ class CustomStatsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       color: color,
-      elevation: 1,
-      shadowColor: Colors.black.withOpacity(0.1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+      elevation: 10,
+      // shadowColor: Colors.black.withOpacity(0.1),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -405,13 +405,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             flex: 1,
             child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Text(
-                "Good Morning, Dr. Example",
-                style: TextStyle(
-                    fontSize: 30,
-                    color: Theme.of(context).colorScheme.primary,
-                    fontWeight: FontWeight.bold),
+              alignment: Alignment.bottomLeft,
+              child: Padding(
+                padding: const EdgeInsets.only(left: 16),
+                child: Text(
+                  "Welcome, Dr. Example",
+                  style: TextStyle(
+                      fontSize: 30,
+                      color: Theme.of(context).colorScheme.primary,
+                      fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ),
