@@ -41,6 +41,7 @@ dependencies:
   image_picker_for_web: ^2.1.6
   cached_network_image: ^3.2.0
   dropdown_search: ^2.0.1
+  fl_chart: ^0.50.1
 
 dev_dependencies:
   flutter_test:
