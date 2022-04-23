@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:frontend/components/custom_appbar.dart';
 import 'package:frontend/components/custom_body.dart';
@@ -336,10 +338,19 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   bool _sidebarOpen = false;
+  final List<DataItem> _myData = List.generate(
+      30,
+      (index) => DataItem(
+            x: index,
+            y1: Random().nextInt(20) + Random().nextDouble(),
+            y2: Random().nextInt(20) + Random().nextDouble(),
+            y3: Random().nextInt(20) + Random().nextDouble(),
+          ));
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      // padding: EdgeInsets.only(bottom: 8),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -360,179 +371,313 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             flex: 6,
             child: Center(
-              child: Wrap(
-                // direction: Axis.horizontal,
-                //runAlignment: WrapAlignment.center,
-                spacing: MediaQuery.of(context).size.width / 20,
-                //spacing: 10,
-                runSpacing: MediaQuery.of(context).size.width / 15,
-                alignment: WrapAlignment.spaceBetween,
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(left: 16, top: 24, bottom: 24),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Current Treatment Statistics",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 23),
+                        ),
+                      ),
+                    ),
+                    Wrap(
+                      // direction: Axis.horizontal,
+                      //runAlignment: WrapAlignment.center,
+                      spacing: MediaQuery.of(context).size.width / 20,
+                      //spacing: 10,
+                      runSpacing: MediaQuery.of(context).size.width / 15,
+                      alignment: WrapAlignment.spaceBetween,
 
-                children: [
-                  // CustomStatsCard(
-                  //   title: "Total Patients",
-                  //   value: "2000",
-                  //   color: Color(0xFFEBB2FF),
-                  //   image: Image.asset("assets/images/dashboard-pic-1.png"),
-                  // ),
-                  Column(children: [
-                    Container(
-                      height: 300,
-                      width: 300,
-                      // decoration: BoxDecoration(
-                      //   borderRadius: BorderRadius.circular(15),
-                      //   color: Color.fromARGB(255, 190, 190, 190),
-                      // ),
-                      child: CustomStatsCard(
-                        title: "Pending",
-                        value: "2000",
-                        color: Color(0xFFEBB2FF),
-                        image: Image.asset("assets/images/dashboard-pic-1.png"),
+                      children: [
+                        // CustomStatsCard(
+                        //   title: "Total Patients",
+                        //   value: "2000",
+                        //   color: Color(0xFFEBB2FF),
+                        //   image: Image.asset("assets/images/dashboard-pic-1.png"),
+                        // ),
+                        FittedBox(
+                          child: Container(
+                            height: 300,
+                            width: 300,
+                            // decoration: BoxDecoration(
+                            //   borderRadius: BorderRadius.circular(15),
+                            //   color: Color.fromARGB(255, 190, 190, 190),
+                            // ),
+                            child: CustomStatsCard(
+                              title: "Pending",
+                              value: "2000",
+                              color: Color(0xFFEBB2FF),
+                              image: Image.asset(
+                                  "assets/images/dashboard-pic-1.png"),
+                            ),
+                          ),
+                        ),
+                        FittedBox(
+                          child: Container(
+                            height: 300,
+                            width: 300,
+                            // decoration: BoxDecoration(
+                            //   borderRadius: BorderRadius.circular(15),
+                            //   color: Color(0xFFEDF0FF),
+                            // ),
+                            child: CustomStatsCard(
+                              title: "Ongoing",
+                              value: "2000",
+                              color: Color(0xFFFDBE90),
+                              image: Image.asset(
+                                  "assets/images/card-2-ongoing.png"),
+                            ),
+                          ),
+                        ),
+                        FittedBox(
+                          child: Container(
+                            height: 300,
+                            width: 300,
+                            // decoration: BoxDecoration(
+                            //   borderRadius: BorderRadius.circular(15),
+                            //   color: Color(0xFFEDF0FF),
+                            // ),
+                            child: CustomStatsCard(
+                              title: "Completed",
+                              value: "2000",
+                              color: Color(0xFFA385FA),
+                              image: Image.asset(
+                                  "assets/images/card-3-completed.png"),
+                            ),
+                          ),
+                        ),
+
+                        // Column(children: [
+                        //   Container(
+                        //     height: MediaQuery.of(context).size.height / 3.5,
+                        //     width: MediaQuery.of(context).size.height / 3.5,
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(15),
+                        //       color: Color(0xFFEDF0FF),
+                        //     ),
+                        //     child: Image.asset(
+                        //       'assets/images/dashboard-pic-2.png',
+                        //       fit: BoxFit.contain,
+                        //     ),
+                        //   ),
+                        //   Text(
+                        //     'Pending Patients',
+                        //     style: TextStyle(
+                        //       fontSize: 16,
+                        //       fontWeight: FontWeight.bold,
+                        //     ),
+                        //   ),
+                        //   Text("20 Patients",
+                        //       style: TextStyle(
+                        //           fontWeight: FontWeight.bold, color: Colors.grey)),
+                        // ]),
+                        // Column(children: [
+                        //   Container(
+                        //     height: MediaQuery.of(context).size.height / 3.5,
+                        //     width: MediaQuery.of(context).size.height / 3.5,
+                        //     decoration: BoxDecoration(
+                        //       borderRadius: BorderRadius.circular(15),
+                        //       color: Color(0xFFEDF0FF),
+                        //     ),
+                        //     child: Image.asset(
+                        //       'assets/images/dashboard-pic-3.png',
+                        //       fit: BoxFit.contain,
+                        //     ),
+                        //   ),
+                        //   Text(
+                        //     'In-treatment Patients',
+                        //     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        //   ),
+                        //   Text("180 Patients",
+                        //       style: TextStyle(
+                        //           fontWeight: FontWeight.bold, color: Colors.grey)),
+                        // ]),
+                      ],
+                    ),
+                    Padding(
+                      padding:
+                          const EdgeInsets.only(left: 16, top: 24, bottom: 24),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Visual Statistics",
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 23),
+                        ),
                       ),
                     ),
-                    // Container(
-                    //   height: MediaQuery.of(context).size.height / 3.5,
-                    //   width: MediaQuery.of(context).size.height / 3.5,
-                    //   decoration: BoxDecoration(
-                    //     borderRadius: BorderRadius.circular(15),
-                    //     color: Color(0xFFEDF0FF),
-                    //   ),
-                    //   child: Image.asset(
-                    //     'assets/images/dashboard-pic-1.png',
-                    //   ),
-                    // ),
-                    // Text(
-                    //   'Total Patients',
-                    //   style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                    // ),
-                    // Text("200 Patients",
-                    //     style: TextStyle(
-                    //         fontWeight: FontWeight.bold, color: Colors.grey)),
-                  ]),
-                  Column(children: [
-                    Container(
-                      height: 300,
-                      width: 300,
-                      // decoration: BoxDecoration(
-                      //   borderRadius: BorderRadius.circular(15),
-                      //   color: Color(0xFFEDF0FF),
-                      // ),
-                      child: CustomStatsCard(
-                        title: "Ongoing",
-                        value: "2000",
-                        color: Color(0xFFFDBE90),
-                        image: Image.asset("assets/images/card-2-ongoing.png"),
-                      ),
-                    ),
-                  ]),
-                  Column(children: [
-                    Container(
-                      height: 300,
-                      width: 300,
-                      // decoration: BoxDecoration(
-                      //   borderRadius: BorderRadius.circular(15),
-                      //   color: Color(0xFFEDF0FF),
-                      // ),
-                      child: CustomStatsCard(
-                        title: "Completed",
-                        value: "2000",
-                        color: Color(0xFFA385FA),
-                        image:
-                            Image.asset("assets/images/card-3-completed.png"),
-                      ),
-                    ),
-                  ]),
-                  // Column(children: [
-                  //   Container(
-                  //     height: MediaQuery.of(context).size.height / 3.5,
-                  //     width: MediaQuery.of(context).size.height / 3.5,
-                  //     decoration: BoxDecoration(
-                  //       borderRadius: BorderRadius.circular(15),
-                  //       color: Color(0xFFEDF0FF),
-                  //     ),
-                  //     child: Image.asset(
-                  //       'assets/images/dashboard-pic-2.png',
-                  //       fit: BoxFit.contain,
-                  //     ),
-                  //   ),
-                  //   Text(
-                  //     'Pending Patients',
-                  //     style: TextStyle(
-                  //       fontSize: 16,
-                  //       fontWeight: FontWeight.bold,
-                  //     ),
-                  //   ),
-                  //   Text("20 Patients",
-                  //       style: TextStyle(
-                  //           fontWeight: FontWeight.bold, color: Colors.grey)),
-                  // ]),
-                  // Column(children: [
-                  //   Container(
-                  //     height: MediaQuery.of(context).size.height / 3.5,
-                  //     width: MediaQuery.of(context).size.height / 3.5,
-                  //     decoration: BoxDecoration(
-                  //       borderRadius: BorderRadius.circular(15),
-                  //       color: Color(0xFFEDF0FF),
-                  //     ),
-                  //     child: Image.asset(
-                  //       'assets/images/dashboard-pic-3.png',
-                  //       fit: BoxFit.contain,
-                  //     ),
-                  //   ),
-                  //   Text(
-                  //     'In-treatment Patients',
-                  //     style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  //   ),
-                  //   Text("180 Patients",
-                  //       style: TextStyle(
-                  //           fontWeight: FontWeight.bold, color: Colors.grey)),
-                  // ]),
-                ],
+                    Wrap(
+                      spacing: MediaQuery.of(context).size.width / 20,
+                      //spacing: 10,
+                      runSpacing: MediaQuery.of(context).size.width / 15,
+                      alignment: WrapAlignment.spaceBetween,
+                      children: [
+                        FittedBox(
+                          child: Container(
+                              // color: Colors.red,
+                              height: 300,
+                              width: 300,
+                              // height: MediaQuery.of(context).size.height / 2,
+                              // width: MediaQuery.of(context).size.height / 2,
+                              // decoration: BoxDecoration(
+                              //   borderRadius: BorderRadius.circular(15),
+                              //   color: Color(0xFFEBB2FF),
+                              //   boxShadow: [
+                              //     BoxShadow(
+                              //       color: Colors.black.withOpacity(0.1),
+                              //       spreadRadius: 1,
+                              //       blurRadius: 1,
+                              //       offset: Offset(
+                              //           0, 1), // changes position of shadow
+                              //     ),
+                              //   ],
+                              // ),
+
+                              // decoration: BoxDecoration(
+                              //   borderRadius: BorderRadius.circular(15),
+                              //   color: Color(0xFFEDF0FF),
+                              // ),
+
+                              child: Card(
+                                margin: EdgeInsets.zero,
+                                elevation: 10,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24)),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24.0),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        "Patients by status",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 20),
+                                      ),
+                                      Expanded(
+                                        child: PieChart(
+                                          PieChartData(
+                                            sections: data,
+                                            centerSpaceRadius: 25,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )),
+                        ),
+                        FittedBox(
+                          child: Container(
+                              height: 500,
+                              width: 900,
+                              // decoration: BoxDecoration(
+                              //   borderRadius: BorderRadius.circular(15),
+                              //   color: Color(0xFFEDF0FF),
+                              // ),
+                              child: Card(
+                                margin: EdgeInsets.zero,
+                                elevation: 10,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24)),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(24.0),
+                                  child: Column(
+                                    children: [
+                                      Text(
+                                        "Patients per month",
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 20),
+                                      ),
+                                      Expanded(
+                                        child: BarChart(BarChartData(
+                                            // alignment: BarChartAlignment.end,
+                                            borderData: FlBorderData(
+                                                border: const Border(
+                                              top: BorderSide.none,
+                                              right: BorderSide.none,
+                                              left: BorderSide(width: 1),
+                                              bottom: BorderSide(width: 1),
+                                            )),
+                                            groupsSpace: 3,
+                                            barGroups: _myData
+                                                .map((dataItem) =>
+                                                    BarChartGroupData(
+                                                        x: dataItem.x,
+                                                        barRods: [
+                                                          BarChartRodData(
+                                                              toY: dataItem.y1,
+                                                              width: 15,
+                                                              color:
+                                                                  Colors.amber),
+                                                          // BarChartRodData(
+                                                          //     toY: dataItem.y2, width: 15, color: Colors.red),
+                                                          // BarChartRodData(
+                                                          //     toY: dataItem.y3, width: 15, color: Colors.blue),
+                                                        ]))
+                                                .toList())),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              )),
+                        ),
+                      ],
+                    )
+                  ],
+                ),
               ),
             ),
           ),
           // SizedBox(
           //   width: double.infinity,
           // ),
-          Expanded(
-            flex: 12,
-            child: Row(
-              children: [
-                Column(children: [
-                  Container(
-                    height: MediaQuery.of(context).size.height / 2,
-                    width: MediaQuery.of(context).size.height / 2,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(15),
-                      color: Color(0xFFEBB2FF),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.1),
-                          spreadRadius: 1,
-                          blurRadius: 1,
-                          offset: Offset(0, 1), // changes position of shadow
-                        ),
-                      ],
-                    ),
-                    // color: Colors.white,
-                    // make a rounded rectange box and fit Piechart inside it
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: PieChart(
-                        PieChartData(
-                          sections: data,
-                          centerSpaceRadius: 25,
-                        ),
-                      ),
-                    ),
-                  ),
-                ]),
-              ],
-            ),
-          ),
+          // Expanded(
+          //   flex: 6,
+          //   child: Row(
+          //     children: [
+          //       Column(children: [
+          //         Container(
+          //           height: MediaQuery.of(context).size.height / 2,
+          //           width: MediaQuery.of(context).size.height / 2,
+          //           decoration: BoxDecoration(
+          //             borderRadius: BorderRadius.circular(15),
+          //             color: Color(0xFFEBB2FF),
+          //             boxShadow: [
+          //               BoxShadow(
+          //                 color: Colors.black.withOpacity(0.1),
+          //                 spreadRadius: 1,
+          //                 blurRadius: 1,
+          //                 offset: Offset(0, 1), // changes position of shadow
+          //               ),
+          //             ],
+          //           ),
+          //           // color: Colors.white,
+          //           // make a rounded rectange box and fit Piechart inside it
+          //           child:
+          //         ),
+          //       ]),
+          //     ],
+          //   ),
+          // ),
           // PieChart(
         ],
       ),
     );
   }
+}
+
+class DataItem {
+  int x;
+  double y1;
+  double y2;
+  double y3;
+  DataItem(
+      {required this.x, required this.y1, required this.y2, required this.y3});
 }
