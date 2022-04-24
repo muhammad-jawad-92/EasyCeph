@@ -28,6 +28,11 @@ class CustomDrawer extends StatefulWidget {
 class _CustomDrawerState extends State<CustomDrawer> {
   SideBarSelection _drawerSelection = SideBarSelection.dashboard;
   FirebaseAuthService auth = FirebaseAuthService();
+
+  void refreshDrawerCallback() {
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     print("in build ${_drawerSelection}");
@@ -211,7 +216,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       onTap: () {
                         setState(() {
                           _drawerSelection = SideBarSelection.profile;
-                          widget.changeScreenCallback(profileScreen());
+                          widget.changeScreenCallback(profileScreen(
+                            refreshDrawerCallback: this.refreshDrawerCallback,
+                            refreshNavRailCallback: () {},
+                          ));
                         });
                       },
                     ),

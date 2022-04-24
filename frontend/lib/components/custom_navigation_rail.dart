@@ -20,6 +20,10 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   int _selectedIndex = 0;
   FirebaseAuthService auth = FirebaseAuthService();
 
+  void refreshNavRailCallback() {
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
@@ -51,7 +55,10 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
-                      widget.changeScreenCallback(profileScreen());
+                      widget.changeScreenCallback(profileScreen(
+                        refreshNavRailCallback: this.refreshNavRailCallback,
+                        refreshDrawerCallback: () {},
+                      ));
                       break;
                     case 5:
                       auth.signOut().then((res) {

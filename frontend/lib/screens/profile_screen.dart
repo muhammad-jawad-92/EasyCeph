@@ -9,7 +9,13 @@ import 'dart:html';
 import 'package:frontend/services/database.dart';
 
 class profileScreen extends StatefulWidget {
-  profileScreen({Key? key}) : super(key: key);
+  Function refreshNavRailCallback;
+  Function refreshDrawerCallback;
+  profileScreen(
+      {Key? key,
+      required this.refreshNavRailCallback,
+      required this.refreshDrawerCallback})
+      : super(key: key);
 
   @override
   State<profileScreen> createState() => _profileScreenState();
@@ -26,6 +32,10 @@ class _profileScreenState extends State<profileScreen> {
   late Future<DocumentSnapshot> _fetchUserDetailsFuture;
   Avatar _avatarValue = Avatar.none;
   DatabaseService db = DatabaseService();
+
+  String _userName = "";
+  String _userDesignation = "";
+  bool _madeRadioSelection = false;
 
   @override
   void initState() {
@@ -89,10 +99,22 @@ class _profileScreenState extends State<profileScreen> {
 
                     print(jsonDecode(jsonEncode(snapshot.data?.data())));
                     Map doctor = jsonDecode(jsonEncode(snapshot.data?.data()));
-                    nameController.text = doctor['name'];
-                    emailController.text = doctor['email'];
 
-                    designationController.text = doctor['designation'] ?? "";
+                    /*This if condition prevents overwriting for eg in the following case:-
+                    You type a new name in the text field. Then you select a new avatar.
+                    The avatar's radio button triggers a rebuild and you newly typed (but not saved)
+                    is overwritten by the firestore value. 
+                    */
+                    if (!_madeRadioSelection) {
+                      nameController.text = doctor['name'];
+                      emailController.text = doctor['email'];
+
+                      designationController.text = doctor['designation'] ?? "";
+                    }
+                    this._madeRadioSelection = false;
+
+                    this._userName = doctor['name'];
+                    this._userDesignation = doctor['designation'];
 
                     /*The code in the if block is used for assigning the fetched firebase avatar data
                     to the _avatarValue variable. However, this code interferes with the selection
@@ -143,10 +165,24 @@ class _profileScreenState extends State<profileScreen> {
                             "assets/images/avatar-${window.localStorage['avatar']}.png",
                             //scale: ,
                             //width: 400,
+                            height: 100,
+                            width: 100,
                             fit: BoxFit.contain,
 
                             // fit: BoxFit.cover,
                           ),
+                          Text(
+                            this._userName,
+                            style: TextStyle(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold),
+                          ),
+                          Text(this._userDesignation,
+                              style: TextStyle(
+                                  color: Colors.grey,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold)),
                           SizedBox(
                             height: 16,
                           ),
@@ -226,138 +262,6 @@ class _profileScreenState extends State<profileScreen> {
                           SizedBox(
                             height: 16,
                           ),
-                          // Expanded(
-                          //   child: Row(
-                          //     mainAxisAlignment: MainAxisAlignment.center,
-                          //     children: [
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-m1.png",
-                          //             fit: BoxFit.contain,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.m1,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       ),
-                          //       SizedBox(
-                          //         width: 8,
-                          //       ),
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-m2.png",
-                          //             fit: BoxFit.contain,
-                          //             height: 60,
-                          //             width: 60,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.m2,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       ),
-                          //       SizedBox(
-                          //         width: 8,
-                          //       ),
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-m3.png",
-                          //             fit: BoxFit.contain,
-                          //             height: 60,
-                          //             width: 60,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.m3,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       )
-                          //     ],
-                          //   ),
-                          // ),
-                          // Expanded(
-                          //   child: Row(
-                          //     mainAxisAlignment: MainAxisAlignment.center,
-                          //     children: [
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-f1.png",
-                          //             fit: BoxFit.contain,
-                          //             height: 60,
-                          //             width: 60,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.f1,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       ),
-                          //       SizedBox(
-                          //         width: 8,
-                          //       ),
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-f2.png",
-                          //             fit: BoxFit.contain,
-                          //             height: 60,
-                          //             width: 60,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.f2,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       ),
-                          //       SizedBox(
-                          //         width: 8,
-                          //       ),
-                          //       Column(
-                          //         children: [
-                          //           Image.asset(
-                          //             "assets/images/avatar-f3.png",
-                          //             fit: BoxFit.contain,
-                          //             height: 60,
-                          //             width: 60,
-                          //           ),
-                          //           Radio<Avatar>(
-                          //               value: Avatar.f3,
-                          //               groupValue: _avatarValue,
-                          //               onChanged: (Avatar? value) {
-                          //                 setState(() {
-                          //                   this._avatarValue = value;
-                          //                 });
-                          //               })
-                          //         ],
-                          //       )
-                          //     ],
-                          //   ),
-                          // ),
                           SizedBox(
                             height: 16,
                           ),
@@ -376,6 +280,7 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
@@ -397,6 +302,7 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
@@ -418,6 +324,7 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
@@ -438,6 +345,7 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
@@ -459,6 +367,7 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
@@ -480,12 +389,12 @@ class _profileScreenState extends State<profileScreen> {
                                     onChanged: (Avatar? value) {
                                       setState(() {
                                         this._avatarValue = value!;
+                                        this._madeRadioSelection = true;
                                       });
                                     })
                               ],
                             )
                           ]),
-
                           Padding(
                             padding: const EdgeInsets.all(16.0),
                             child: ElevatedButton(
@@ -505,6 +414,10 @@ class _profileScreenState extends State<profileScreen> {
                                       this._avatarValue.name);
                                   window.localStorage['avatar'] =
                                       this._avatarValue.name;
+
+                                  widget.refreshNavRailCallback();
+                                  widget.refreshDrawerCallback();
+
                                   setState(() {
                                     this.updateButtonPressed = true;
                                     this._fetchUserDetailsFuture =
