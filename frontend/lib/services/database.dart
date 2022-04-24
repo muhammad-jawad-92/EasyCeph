@@ -172,11 +172,14 @@ class DatabaseService {
  * REQUEST TYPE: PUT
  * Update doctor data in firestore
  */
-  Future updateDoctorById(
-      String id, String name, String email, String designation) async {
-    return await userCollection
-        .doc(id)
-        .update({'name': name, 'email': email, 'designation': designation});
+  Future updateDoctorById(String id, String name, String email,
+      String designation, String avatar) async {
+    return await userCollection.doc(id).update({
+      'name': name,
+      'email': email,
+      'designation': designation,
+      'avatar': avatar
+    });
   }
 
   // > Making some statistics API

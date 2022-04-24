@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
@@ -66,6 +68,10 @@ class FirebaseAuthService {
       if (user != null) {
         uid = user.uid;
         userEmail = user.email;
+        DatabaseService db = DatabaseService();
+        Map doctor =
+            jsonDecode(jsonEncode((await db.getDoctorById(uid!)).data()));
+        window.localStorage['avatar'] = doctor['avatar'] ?? 'none';
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
 

@@ -62,7 +62,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             flex: 1,
                             child: Container(
                               child: Image.asset(
-                                "assets/images/profile-photo.png", height: 400,
+                                "assets/images/avatar-${window.localStorage['avatar']}.png",
+                                height: 400,
                                 //scale: ,
                                 //width: 400,
                                 fit: BoxFit.contain,
