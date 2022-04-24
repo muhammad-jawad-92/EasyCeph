@@ -72,6 +72,8 @@ class FirebaseAuthService {
         Map doctor =
             jsonDecode(jsonEncode((await db.getDoctorById(uid!)).data()));
         window.localStorage['avatar'] = doctor['avatar'] ?? 'none';
+        window.localStorage['name'] = doctor['name'] ?? "";
+        window.localStorage['designation'] = doctor['designation'] ?? "";
 
         SharedPreferences prefs = await SharedPreferences.getInstance();
 

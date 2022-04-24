@@ -86,7 +86,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
               },
               leading: Container(
                 child: Image.asset(
-                  "assets/images/avatar-${window.localStorage['avatar']}.png",
+                  "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
                   scale: 2,
                   //scale: ,
                   //width: 400,

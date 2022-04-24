@@ -67,7 +67,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             flex: 1,
                             child: Container(
                               child: Image.asset(
-                                "assets/images/avatar-${window.localStorage['avatar']}.png",
+                                "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
                                 height: 400,
                                 //scale: ,
                                 //width: 400,
@@ -87,7 +87,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        "Dr. Example",
+                                        window.localStorage['name'] ?? "",
                                         style: TextStyle(
                                             color: Theme.of(context)
                                                 .colorScheme
@@ -96,7 +96,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                             fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        "Orthodontist",
+                                        window.localStorage['designation'] ??
+                                            "",
                                         style: TextStyle(
                                             color: Colors.grey,
                                             fontSize: 12,

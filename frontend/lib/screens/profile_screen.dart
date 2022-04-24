@@ -103,7 +103,7 @@ class _profileScreenState extends State<profileScreen> {
                     /*This if condition prevents overwriting for eg in the following case:-
                     You type a new name in the text field. Then you select a new avatar.
                     The avatar's radio button triggers a rebuild and you newly typed (but not saved)
-                    is overwritten by the firestore value. 
+                    is overwritten by the firestore value.
                     */
                     if (!_madeRadioSelection) {
                       nameController.text = doctor['name'];
@@ -189,7 +189,14 @@ class _profileScreenState extends State<profileScreen> {
                           Expanded(
                             child: Row(
                               children: [
-                                Expanded(flex: 1, child: Text("Name")),
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Name",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
                                 Expanded(
                                   flex: 5,
                                   child: CustomTextFormField(
@@ -212,7 +219,14 @@ class _profileScreenState extends State<profileScreen> {
                           Expanded(
                             child: Row(
                               children: [
-                                Expanded(flex: 1, child: Text("Email")),
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Email",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
                                 Expanded(
                                   flex: 5,
                                   child: CustomTextFormField(
@@ -242,7 +256,14 @@ class _profileScreenState extends State<profileScreen> {
                           Expanded(
                             child: Row(
                               children: [
-                                Expanded(flex: 1, child: Text("Designation")),
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Designation",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
                                 Expanded(
                                   flex: 5,
                                   child: CustomTextFormField(
@@ -414,6 +435,10 @@ class _profileScreenState extends State<profileScreen> {
                                       this._avatarValue.name);
                                   window.localStorage['avatar'] =
                                       this._avatarValue.name;
+                                  window.localStorage['name'] =
+                                      nameController.text;
+                                  window.localStorage['designation'] =
+                                      designationController.text;
 
                                   widget.refreshNavRailCallback();
                                   widget.refreshDrawerCallback();

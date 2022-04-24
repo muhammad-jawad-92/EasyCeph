@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:frontend/components/custom_appbar.dart';
 import 'package:frontend/components/custom_body.dart';
 import 'package:frontend/components/custom_drawer.dart';
@@ -26,7 +28,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Align(
             alignment: Alignment.bottomCenter,
             child: Text(
-              "Good Morning, Dr. Example",
+              "Good Morning, ${window.localStorage['name'] ?? ""}",
               style: TextStyle(
                   fontSize: 30,
                   color: Theme.of(context).colorScheme.primary,

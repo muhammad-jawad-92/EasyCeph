@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/components/custom_appbar.dart';
 import 'package:frontend/components/custom_body.dart';
@@ -28,6 +30,7 @@ class _TemplateScreenState extends State<TemplateScreen> {
       appBar: generateAppBar(() {
         setState(() {
           this._sidebarOpen = !this._sidebarOpen;
+          window.localStorage['sidebarOpen'] = _sidebarOpen.toString();
         });
       }),
       body: CustomBody(
