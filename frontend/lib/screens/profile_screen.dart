@@ -36,6 +36,7 @@ class _profileScreenState extends State<profileScreen> {
   String _userName = "";
   String _userDesignation = "";
   bool _madeRadioSelection = false;
+  int count = 0;
 
   @override
   void initState() {
@@ -44,7 +45,7 @@ class _profileScreenState extends State<profileScreen> {
     super.initState();
 
     this._fetchUserDetailsFuture =
-        db.getDoctorById(window.localStorage['uid']!);
+        db.getDoctorById(window.localStorage['uid'] ?? "");
     print(Avatar.f1.name);
     print(this._avatarValue);
 
@@ -57,6 +58,20 @@ class _profileScreenState extends State<profileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance?.addPostFrameCallback((_) async {
+      if (window.localStorage['uid'] == null) {
+        // print("I m trying");
+        await Future.delayed(Duration(seconds: 3));
+        window.localStorage['build_done'] = 'true';
+        setState(() {
+          this._fetchUserDetailsFuture =
+              db.getDoctorById(window.localStorage['uid'] ?? "");
+        });
+
+        count++;
+      }
+    });
+
     // print(_avatarValue);
     return Column(
         // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -86,9 +101,14 @@ class _profileScreenState extends State<profileScreen> {
                 future: _fetchUserDetailsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.hasError) {
-                    return Center(
-                        child: Text(
-                            'Could not fetch user data: ${snapshot.error}'));
+                    print("I am an error");
+                    if (window.localStorage['uid'] == null) {
+                      return Center(child: CircularProgressIndicator());
+                    } else {
+                      return Center(
+                          child: Text(
+                              'Could not fetch user data: ${snapshot.error}'));
+                    }
                   }
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Center(child: CircularProgressIndicator());
