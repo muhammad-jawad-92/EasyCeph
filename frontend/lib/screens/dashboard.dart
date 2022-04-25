@@ -1,3 +1,11 @@
+import 'dart:html';
+
+import 'package:frontend/components/custom_appbar.dart';
+import 'package:frontend/components/custom_body.dart';
+import 'package:frontend/components/custom_drawer.dart';
+import 'package:frontend/components/custom_navigation_rail.dart';
+import 'package:frontend/components/drag_object.dart';
+import 'package:frontend/screens/signin.dart';
 import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:frontend/components/indicator.dart';
@@ -175,7 +183,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Padding(
                 padding: const EdgeInsets.only(left: 16),
                 child: Text(
-                  "Welcome, Dr. Example",
+                  "Good Morning, ${window.localStorage['name'] ?? ""}",
                   style: TextStyle(
                       fontSize: 30,
                       color: Theme.of(context).colorScheme.primary,

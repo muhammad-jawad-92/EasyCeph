@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
@@ -18,6 +20,10 @@ class CustomNavigationRail extends StatefulWidget {
 class _CustomNavigationRailState extends State<CustomNavigationRail> {
   int _selectedIndex = 0;
   FirebaseAuthService auth = FirebaseAuthService();
+
+  void refreshNavRailCallback() {
+    setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,11 +56,15 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       widget.changeScreenCallback(CephAnalysisScreen());
                       break;
                     case 4:
-                      // widget.changeScreenCallback(profileScreen());
+                      widget.changeScreenCallback(profileScreen(
+                        refreshNavRailCallback: this.refreshNavRailCallback,
+                        refreshDrawerCallback: () {},
+                      ));
                       break;
                     case 5:
                       auth.signOut().then((res) {
                         if (res) {
+                          window.localStorage.clear();
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text('Logout successful')),
                           );
@@ -77,7 +87,7 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
               },
               leading: Container(
                 child: Image.asset(
-                  "assets/images/profile-photo.png",
+                  "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
                   scale: 2,
                   //scale: ,
                   //width: 400,

@@ -1,3 +1,5 @@
+import 'dart:html';
+
 import 'package:flutter/material.dart';
 import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/dashboard.dart';
@@ -26,6 +28,11 @@ class CustomDrawer extends StatefulWidget {
 class _CustomDrawerState extends State<CustomDrawer> {
   SideBarSelection _drawerSelection = SideBarSelection.dashboard;
   FirebaseAuthService auth = FirebaseAuthService();
+
+  void refreshDrawerCallback() {
+    setState(() {});
+  }
+
   @override
   Widget build(BuildContext context) {
     print("in build ${_drawerSelection}");
@@ -60,7 +67,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                             flex: 1,
                             child: Container(
                               child: Image.asset(
-                                "assets/images/profile-photo.png", height: 400,
+                                "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
+                                height: 400,
                                 //scale: ,
                                 //width: 400,
                                 fit: BoxFit.contain,
@@ -79,7 +87,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                         CrossAxisAlignment.start,
                                     children: [
                                       Text(
-                                        "Dr. Example",
+                                        window.localStorage['name'] ?? "",
                                         style: TextStyle(
                                             color: Theme.of(context)
                                                 .colorScheme
@@ -88,7 +96,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                                             fontWeight: FontWeight.bold),
                                       ),
                                       Text(
-                                        "Orthodontist",
+                                        window.localStorage['designation'] ??
+                                            "",
                                         style: TextStyle(
                                             color: Colors.grey,
                                             fontSize: 12,
@@ -208,7 +217,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       onTap: () {
                         setState(() {
                           _drawerSelection = SideBarSelection.profile;
-                          widget.changeScreenCallback(profileScreen());
+                          widget.changeScreenCallback(profileScreen(
+                            refreshDrawerCallback: this.refreshDrawerCallback,
+                            refreshNavRailCallback: () {},
+                          ));
                         });
                       },
                     ),
@@ -225,6 +237,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       title: Text('Logout'),
                       onTap: () {
                         auth.signOut().then((res) {
+                          window.localStorage.clear();
                           if (res) {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(content: Text('Logout successful')),
