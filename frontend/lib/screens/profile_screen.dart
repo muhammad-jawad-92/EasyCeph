@@ -7,6 +7,8 @@ import 'package:frontend/components/custom_textformfield.dart';
 import 'package:frontend/services/procedures.dart';
 import 'dart:html';
 import 'package:frontend/services/database.dart';
+import 'package:frontend/screens/template.dart';
+import 'package:frontend/services/procedures.dart';
 
 class profileScreen extends StatefulWidget {
   Function refreshNavRailCallback;
