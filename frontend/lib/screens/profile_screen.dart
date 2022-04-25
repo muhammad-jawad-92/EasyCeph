@@ -136,7 +136,7 @@ class _profileScreenState extends State<profileScreen> {
                     this._madeRadioSelection = false;
 
                     this._userName = doctor['name'];
-                    this._userDesignation = doctor['designation'];
+                    this._userDesignation = doctor['designation'] ?? "";
 
                     /*The code in the if block is used for assigning the fetched firebase avatar data
                     to the _avatarValue variable. However, this code interferes with the selection
@@ -184,7 +184,7 @@ class _profileScreenState extends State<profileScreen> {
                       child: Column(
                         children: [
                           Image.asset(
-                            "assets/images/avatar-${window.localStorage['avatar']}.png",
+                            "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
                             //scale: ,
                             //width: 400,
                             height: 100,
