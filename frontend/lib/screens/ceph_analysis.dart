@@ -705,6 +705,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                       cephImageBytes: cephImageBytes!,
                                       landmarks: this.landmarks,
                                       measurements: this.measurements,
+                                      diagnosis:
+                                          generateDiagnosis(this.measurements),
                                       patient: widget.selectedPatient);
 
                                   Future.delayed(Duration(seconds: 5))

@@ -11,12 +11,19 @@ void generateLandmarksPDF(
     {required Uint8List cephImageBytes,
     required Map<String, List> landmarks,
     required Map<String, List<dynamic>> measurements,
+    required Map<String, List<dynamic>> diagnosis,
     required Map patient}) async {
   print(1);
   final pdf = pw.Document();
 
   final logoImage = pw.MemoryImage(
     (await rootBundle.load('assets/images/logo.png')).buffer.asUint8List(),
+  );
+
+  final ceph_classification_table = pw.MemoryImage(
+    (await rootBundle.load('assets/images/ceph-classification-table.jpg'))
+        .buffer
+        .asUint8List(),
   );
 
   // final cephImage = pw.MemoryImage(
@@ -224,6 +231,61 @@ void generateLandmarksPDF(
           ),
         ]);
       }));
+  print('This is pdf' + diagnosis.toString());
+  pdf.addPage(pw.Page(
+      pageFormat: PdfPageFormat.a4,
+      build: (pw.Context context) {
+        return pw.Column(children: [
+          pw.Expanded(
+            flex: 1,
+            child: pw.Row(children: [
+              pw.Expanded(
+                flex: 2,
+                child: pw.Image(logoImage),
+              ),
+              pw.Expanded(
+                  flex: 5,
+                  child: pw.Align(
+                    alignment: pw.Alignment.centerRight,
+                    child: pw.Text("Diagnosis",
+                        style: pw.TextStyle(
+                          fontSize: 18,
+                        )),
+                  )),
+            ]),
+          ),
+          pw.Expanded(
+            flex: 10,
+            child: pw.Column(
+                crossAxisAlignment: pw.CrossAxisAlignment.start,
+                children: [
+                  pw.Expanded(
+                    flex: 1,
+                    child: pw.Table.fromTextArray(
+                        tableWidth: pw.TableWidth
+                            .max, //Needed since the column headers are long
+                        data: [
+                          ['Measurements', 'Values', 'Diagnosis'],
+                          for (MapEntry<String, List> entry
+                              in diagnosis.entries)
+                            [
+                              entry.key,
+                              entry.value[0].toStringAsFixed(2),
+                              '${entry.value[1]}'
+                            ]
+                        ]),
+                  ),
+                  pw.SizedBox(height: 50),
+                  pw.Image(ceph_classification_table, fit: pw.BoxFit.contain),
+                  pw.Text(
+                      "*Skeletal class II can either be associated with maxillary protrusion, mandibular retrusions or the combination of the two."),
+                  pw.Text(
+                      '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.')
+                ]),
+          ),
+        ]);
+      }));
+
   print(2);
   Uint8List pdfInBytes = await pdf.save();
   final blob = html.Blob([pdfInBytes], 'application/pdf');

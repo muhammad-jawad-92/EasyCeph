@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:frontend/components/diagnosis_dialog.dart';
+import 'package:frontend/services/ceph_procedures.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -166,6 +167,8 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                           )
                         : ElevatedButton(
                             onPressed: () async {
+                              print('Check diag');
+                              print(generateDiagnosis(measurements));
                               setState(() {
                                 this._isLoadingCephReport = true;
                               });
@@ -176,6 +179,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                                       .bodyBytes,
                                   landmarks: this.landmarks,
                                   measurements: this.measurements,
+                                  diagnosis: generateDiagnosis(measurements),
                                   patient: widget.selectedPatient);
                               setState(() {
                                 this._isLoadingCephReport = false;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:frontend/components/add_patient_dialog.dart';
 import 'package:frontend/components/landmarks_dialog.dart';
 import 'package:frontend/repository/patient_reposotory.dart';
+import 'package:frontend/services/ceph_procedures.dart';
 import 'package:frontend/services/database.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:http/http.dart' as http;
@@ -327,6 +328,7 @@ class CustomDataSource extends DataTableSource {
                                 tempPopulateLandmarksMeasurements[0];
                             late Map<String, List> measurements =
                                 tempPopulateLandmarksMeasurements[1];
+
                             generateLandmarksPDF(
                                 cephImageBytes: (await http.get(
                                   Uri.parse(this.patients[index]['imgUrl']),
@@ -334,6 +336,7 @@ class CustomDataSource extends DataTableSource {
                                     .bodyBytes,
                                 landmarks: landmarks,
                                 measurements: measurements,
+                                diagnosis: generateDiagnosis(measurements),
                                 patient: this.patients[index]);
 
                             // ScaffoldMessenger.of(context!).showSnackBar(

@@ -84,7 +84,7 @@ Map<String, List<dynamic>> getMeasurements(Map<String, List> landmarks) {
   // };
 }
 
-generateDiagnosis(Map<String, List> measurements) {
+Map<String, List> generateDiagnosis(Map<String, List> measurements) {
   Map<String, List> diagnosis = {
     'ANB': [measurements['ANB']?[1], ''],
     'SNB': [measurements['SNB']?[1], ''],
@@ -180,7 +180,7 @@ generateDiagnosis(Map<String, List> measurements) {
     diagnosis['FMA']?[1] = 'Mandible lower angle tendency';
   }
 
-  print(measurements);
-  print(diagnosis);
+  // print(measurements);
+  // print(diagnosis);
   return diagnosis;
 }
