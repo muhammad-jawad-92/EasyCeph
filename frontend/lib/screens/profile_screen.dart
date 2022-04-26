@@ -63,12 +63,14 @@ class _profileScreenState extends State<profileScreen> {
     WidgetsBinding.instance?.addPostFrameCallback((_) async {
       if (window.localStorage['uid'] == null) {
         // print("I m trying");
-        await Future.delayed(Duration(seconds: 3));
+        // await Future.delayed(Duration(seconds: 3));
         window.localStorage['build_done'] = 'true';
-        setState(() {
-          this._fetchUserDetailsFuture =
-              db.getDoctorById(window.localStorage['uid'] ?? "");
-        });
+        if (mounted) {
+          setState(() {
+            this._fetchUserDetailsFuture =
+                db.getDoctorById(window.localStorage['uid'] ?? "");
+          });
+        }
 
         count++;
       }
@@ -168,6 +170,7 @@ class _profileScreenState extends State<profileScreen> {
                   }
 
                   return SingleChildScrollView(
+                    controller: ScrollController(),
                     child: Container(
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(24)),
@@ -321,10 +324,12 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.m1,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             ),
@@ -343,10 +348,12 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.m2,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             ),
@@ -365,10 +372,12 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.m3,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             )
@@ -386,10 +395,12 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.f1,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             ),
@@ -408,10 +419,12 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.f2,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             ),
@@ -430,51 +443,63 @@ class _profileScreenState extends State<profileScreen> {
                                     value: Avatar.f3,
                                     groupValue: _avatarValue,
                                     onChanged: (Avatar? value) {
-                                      setState(() {
-                                        this._avatarValue = value!;
-                                        this._madeRadioSelection = true;
-                                      });
+                                      if (mounted) {
+                                        setState(() {
+                                          this._avatarValue = value!;
+                                          this._madeRadioSelection = true;
+                                        });
+                                      }
                                     })
                               ],
                             )
                           ]),
                           Padding(
                             padding: const EdgeInsets.all(16.0),
-                            child: ElevatedButton(
-                                onPressed: () async {
-                                  print("hello2");
-                                  print(this.nameController.text.toString() +
-                                      this.emailController.text.toString() +
-                                      this
-                                          .designationController
-                                          .text
-                                          .toString());
-                                  await db.updateDoctorById(
-                                      window.localStorage['uid']!,
-                                      this.nameController.text,
-                                      this.emailController.text,
-                                      this.designationController.text,
-                                      this._avatarValue.name);
-                                  window.localStorage['avatar'] =
-                                      this._avatarValue.name;
-                                  window.localStorage['name'] =
-                                      nameController.text;
-                                  window.localStorage['designation'] =
-                                      designationController.text;
+                            child: SizedBox(
+                              width: 500,
+                              // width: double.infinity, // <-- match_parent
+                              // height: double.infinity,
+                              child: ElevatedButton(
+                                  onPressed: () async {
+                                    print("hello2");
+                                    print(this.nameController.text.toString() +
+                                        this.emailController.text.toString() +
+                                        this
+                                            .designationController
+                                            .text
+                                            .toString());
+                                    await db.updateDoctorById(
+                                        window.localStorage['uid']!,
+                                        this.nameController.text,
+                                        this.emailController.text,
+                                        this.designationController.text,
+                                        this._avatarValue.name);
+                                    window.localStorage['avatar'] =
+                                        this._avatarValue.name;
+                                    window.localStorage['name'] =
+                                        nameController.text;
+                                    window.localStorage['designation'] =
+                                        designationController.text;
 
-                                  widget.refreshNavRailCallback();
-                                  widget.refreshDrawerCallback();
+                                    widget.refreshNavRailCallback();
+                                    widget.refreshDrawerCallback();
+                                    if (mounted) {
+                                      setState(() {
+                                        this.updateButtonPressed = true;
+                                        this._fetchUserDetailsFuture =
+                                            db.getDoctorById(
+                                                window.localStorage['uid']!);
+                                      });
+                                    }
 
-                                  setState(() {
-                                    this.updateButtonPressed = true;
-                                    this._fetchUserDetailsFuture =
-                                        db.getDoctorById(
-                                            window.localStorage['uid']!);
-                                  });
-
-                                  print("cure");
-                                },
-                                child: Text("Update")),
+                                    print("cure");
+                                  },
+                                  child: Text("Update",
+                                      style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 18,
+                                      ))),
+                            ),
                           )
                         ],
                       ),
