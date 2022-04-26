@@ -45,6 +45,7 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(32.0))),
       child: CustomForm(
+        horizontalPadding: 0,
         formKey: formKey,
         height: isDesktopSize(context)
             ? scrHeight(context) * 0.8
@@ -57,88 +58,110 @@ class _AddPatientDialogState extends State<AddPatientDialog> {
                 ? scrWidth(context) * 0.6
                 : scrWidth(context),
         children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 0, right: 8),
+            child: Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    icon: Icon(
+                      Icons.close,
+                      color: Theme.of(context).colorScheme.primary,
+                    ))),
+          ),
           Image.asset('assets/images/logo.png'),
           SizedBox(
             height: 16,
           ),
-          CustomTextFormField(
-            hintText: 'Name',
-            controller: nameController,
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Please enter a name';
-              }
-              return null;
-            },
-          ),
-          SizedBox(
-            height: 16,
-          ),
-          CustomTextFormField(
-            hintText: 'Age',
-            controller: ageController,
-            // onTap: () async {
-            //   DateTime? selectedDate = await showDatePicker(
-            //     context: context,
-            //     initialDate: DateTime.now(),
-            //     firstDate: DateTime(2000),
-            //     lastDate: DateTime(2025),
-            //     initialDatePickerMode: DatePickerMode.year,
-            //   );
-
-            //   if (selectedDate != null) {
-            //     ageController.text =
-            //         DateFormat("dd-MM-yyyy").format(selectedDate);
-            //   }
-            // },
-            validator: (value) {
-              if (value == null || value.isEmpty) {
-                return 'Please enter a valid age';
-              } else if (!isNumeric(value)) {
-                return 'Please enter a valid age';
-              }
-              return null;
-            },
-          ),
-          SizedBox(
-            height: 16,
-          ),
-          DropdownButtonFormField<String>(
-            decoration: InputDecoration(
-              hintText: 'Gender',
-              border: OutlineInputBorder(
-                  borderSide: BorderSide.none,
-                  borderRadius: BorderRadius.circular(8)),
-              filled: true,
-              fillColor: Colors.grey[200],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 48),
+            child: CustomTextFormField(
+              hintText: 'Name',
+              controller: nameController,
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter a name';
+                }
+                return null;
+              },
             ),
-            value: dropdownValue,
-            icon: const Icon(Icons.arrow_downward),
-            elevation: 16,
-            // style: const TextStyle(
-            //     color: Colors.deepPurple),
-            // underline: Container(
-            //   height: 2,
-            //   color: Colors.deepPurpleAccent,
-            // ),
-            onChanged: (String? newValue) {
-              setState(() {
-                dropdownValue = newValue!;
-              });
-            },
-            items: <String>['Male', 'Female', 'Other']
-                .map<DropdownMenuItem<String>>((String value) {
-              return DropdownMenuItem<String>(
-                value: value,
-                child: Text(value),
-              );
-            }).toList(),
           ),
           SizedBox(
             height: 16,
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: EdgeInsets.symmetric(horizontal: 48),
+            child: CustomTextFormField(
+              hintText: 'Age',
+              controller: ageController,
+              // onTap: () async {
+              //   DateTime? selectedDate = await showDatePicker(
+              //     context: context,
+              //     initialDate: DateTime.now(),
+              //     firstDate: DateTime(2000),
+              //     lastDate: DateTime(2025),
+              //     initialDatePickerMode: DatePickerMode.year,
+              //   );
+
+              //   if (selectedDate != null) {
+              //     ageController.text =
+              //         DateFormat("dd-MM-yyyy").format(selectedDate);
+              //   }
+              // },
+              validator: (value) {
+                if (value == null || value.isEmpty) {
+                  return 'Please enter a valid age';
+                } else if (!isNumeric(value)) {
+                  return 'Please enter a valid age';
+                }
+                return null;
+              },
+            ),
+          ),
+          SizedBox(
+            height: 16,
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 48),
+            child: DropdownButtonFormField<String>(
+              decoration: InputDecoration(
+                hintText: 'Gender',
+                border: OutlineInputBorder(
+                    borderSide: BorderSide.none,
+                    borderRadius: BorderRadius.circular(8)),
+                filled: true,
+                fillColor: Colors.grey[200],
+              ),
+              value: dropdownValue,
+              icon: const Icon(Icons.arrow_downward),
+              elevation: 16,
+              // style: const TextStyle(
+              //     color: Colors.deepPurple),
+              // underline: Container(
+              //   height: 2,
+              //   color: Colors.deepPurpleAccent,
+              // ),
+              onChanged: (String? newValue) {
+                setState(() {
+                  dropdownValue = newValue!;
+                });
+              },
+              items: <String>['Male', 'Female', 'Other']
+                  .map<DropdownMenuItem<String>>((String value) {
+                return DropdownMenuItem<String>(
+                  value: value,
+                  child: Text(value),
+                );
+              }).toList(),
+            ),
+          ),
+          SizedBox(
+            height: 16,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16.0, horizontal: 48),
             child: this._isLoadingAddPatient
                 ? Center(child: CircularProgressIndicator())
                 : ElevatedButton(

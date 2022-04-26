@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:frontend/components/diagnosis_dialog.dart';
+import 'package:frontend/services/ceph_procedures.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -51,6 +53,19 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
         child: LayoutBuilder(builder: (context, constraints) {
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 8, right: 8),
+                child: Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        icon: Icon(
+                          Icons.close,
+                          color: Theme.of(context).colorScheme.primary,
+                        ))),
+              ),
               Expanded(
                 flex: 1,
                 child: Center(
@@ -127,16 +142,33 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                child: Wrap(
+                  //mainAxisAlignment: MainAxisAlignment.center,
                   // mainAxisSize: MainAxisSize.min,
+                  spacing: MediaQuery.of(context).size.width / 20,
+                  runSpacing: 24,
                   children: [
+                    ElevatedButton(
+                        onPressed: () {
+                          showDialog<String>(
+                              context: context,
+                              builder: (BuildContext context) =>
+                                  DiagnosisDialog(
+                                    measurements: this.measurements,
+                                  ));
+                        },
+                        child: Text("View Diagnosis")),
+                    // SizedBox(
+                    //   width: 24,
+                    // ),
                     this._isLoadingCephReport
                         ? Center(
                             child: CircularProgressIndicator(),
                           )
                         : ElevatedButton(
                             onPressed: () async {
+                              print('Check diag');
+                              print(generateDiagnosis(measurements));
                               setState(() {
                                 this._isLoadingCephReport = true;
                               });
@@ -147,6 +179,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                                       .bodyBytes,
                                   landmarks: this.landmarks,
                                   measurements: this.measurements,
+                                  diagnosis: generateDiagnosis(measurements),
                                   patient: widget.selectedPatient);
                               setState(() {
                                 this._isLoadingCephReport = false;

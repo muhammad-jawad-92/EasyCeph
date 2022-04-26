@@ -9,13 +9,15 @@ class CustomForm extends StatefulWidget {
   double height;
   double width;
   GlobalKey<FormState> formKey;
+  double horizontalPadding;
 
   CustomForm(
       {Key? key,
       required this.children,
       required this.height,
       required this.width,
-      required this.formKey})
+      required this.formKey,
+      this.horizontalPadding = 48})
       : super(key: key);
 
   @override
@@ -38,7 +40,7 @@ class _CustomFormState extends State<CustomForm> {
         child: Form(
           key: widget.formKey,
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 48),
+            padding: EdgeInsets.symmetric(horizontal: widget.horizontalPadding),
             child: Center(
               child: ListView(
                 shrinkWrap: true,
