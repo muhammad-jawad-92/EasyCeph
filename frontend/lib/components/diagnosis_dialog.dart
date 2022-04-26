@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:frontend/components/classification_table_dialog.dart';
+import 'package:frontend/services/ceph_procedures.dart';
 import 'package:frontend/services/procedures.dart';
 import 'package:frontend/services/storage_service.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -31,12 +33,17 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
     // TODO: implement initState
     // TODO: called get patient objectc API
     super.initState();
+
+    // setState(() {
+    //   this.diagnosis = generateDiagnosis(widget.measurements);
+    // });
     // generateDiagnosis();
     // st.getImage().then((value) {
     //   setState(() {
     //     _url = value;
     //   });
     // });
+    this.diagnosis = generateDiagnosis(widget.measurements);
   }
 
   @override
@@ -46,15 +53,28 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
           borderRadius: BorderRadius.all(Radius.circular(32.0))),
       child: Container(
         height: MediaQuery.of(context).size.height * 0.75,
-        width: MediaQuery.of(context).size.width * 2 / 3,
+        width: MediaQuery.of(context).size.width * 2 / 4,
         child: LayoutBuilder(builder: (context, constraints) {
           return Column(
             children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 8, right: 8),
+                child: Align(
+                    alignment: Alignment.centerRight,
+                    child: IconButton(
+                        onPressed: () {
+                          Navigator.of(context).pop();
+                        },
+                        icon: Icon(
+                          Icons.close,
+                          color: Theme.of(context).colorScheme.primary,
+                        ))),
+              ),
               Expanded(
                 flex: 1,
                 child: Center(
                   child: Text(
-                    "Ceph Landmarks",
+                    "Ceph Diagnosis",
                     style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
                   ),
                 ),
@@ -75,6 +95,12 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
                           ),
                           DataColumn(
                             label: Text(
+                              'Value',
+                              style: TextStyle(fontStyle: FontStyle.italic),
+                            ),
+                          ),
+                          DataColumn(
+                            label: Text(
                               'Diagnosis',
                               style: TextStyle(fontStyle: FontStyle.italic),
                             ),
@@ -85,8 +111,10 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
                               in this.diagnosis.entries)
                             DataRow(
                               cells: <DataCell>[
-                                // DataCell(Text(entry.key)),
-                                // DataCell(Text(entry.value)),
+                                DataCell(Text(entry.key)),
+                                DataCell(
+                                    Text(entry.value[0].toStringAsFixed(2))),
+                                DataCell(Text(entry.value[1])),
                               ],
                             ),
                         ],
@@ -97,12 +125,18 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
               ),
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  // mainAxisSize: MainAxisSize.min,
+                child: Wrap(
+                  spacing: MediaQuery.of(context).size.width / 20,
+                  runSpacing: 24,
                   children: [
                     ElevatedButton(
-                        onPressed: () {}, child: Text("Download PDF")),
+                        onPressed: () {
+                          showDialog<String>(
+                              context: context,
+                              builder: (BuildContext context) =>
+                                  ClassificationTableDialog());
+                        },
+                        child: Text("View Classification Table")),
                   ],
                 ),
               )

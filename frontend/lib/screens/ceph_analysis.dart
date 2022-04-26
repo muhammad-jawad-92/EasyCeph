@@ -4,6 +4,7 @@ import 'dart:html';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:frontend/components/diagnosis_dialog.dart';
 import 'package:frontend/components/magnifier/magnifier_core.dart';
 import 'package:frontend/components/shape_painter.dart';
 import 'package:frontend/services/database.dart';
@@ -729,6 +730,18 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                             // SizedBox(
                             //   height: double.infinity,
                             // ),
+
+                            ElevatedButton(
+                              onPressed: () {
+                                showDialog<String>(
+                                    context: context,
+                                    builder: (BuildContext context) =>
+                                        DiagnosisDialog(
+                                          measurements: this.measurements,
+                                        ));
+                              },
+                              child: Text("Diagnosis"),
+                            ),
                             ElevatedButton(
                               onPressed: () async {
                                 showLoaderDialog(context, text: "Saving...");

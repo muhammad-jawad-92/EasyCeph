@@ -182,5 +182,5 @@ generateDiagnosis(Map<String, List> measurements) {
 
   print(measurements);
   print(diagnosis);
-  return;
+  return diagnosis;
 }
