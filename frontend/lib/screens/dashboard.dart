@@ -47,7 +47,7 @@ class CustomStatsCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Spacer(),
                   Text(
-                    "2000",
+                    value,
                     style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -211,52 +211,71 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                     ),
-                    Wrap(
-                      spacing: MediaQuery.of(context).size.width / 20,
-                      runSpacing: MediaQuery.of(context).size.width / 15,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        FittedBox(
-                          child: Container(
-                            height: 300,
-                            width: 300,
-                            child: CustomStatsCard(
-                              title: "Pending",
-                              value: "2000",
-                              color: Color(0xFFEBB2FF),
-                              image: Image.asset(
-                                  "assets/images/dashboard-pic-1.png"),
-                            ),
-                          ),
-                        ),
-                        FittedBox(
-                          child: Container(
-                            height: 300,
-                            width: 300,
-                            child: CustomStatsCard(
-                              title: "Ongoing",
-                              value: "2000",
-                              color: Color(0xFFFDBE90),
-                              image: Image.asset(
-                                  "assets/images/card-2-ongoing.png"),
-                            ),
-                          ),
-                        ),
-                        FittedBox(
-                          child: Container(
-                            height: 300,
-                            width: 300,
-                            child: CustomStatsCard(
-                              title: "Completed",
-                              value: "2000",
-                              color: Color(0xFFA385FA),
-                              image: Image.asset(
-                                  "assets/images/card-3-completed.png"),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                    FutureBuilder<dynamic>(
+                        future: this.stats,
+                        builder: (BuildContext context,
+                            AsyncSnapshot<dynamic> snapshot) {
+                          if (snapshot.hasData) {
+                            pendingCount = snapshot.data["Pending"];
+                            ongoingCount = snapshot.data["Ongoing"];
+                            completedCount = snapshot.data["Completed"];
+
+                            return Wrap(
+                              spacing: MediaQuery.of(context).size.width / 20,
+                              runSpacing:
+                                  MediaQuery.of(context).size.width / 15,
+                              alignment: WrapAlignment.spaceBetween,
+                              children: [
+                                FittedBox(
+                                  child: Container(
+                                    height: 300,
+                                    width: 300,
+                                    child: CustomStatsCard(
+                                      title: "Pending",
+                                      value: pendingCount.toString(),
+                                      color: Color(0xFFEBB2FF),
+                                      image: Image.asset(
+                                          "assets/images/dashboard-pic-1.png"),
+                                    ),
+                                  ),
+                                ),
+                                FittedBox(
+                                  child: Container(
+                                    height: 300,
+                                    width: 300,
+                                    child: CustomStatsCard(
+                                      title: "Ongoing",
+                                      value: ongoingCount.toString(),
+                                      color: Color(0xFFFDBE90),
+                                      image: Image.asset(
+                                          "assets/images/card-2-ongoing.png"),
+                                    ),
+                                  ),
+                                ),
+                                FittedBox(
+                                  child: Container(
+                                    height: 300,
+                                    width: 300,
+                                    child: CustomStatsCard(
+                                      title: "Completed",
+                                      value: completedCount.toString(),
+                                      color: Color(0xFFA385FA),
+                                      image: Image.asset(
+                                          "assets/images/card-3-completed.png"),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            );
+                          }
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return Center(child: CircularProgressIndicator());
+                          }
+                          return Center(
+                            child: CircularProgressIndicator(),
+                          );
+                        }),
                     Padding(
                       padding:
                           const EdgeInsets.only(left: 16, top: 24, bottom: 24),

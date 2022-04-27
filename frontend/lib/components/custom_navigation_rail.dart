@@ -22,7 +22,9 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
   FirebaseAuthService auth = FirebaseAuthService();
 
   void refreshNavRailCallback() {
-    setState(() {});
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -39,51 +41,54 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
               //     TextStyle(color: Theme.of(context).colorScheme.primary),
               selectedIndex: _selectedIndex,
               onDestinationSelected: (int index) {
-                setState(() {
-                  _selectedIndex = index;
-                  //widget.changeScreenCallback(CephAnalysisScreen());
-                  switch (index) {
-                    case 0:
-                      widget.changeScreenCallback(DashboardScreen());
-                      break;
-                    case 1:
-                      widget.changeScreenCallback(MyPatientsScreen());
-                      break;
-                    case 2:
-                      // widget.changeScreenCallback(PatientsDirectory());
-                      break;
-                    case 3:
-                      widget.changeScreenCallback(CephAnalysisScreen());
-                      break;
-                    case 4:
-                      widget.changeScreenCallback(profileScreen(
-                        refreshNavRailCallback: this.refreshNavRailCallback,
-                        refreshDrawerCallback: () {},
-                      ));
-                      break;
-                    case 5:
-                      auth.signOut().then((res) {
-                        if (res) {
-                          window.localStorage.clear();
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Logout successful')),
-                          );
-                          Navigator.pushReplacement(
-                            context,
-                            PageRouteBuilder(
-                              pageBuilder: (context, animation1, animation2) =>
-                                  SigninScreen(),
-                              transitionDuration: Duration.zero,
-                            ),
-                          );
-                        }
-                      });
+                if (mounted) {
+                  setState(() {
+                    _selectedIndex = index;
+                    //widget.changeScreenCallback(CephAnalysisScreen());
+                    switch (index) {
+                      case 0:
+                        widget.changeScreenCallback(DashboardScreen());
+                        break;
+                      case 1:
+                        widget.changeScreenCallback(MyPatientsScreen());
+                        break;
+                      case 2:
+                        // widget.changeScreenCallback(PatientsDirectory());
+                        break;
+                      case 3:
+                        widget.changeScreenCallback(CephAnalysisScreen());
+                        break;
+                      case 4:
+                        widget.changeScreenCallback(profileScreen(
+                          refreshNavRailCallback: this.refreshNavRailCallback,
+                          refreshDrawerCallback: () {},
+                        ));
+                        break;
+                      case 5:
+                        auth.signOut().then((res) {
+                          if (res) {
+                            window.localStorage.clear();
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Logout successful')),
+                            );
+                            Navigator.pushReplacement(
+                              context,
+                              PageRouteBuilder(
+                                pageBuilder:
+                                    (context, animation1, animation2) =>
+                                        SigninScreen(),
+                                transitionDuration: Duration.zero,
+                              ),
+                            );
+                          }
+                        });
 
-                      //widget.changeScreenCallback(DashboardScreen());
+                        //widget.changeScreenCallback(DashboardScreen());
 
-                      break;
-                  }
-                });
+                        break;
+                    }
+                  });
+                }
               },
               leading: Container(
                 child: Image.asset(
