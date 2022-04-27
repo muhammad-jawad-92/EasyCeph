@@ -501,6 +501,90 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                           ),
                         ),
+                        FittedBox(
+                          child: Container(
+                            height: 400,
+                            width: 400,
+                            child: Card(
+                              margin: EdgeInsets.zero,
+                              elevation: 10,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(24)),
+                              child: Padding(
+                                padding: const EdgeInsets.all(24.0),
+                                child: Column(
+                                  children: [
+                                    Text(
+                                      "Patients Treated",
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 24),
+                                    ),
+                                    SizedBox(
+                                      height: 10,
+                                    ),
+                                    Expanded(
+                                      child: FutureBuilder<dynamic>(
+                                          future: this.stats,
+                                          builder: (BuildContext context,
+                                              AsyncSnapshot<dynamic> snapshot) {
+                                            if (snapshot.hasData) {
+                                              int total_patients = snapshot
+                                                      .data["Pending"] +
+                                                  snapshot.data["Ongoing"] +
+                                                  snapshot.data["Completed"];
+
+                                              return Column(
+                                                children: [
+                                                  Image.asset(
+                                                    "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                                  SizedBox(
+                                                    height: 8,
+                                                  ),
+                                                  Text(
+                                                    total_patients.toString(),
+                                                    style: TextStyle(
+                                                        fontSize: 32,
+                                                        fontWeight:
+                                                            FontWeight.bold),
+                                                  ),
+                                                  SizedBox(
+                                                    height: 8,
+                                                  ),
+                                                  Text(
+                                                    "Patients treated successfully!",
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                    ),
+                                                  ),
+                                                  SizedBox(
+                                                    height: 8,
+                                                  ),
+                                                  Image.asset(
+                                                    "assets/images/chart-graphic.png",
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                                ],
+                                              );
+                                            }
+                                            if (snapshot.hasError) {
+                                              return Text(
+                                                  'Error: ${snapshot.error}');
+                                            } else {
+                                              return Center(
+                                                  child:
+                                                      CircularProgressIndicator());
+                                            }
+                                          }),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
                         // add space after the wodget at bottom
                         SizedBox(
                           height: 100,
