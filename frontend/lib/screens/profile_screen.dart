@@ -172,18 +172,10 @@ class _profileScreenState extends State<profileScreen> {
                   return SingleChildScrollView(
                     controller: ScrollController(),
                     child: Container(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: 0.1 * scrWidth(context)),
                       decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(24)),
-                      height: isDesktopSize(context)
-                          ? scrHeight(context) * 0.8
-                          : isTabletSize(context)
-                              ? scrHeight(context) * 0.9
-                              : scrHeight(context),
-                      width: isDesktopSize(context)
-                          ? scrWidth(context) * 0.7
-                          : isTabletSize(context)
-                              ? scrWidth(context) * 1
-                              : scrWidth(context),
                       child: Column(
                         children: [
                           Image.asset(
@@ -211,99 +203,93 @@ class _profileScreenState extends State<profileScreen> {
                           SizedBox(
                             height: 16,
                           ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                    flex: 1,
-                                    child: Text(
-                                      "Name",
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    )),
-                                Expanded(
-                                  flex: 5,
-                                  child: CustomTextFormField(
-                                    hintText: 'Name',
-                                    controller: nameController,
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter a name';
-                                      }
-                                      return null;
-                                    },
-                                  ),
+                          Row(
+                            children: [
+                              Expanded(
+                                  flex: 1,
+                                  child: Text(
+                                    "Name",
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
+                                  )),
+                              Expanded(
+                                flex: 5,
+                                child: CustomTextFormField(
+                                  hintText: 'Name',
+                                  controller: nameController,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter a name';
+                                    }
+                                    return null;
+                                  },
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                           SizedBox(
                             height: 16,
                           ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                    flex: 1,
-                                    child: Text(
-                                      "Email",
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    )),
-                                Expanded(
-                                  flex: 5,
-                                  child: CustomTextFormField(
-                                    hintText: 'Email',
-                                    controller: emailController,
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter an email address';
-                                      }
+                          Row(
+                            children: [
+                              Expanded(
+                                  flex: 1,
+                                  child: Text(
+                                    "Email",
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
+                                  )),
+                              Expanded(
+                                flex: 5,
+                                child: CustomTextFormField(
+                                  hintText: 'Email',
+                                  controller: emailController,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter an email address';
+                                    }
 
-                                      if (!RegExp(
-                                              r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                          .hasMatch(value)) {
-                                        return "Invalid Email";
-                                      }
+                                    if (!RegExp(
+                                            r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                                        .hasMatch(value)) {
+                                      return "Invalid Email";
+                                    }
 
-                                      return null;
-                                    },
-                                  ),
+                                    return null;
+                                  },
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                           SizedBox(
                             height: 16,
                           ),
-                          Expanded(
-                            child: Row(
-                              children: [
-                                Expanded(
-                                    flex: 1,
-                                    child: Text(
-                                      "Designation",
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    )),
-                                Expanded(
-                                  flex: 5,
-                                  child: CustomTextFormField(
-                                    hintText: 'Designation',
-                                    controller: designationController,
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Please enter a designation';
-                                      }
-                                      return null;
-                                    },
-                                  ),
+                          Row(
+                            children: [
+                              Expanded(
+                                  flex: 1,
+                                  child: Text(
+                                    "Designation",
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold),
+                                  )),
+                              Expanded(
+                                flex: 5,
+                                child: CustomTextFormField(
+                                  hintText: 'Designation',
+                                  controller: designationController,
+                                  validator: (value) {
+                                    if (value == null || value.isEmpty) {
+                                      return 'Please enter a designation';
+                                    }
+                                    return null;
+                                  },
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                           SizedBox(
                             height: 16,
