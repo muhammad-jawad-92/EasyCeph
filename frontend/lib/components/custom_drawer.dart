@@ -121,7 +121,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         setState(() {
                           print('work');
                           _drawerSelection = SideBarSelection.dashboard;
-                          widget.changeScreenCallback(DashboardScreen());
+                          widget.changeScreenCallback(DashboardScreen(
+                              changeScreenCallback:
+                                  widget.changeScreenCallback));
                         });
 
                         // Navigator.pushReplacement(

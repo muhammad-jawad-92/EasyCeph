@@ -47,7 +47,8 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                     //widget.changeScreenCallback(CephAnalysisScreen());
                     switch (index) {
                       case 0:
-                        widget.changeScreenCallback(DashboardScreen());
+                        widget.changeScreenCallback(DashboardScreen(
+                            changeScreenCallback: widget.changeScreenCallback));
                         break;
                       case 1:
                         widget.changeScreenCallback(MyPatientsScreen());
