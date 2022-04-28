@@ -9,6 +9,8 @@ import 'package:frontend/constants.dart';
 import 'package:frontend/screens/my_patients.dart';
 import 'package:frontend/util/authentication.dart';
 
+import 'package:frontend/services/globals.dart';
+
 enum SideBarSelection {
   dashboard,
   myPatients,
@@ -26,7 +28,7 @@ class CustomDrawer extends StatefulWidget {
 }
 
 class _CustomDrawerState extends State<CustomDrawer> {
-  SideBarSelection _drawerSelection = SideBarSelection.dashboard;
+  SideBarSelection _drawerSelection = Globals.globalSidebarSelection;
   FirebaseAuthService auth = FirebaseAuthService();
 
   void refreshDrawerCallback() {
@@ -121,7 +123,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         setState(() {
                           print('work');
                           _drawerSelection = SideBarSelection.dashboard;
-                          widget.changeScreenCallback(DashboardScreen());
+
+                          Globals.globalSidebarSelection =
+                              SideBarSelection.dashboard;
+                          widget.changeScreenCallback(DashboardScreen(
+                              changeScreenCallback:
+                                  widget.changeScreenCallback));
                         });
 
                         // Navigator.pushReplacement(
@@ -148,6 +155,10 @@ class _CustomDrawerState extends State<CustomDrawer> {
                         setState(() {
                           print("h");
                           this._drawerSelection = SideBarSelection.myPatients;
+
+                          Globals.globalSidebarSelection =
+                              SideBarSelection.myPatients;
+
                           print(this._drawerSelection);
                           widget.changeScreenCallback(MyPatientsScreen());
                         });
@@ -175,6 +186,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       onTap: () {
                         setState(() {
                           _drawerSelection = SideBarSelection.patientsDirectory;
+                          Globals.globalSidebarSelection =
+                              SideBarSelection.patientsDirectory;
                         });
                       },
                     ),
@@ -192,6 +205,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       onTap: () {
                         setState(() {
                           _drawerSelection = SideBarSelection.cephAnalysis;
+                          Globals.globalSidebarSelection =
+                              SideBarSelection.cephAnalysis;
                           widget.changeScreenCallback(CephAnalysisScreen());
                         });
                         // Navigator.pushReplacement(
@@ -217,6 +232,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       onTap: () {
                         setState(() {
                           _drawerSelection = SideBarSelection.profile;
+                          Globals.globalSidebarSelection =
+                              SideBarSelection.profile;
                           widget.changeScreenCallback(profileScreen(
                             refreshDrawerCallback: this.refreshDrawerCallback,
                             refreshNavRailCallback: () {},

@@ -5,12 +5,14 @@ import 'package:frontend/components/custom_body.dart';
 import 'package:frontend/components/custom_drawer.dart';
 import 'package:frontend/components/custom_navigation_rail.dart';
 import 'package:frontend/components/drag_object.dart';
+import 'package:frontend/screens/ceph_analysis.dart';
 import 'package:frontend/screens/signin.dart';
 import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:frontend/components/indicator.dart';
 import 'package:flutter/material.dart';
 import 'package:frontend/services/database.dart';
+import 'package:frontend/services/procedures.dart';
 
 class CustomStatsCard extends StatelessWidget {
   final String title;
@@ -70,7 +72,9 @@ class CustomStatsCard extends StatelessWidget {
 }
 
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({Key? key}) : super(key: key);
+  Function changeScreenCallback;
+  DashboardScreen({Key? key, required Function this.changeScreenCallback})
+      : super(key: key);
 
   @override
   _DashboardScreenState createState() => _DashboardScreenState();
@@ -299,8 +303,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: FittedBox(
                             child: Container(
                                 // color: Colors.red,
-                                height: 400,
-                                width: 400,
+                                height: 370,
+                                width: 370,
                                 child: Card(
                                   margin: EdgeInsets.zero,
                                   elevation: 10,
@@ -417,8 +421,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: FittedBox(
                             child: Container(
-                              height: 400,
-                              width: 400,
+                              height: 370,
+                              width: 370,
                               child: Card(
                                 margin: EdgeInsets.zero,
                                 elevation: 10,
@@ -516,8 +520,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: FittedBox(
                             child: Container(
-                              height: 400,
-                              width: 400,
+                              height: 370,
+                              width: 370,
                               child: Card(
                                 margin: EdgeInsets.zero,
                                 elevation: 10,
@@ -604,6 +608,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                         // Padding(padding: EdgeInsets.only(bottom: 20)),
                       ],
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Stack(
+                          alignment: AlignmentDirectional.bottomCenter,
+                          children: [
+                            Container(
+                              decoration: BoxDecoration(
+                                  color: Theme.of(context).colorScheme.primary,
+                                  borderRadius: BorderRadius.circular(24)),
+                              width: scrWidth(context) * 0.8,
+                              height: scrHeight(context) * 0.2,
+                              child: Center(
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Text(
+                                    "Try our AI based cephalometric analyis software to get immediate results and without the manual labor of labelling each ceph point.",
+                                    style: TextStyle(
+                                        color: Colors.white, fontSize: 18),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            ElevatedButton(
+                                style: ButtonStyle(
+                                  backgroundColor:
+                                      MaterialStateProperty.all<Color>(
+                                          Colors.white),
+                                  foregroundColor: MaterialStateProperty.all<
+                                          Color>(
+                                      Theme.of(context).colorScheme.primary),
+                                ),
+                                onPressed: () {
+                                  widget.changeScreenCallback(
+                                      CephAnalysisScreen());
+                                },
+                                child: Text('Try Ceph AI Predictor'))
+                          ]),
                     )
                   ],
                 ),

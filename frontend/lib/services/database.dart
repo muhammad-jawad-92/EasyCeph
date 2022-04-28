@@ -117,9 +117,9 @@ class DatabaseService {
  * REQUEST TYPE: PUT
  * Update patient status in firestore
  */
-  Future updatePatientStatus(String id) async {
+  Future updatePatientStatus(String id, String status) async {
     return await userCollection.doc(id).update({
-      'status': 'Pending',
+      'status': status,
     });
   }
 

@@ -16,7 +16,9 @@ class TemplateScreen extends StatefulWidget {
 
 class _TemplateScreenState extends State<TemplateScreen> {
   bool _sidebarOpen = false;
-  Widget body = DashboardScreen();
+  late Widget body = DashboardScreen(
+    changeScreenCallback: this.changeScreenCallback,
+  );
 
   void changeScreenCallback(Widget screen) {
     setState(() {
