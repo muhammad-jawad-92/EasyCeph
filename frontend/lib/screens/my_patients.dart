@@ -152,7 +152,9 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                         CustomDataSource _dataTableSource = CustomDataSource(
                             patients: snapshot.data,
                             totalPatients: snapshot.data.length,
-                            context: context);
+                            context: context,
+                            refreshPatientsListCallback:
+                                this.refreshPatientsListCallback);
                         print("goody");
 
                         WidgetsBinding.instance
@@ -234,8 +236,15 @@ class CustomDataSource extends DataTableSource {
   BuildContext? context;
   List<dynamic> patients;
   int totalPatients;
+  Function refreshPatientsListCallback;
+
+  // String? _dropdownValue = "Pending";
+
   CustomDataSource(
-      {this.context, required this.patients, this.totalPatients = 0});
+      {this.context,
+      required this.patients,
+      this.totalPatients = 0,
+      required this.refreshPatientsListCallback});
 
   late final List<Map<String, dynamic>> _data = List.generate(
       this.totalPatients,
@@ -268,7 +277,47 @@ class CustomDataSource extends DataTableSource {
             // DataCell(Text(_data[index]['id'].toString())),
             DataCell(Text(_data[index]['name'].toString())),
             DataCell(Text(_data[index]["age"].toString())),
-            DataCell(Text(_data[index]["status"].toString())),
+            DataCell(
+              DropdownButtonFormField<String>(
+                decoration: InputDecoration(
+                  hintText: 'Status',
+                  border: OutlineInputBorder(
+                      borderSide: BorderSide.none,
+                      borderRadius: BorderRadius.circular(8)),
+                  filled: true,
+                  fillColor: Colors.grey[200],
+                ),
+                value: _data[index]["status"].toString(),
+                icon: const Icon(Icons.arrow_downward),
+                elevation: 16,
+                // style: const TextStyle(
+                //     color: Colors.deepPurple),
+                // underline: Container(
+                //   height: 2,
+                //   color: Colors.deepPurpleAccent,
+                // ),
+                onChanged: (String? newValue) async {
+                  // setState(() {
+                  //   dropdownValue = newValue!;
+                  // });
+                  DatabaseService db = DatabaseService();
+                  showLoaderDialog(this.context!, text: "Updating...");
+                  await db.updatePatientStatus(
+                      this.patients[index]['id'].toString(), newValue!);
+
+                  Navigator.of(this.context!).pop();
+                  refreshPatientsListCallback();
+                },
+                items: <String>['Pending', 'Ongoing', 'Completed']
+                    .map<DropdownMenuItem<String>>((String value) {
+                  return DropdownMenuItem<String>(
+                    value: value,
+                    child: Text(value),
+                  );
+                }).toList(),
+              ),
+            ),
+            // DataCell(Text(_data[index]["status"].toString())),
             DataCell(Row(
               children: [
                 FittedBox(
