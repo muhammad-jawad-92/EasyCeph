@@ -7,7 +7,9 @@ import 'package:frontend/screens/patients_directory.dart';
 import 'package:frontend/screens/profile_screen.dart';
 import 'package:frontend/screens/signin.dart';
 import 'package:frontend/screens/my_patients.dart';
+import 'package:frontend/services/globals.dart';
 import 'package:frontend/util/authentication.dart';
+import 'package:frontend/components/custom_drawer.dart';
 
 class CustomNavigationRail extends StatefulWidget {
   Function changeScreenCallback;
@@ -18,13 +20,37 @@ class CustomNavigationRail extends StatefulWidget {
 }
 
 class _CustomNavigationRailState extends State<CustomNavigationRail> {
-  int _selectedIndex = 0;
+  late int _selectedIndex = convertSidebarSelectionEnumtoIndex();
   FirebaseAuthService auth = FirebaseAuthService();
 
   void refreshNavRailCallback() {
     if (mounted) {
       setState(() {});
     }
+  }
+
+  int convertSidebarSelectionEnumtoIndex() {
+    if (Globals.globalSidebarSelection == SideBarSelection.dashboard) {
+      return 0;
+    }
+    if (Globals.globalSidebarSelection == SideBarSelection.myPatients) {
+      return 1;
+    }
+    if (Globals.globalSidebarSelection == SideBarSelection.patientsDirectory) {
+      return 2;
+    }
+    if (Globals.globalSidebarSelection == SideBarSelection.cephAnalysis) {
+      return 3;
+    }
+    if (Globals.globalSidebarSelection == SideBarSelection.profile) {
+      return 4;
+    }
+    return 0;
+  }
+
+  @override
+  void initState() {
+    super.initState();
   }
 
   @override
@@ -44,6 +70,27 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                 if (mounted) {
                   setState(() {
                     _selectedIndex = index;
+
+                    if (index == 0) {
+                      Globals.globalSidebarSelection =
+                          SideBarSelection.dashboard;
+                    }
+                    if (index == 1) {
+                      Globals.globalSidebarSelection =
+                          SideBarSelection.myPatients;
+                    }
+                    if (index == 2) {
+                      Globals.globalSidebarSelection =
+                          SideBarSelection.patientsDirectory;
+                    }
+                    if (index == 3) {
+                      Globals.globalSidebarSelection =
+                          SideBarSelection.cephAnalysis;
+                    }
+                    if (index == 4) {
+                      Globals.globalSidebarSelection = SideBarSelection.profile;
+                    }
+
                     //widget.changeScreenCallback(CephAnalysisScreen());
                     switch (index) {
                       case 0:

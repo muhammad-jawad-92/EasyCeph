@@ -303,8 +303,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: FittedBox(
                             child: Container(
                                 // color: Colors.red,
-                                height: 400,
-                                width: 400,
+                                height: 370,
+                                width: 370,
                                 child: Card(
                                   margin: EdgeInsets.zero,
                                   elevation: 10,
@@ -421,8 +421,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: FittedBox(
                             child: Container(
-                              height: 400,
-                              width: 400,
+                              height: 370,
+                              width: 370,
                               child: Card(
                                 margin: EdgeInsets.zero,
                                 elevation: 10,
@@ -520,8 +520,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           padding: const EdgeInsets.only(bottom: 16.0),
                           child: FittedBox(
                             child: Container(
-                              height: 400,
-                              width: 400,
+                              height: 370,
+                              width: 370,
                               child: Card(
                                 margin: EdgeInsets.zero,
                                 elevation: 10,
@@ -621,10 +621,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               width: scrWidth(context) * 0.8,
                               height: scrHeight(context) * 0.2,
                               child: Center(
-                                child: Text(
-                                  "Try our AI based cephalometric analyis software to get immediate results and without the manual labor of labelling each ceph point.",
-                                  style: TextStyle(
-                                      color: Colors.white, fontSize: 18),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(8.0),
+                                  child: Text(
+                                    "Try our AI based cephalometric analyis software to get immediate results and without the manual labor of labelling each ceph point.",
+                                    style: TextStyle(
+                                        color: Colors.white, fontSize: 18),
+                                  ),
                                 ),
                               ),
                             ),
