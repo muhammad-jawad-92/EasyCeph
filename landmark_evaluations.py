@@ -1,7 +1,10 @@
+import math
 import os
 import pickle
 import numpy as np
 import torch
+
+#TODO: Just need to convert MRE and SD in pixels to MRE and SD in mm.
 
 """
 The formula is: mm = ( pixels * 25.4 ) / DPI
@@ -81,16 +84,35 @@ radial_errors = [] #contains radial errors of 400 images. Each element is a list
 for i in range(len(predictions_rescaled)):
     radial_errors.append(get_radial_err(predictions_rescaled[i][0],predictions_rescaled[i][1]))
 
-train_radial_errs = radial_errors[:150]
-test1_radial_errs = radial_errors[150:300]
-test2_radial_errs = radial_errors[300:]
+##commenting out temporarily
+train_radial_errs = radial_errors[:150] #list of 150 elements, each element being a list of 19 elements
+test1_radial_errs = radial_errors[150:300] #list of 150 elements, each element being a list of 19 elements
+test2_radial_errs = radial_errors[300:] #list of 100 elements, each element being a list of 19 elements
 
 train_mean_radial_errs = [sum(x) for x in zip(*train_radial_errs)]
-train_mean_radial_errs = [i/150 for i in train_mean_radial_errs]
-
 test1_mean_radial_errs = [sum(x) for x in zip(*test1_radial_errs)]
-test1_mean_radial_errs = [i/150 for i in test1_mean_radial_errs]
-
 test2_mean_radial_errs = [sum(x) for x in zip(*test2_radial_errs)]
+
+train_mean_radial_errs = [i/150 for i in train_mean_radial_errs]
+test1_mean_radial_errs = [i/150 for i in test1_mean_radial_errs]
 test2_mean_radial_errs = [i/100 for i in test2_mean_radial_errs]
 
+# c = [1,2]
+# d = [3,4]
+# to_sub = [1,-1]
+# e = [c,d]
+# print([sum(x) for x in zip(*e)])
+# # subtract to_sub list from every list
+# print([[(x-y)**2 for x,y in zip(x,to_sub)] for x in e])
+
+train_mean_subt_mre_sqr = [[(x-y)**2 for x,y in zip(x,train_mean_radial_errs)] for x in train_radial_errs]
+train_mean_subt_mre_sqr_summed = [sum(x) for x in zip(*train_mean_subt_mre_sqr)]
+train_sd = [math.sqrt(i/(150-1)) for i in train_mean_subt_mre_sqr_summed]
+
+test1_mean_subt_mre_sqr = [[(x-y)**2 for x,y in zip(x,test1_mean_radial_errs)] for x in test1_radial_errs]
+test1_mean_subt_mre_sqr_summed = [sum(x) for x in zip(*test1_mean_subt_mre_sqr)]
+test1_sd = [math.sqrt(i/(150-1)) for i in test1_mean_subt_mre_sqr_summed]
+
+test2_mean_subt_mre_sqr = [[(x-y)**2 for x,y in zip(x,test2_mean_radial_errs)] for x in test2_radial_errs]
+test2_mean_subt_mre_sqr_summed = [sum(x) for x in zip(*test2_mean_subt_mre_sqr)]
+test2_sd = [math.sqrt(i/(100-1)) for i in test2_mean_subt_mre_sqr_summed]
