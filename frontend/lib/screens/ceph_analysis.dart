@@ -4,6 +4,7 @@ import 'dart:html';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:dropdown_search/dropdown_search.dart';
+import 'package:frontend/components/add_patient_dialog.dart';
 import 'package:frontend/components/diagnosis_dialog.dart';
 import 'package:frontend/components/magnifier/magnifier_core.dart';
 import 'package:frontend/components/shape_painter.dart';
@@ -231,6 +232,12 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
   bool showPredictButton = false;
   bool _isLoading = false;
 
+  void refreshPatientsListCallback() {
+    setState(() {
+      fetchPatientsFuture = db.fetchPatientsAssignedToDoctor();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -258,53 +265,72 @@ class _CephPredictScreenState extends State<CephPredictScreen> {
               Expanded(
                 child: Padding(
                     padding: const EdgeInsets.all(16.0),
-                    child: FutureBuilder<List<dynamic>>(
-                        future: fetchPatientsFuture,
-                        builder: (context, snapshot) {
-                          if (snapshot.hasError) {
-                            return Text('Error: ${snapshot.error}');
-                          }
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return Center(child: CircularProgressIndicator());
-                          }
-
-                          return DropdownSearch<String>(
-                            showSearchBox: true,
-                            mode: Mode.MENU,
-                            // showSelectedItem: true,
-                            items: [
-                              for (var patientMap in snapshot.data!)
-                                "${patientMap['name']} - ${patientMap['id']}"
-                            ],
-
-                            label: "select patient",
-                            hint: "select patient",
-                            // dropdownSearchDecoration: InputDecoration(
-                            //     label: Text("select patient"),
-                            //     hintText: "select patient"),
-
-                            onChanged: (text) {
-                              for (var patient in snapshot.data!) {
-                                if (text!.contains(patient['id'])) {
-                                  print("here in search dropdown");
-                                  print(patient['id']);
-                                  this.selectedPatient = patient;
-                                  this.showPredictButton = true;
-
-                                  break;
-                                }
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FutureBuilder<List<dynamic>>(
+                            future: fetchPatientsFuture,
+                            builder: (context, snapshot) {
+                              if (snapshot.hasError) {
+                                return Text('Error: ${snapshot.error}');
+                              }
+                              if (snapshot.connectionState ==
+                                  ConnectionState.waiting) {
+                                return Center(
+                                    child: CircularProgressIndicator());
                               }
 
-                              print(
-                                  "selected patient is :${this.selectedPatient}");
-                              setState(() {
-                                print("In set state");
-                                this.showPredictButton = true;
-                              });
+                              return DropdownSearch<String>(
+                                showSearchBox: true,
+                                mode: Mode.MENU,
+                                // showSelectedItem: true,
+                                items: [
+                                  for (var patientMap in snapshot.data!)
+                                    "${patientMap['name']} - ${patientMap['id']}"
+                                ],
+
+                                label: "select patient",
+                                hint: "select patient",
+                                // dropdownSearchDecoration: InputDecoration(
+                                //     label: Text("select patient"),
+                                //     hintText: "select patient"),
+
+                                onChanged: (text) {
+                                  for (var patient in snapshot.data!) {
+                                    if (text!.contains(patient['id'])) {
+                                      print("here in search dropdown");
+                                      print(patient['id']);
+                                      this.selectedPatient = patient;
+                                      this.showPredictButton = true;
+
+                                      break;
+                                    }
+                                  }
+
+                                  print(
+                                      "selected patient is :${this.selectedPatient}");
+                                  setState(() {
+                                    print("In set state");
+                                    this.showPredictButton = true;
+                                  });
+                                },
+                              );
+                            }),
+                        SizedBox(
+                          height: 8,
+                        ),
+                        TextButton(
+                            onPressed: () {
+                              showDialog<String>(
+                                  context: context,
+                                  builder: (BuildContext context) =>
+                                      AddPatientDialog(
+                                        this.refreshPatientsListCallback,
+                                      ));
                             },
-                          );
-                        })),
+                            child: Text("Add patient"))
+                      ],
+                    )),
                 flex: 1,
               ),
             ],
