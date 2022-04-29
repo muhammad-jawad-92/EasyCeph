@@ -36,14 +36,14 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
     if (Globals.globalSidebarSelection == SideBarSelection.myPatients) {
       return 1;
     }
-    if (Globals.globalSidebarSelection == SideBarSelection.patientsDirectory) {
+    // if (Globals.globalSidebarSelection == SideBarSelection.patientsDirectory) {
+    //   return 2;
+    // }
+    if (Globals.globalSidebarSelection == SideBarSelection.cephAnalysis) {
       return 2;
     }
-    if (Globals.globalSidebarSelection == SideBarSelection.cephAnalysis) {
-      return 3;
-    }
     if (Globals.globalSidebarSelection == SideBarSelection.profile) {
-      return 4;
+      return 3;
     }
     return 0;
   }
@@ -79,15 +79,15 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       Globals.globalSidebarSelection =
                           SideBarSelection.myPatients;
                     }
+                    // if (index == 2) {
+                    //   Globals.globalSidebarSelection =
+                    //       SideBarSelection.patientsDirectory;
+                    // }
                     if (index == 2) {
-                      Globals.globalSidebarSelection =
-                          SideBarSelection.patientsDirectory;
-                    }
-                    if (index == 3) {
                       Globals.globalSidebarSelection =
                           SideBarSelection.cephAnalysis;
                     }
-                    if (index == 4) {
+                    if (index == 3) {
                       Globals.globalSidebarSelection = SideBarSelection.profile;
                     }
 
@@ -100,19 +100,19 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                       case 1:
                         widget.changeScreenCallback(MyPatientsScreen());
                         break;
+                      // case 2:
+                      //   // widget.changeScreenCallback(PatientsDirectory());
+                      //   break;
                       case 2:
-                        // widget.changeScreenCallback(PatientsDirectory());
-                        break;
-                      case 3:
                         widget.changeScreenCallback(CephAnalysisScreen());
                         break;
-                      case 4:
+                      case 3:
                         widget.changeScreenCallback(profileScreen(
                           refreshNavRailCallback: this.refreshNavRailCallback,
                           refreshDrawerCallback: () {},
                         ));
                         break;
-                      case 5:
+                      case 4:
                         auth.signOut().then((res) {
                           if (res) {
                             window.localStorage.clear();
@@ -163,13 +163,13 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
                     children: [Text("My"), Text("Patients")],
                   ),
                 ),
-                NavigationRailDestination(
-                  icon: Icon(Icons.people_alt_outlined),
-                  selectedIcon: Icon(Icons.people),
-                  label: Column(
-                    children: [Text('Patients'), Text("Directory")],
-                  ),
-                ),
+                // NavigationRailDestination(
+                //   icon: Icon(Icons.people_alt_outlined),
+                //   selectedIcon: Icon(Icons.people),
+                //   label: Column(
+                //     children: [Text('Patients'), Text("Directory")],
+                //   ),
+                // ),
                 NavigationRailDestination(
                   icon: Icon(Icons.assessment_outlined),
                   selectedIcon: Icon(Icons.assessment),
