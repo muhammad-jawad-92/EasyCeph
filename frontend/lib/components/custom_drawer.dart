@@ -173,25 +173,25 @@ class _CustomDrawerState extends State<CustomDrawer> {
                       },
                     ),
                   ),
-                  ListTileTheme(
-                    textColor: Theme.of(context).colorScheme.primary,
-                    iconColor: Theme.of(context).colorScheme.primary,
-                    selectedColor: Colors.white,
-                    selectedTileColor: Theme.of(context).colorScheme.primary,
-                    child: ListTile(
-                      leading: Icon(Icons.people),
-                      title: Text('Patients Directory'),
-                      selected: _drawerSelection ==
-                          SideBarSelection.patientsDirectory,
-                      onTap: () {
-                        setState(() {
-                          _drawerSelection = SideBarSelection.patientsDirectory;
-                          Globals.globalSidebarSelection =
-                              SideBarSelection.patientsDirectory;
-                        });
-                      },
-                    ),
-                  ),
+                  // ListTileTheme(
+                  //   textColor: Theme.of(context).colorScheme.primary,
+                  //   iconColor: Theme.of(context).colorScheme.primary,
+                  //   selectedColor: Colors.white,
+                  //   selectedTileColor: Theme.of(context).colorScheme.primary,
+                  //   child: ListTile(
+                  //     leading: Icon(Icons.people),
+                  //     title: Text('Patients Directory'),
+                  //     selected: _drawerSelection ==
+                  //         SideBarSelection.patientsDirectory,
+                  //     onTap: () {
+                  //       setState(() {
+                  //         _drawerSelection = SideBarSelection.patientsDirectory;
+                  //         Globals.globalSidebarSelection =
+                  //             SideBarSelection.patientsDirectory;
+                  //       });
+                  //     },
+                  //   ),
+                  // ),
                   ListTileTheme(
                     textColor: Theme.of(context).colorScheme.primary,
                     iconColor: Theme.of(context).colorScheme.primary,
