@@ -107,7 +107,7 @@ class _ClassificationTableDialogState extends State<ClassificationTableDialog> {
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: SelectableText(
-                      'Source: https://example.invalid '),
+                      'Source: https://example.invalid'),
                 )
               ],
             ),

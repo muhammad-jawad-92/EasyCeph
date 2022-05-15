@@ -24,7 +24,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
 
   late Map<String, List> landmarks;
   late Map<String, List> measurements;
-  bool _isLoadingCephReport = false;
+  // bool _isLoadingCephReport = false;
   ScrollController _scrollController = ScrollController();
 
   @override
@@ -168,34 +168,29 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                     // SizedBox(
                     //   width: 24,
                     // ),
-                    this._isLoadingCephReport
-                        ? Center(
-                            child: CircularProgressIndicator(),
-                          )
-                        : ElevatedButton(
-                            onPressed: () async {
-                              print('Check diag');
-                              print(generateDiagnosis(measurements));
-                              setState(() {
-                                this._isLoadingCephReport = true;
-                              });
-                              generateLandmarksPDF(
-                                  cephImageBytes: (await http.get(
-                                    Uri.parse(widget.selectedPatient['imgUrl']),
-                                  ))
-                                      .bodyBytes,
-                                  landmarks: this.landmarks,
-                                  measurements: this.measurements,
-                                  diagnosis: generateDiagnosis(measurements),
-                                  patient: widget.selectedPatient);
-                              setState(() {
-                                this._isLoadingCephReport = false;
-                              });
-                              // ScaffoldMessenger.of(context!).showSnackBar(
-                              //   SnackBar(content: Text('Report generated')),
-                              // );
-                            },
-                            child: Text("Download PDF")),
+
+                    ElevatedButton(
+                        onPressed: () async {
+                          print('Check diag');
+                          print(generateDiagnosis(measurements));
+                          showLoaderDialog(context,
+                              text: 'Generating report...');
+                          generateLandmarksPDF(
+                              cephImageBytes: (await http.get(
+                                Uri.parse(widget.selectedPatient['imgUrl']),
+                              ))
+                                  .bodyBytes,
+                              landmarks: this.landmarks,
+                              measurements: this.measurements,
+                              diagnosis: generateDiagnosis(measurements),
+                              patient: widget.selectedPatient);
+                          Navigator.of(context).pop();
+
+                          // ScaffoldMessenger.of(context!).showSnackBar(
+                          //   SnackBar(content: Text('Report generated')),
+                          // );
+                        },
+                        child: Text("Download PDF")),
                   ],
                 ),
               )
