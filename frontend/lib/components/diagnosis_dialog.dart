@@ -145,6 +145,11 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
                         child: Text("View Classification Table")),
                   ],
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SelectableText(
+                    'Source: https://example.invalid '),
               )
             ],
           );
