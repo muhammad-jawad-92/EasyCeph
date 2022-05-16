@@ -334,35 +334,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                   completedCount = snapshot
                                                       .data["Completed"];
 
-                                                  return PieChart(
-                                                    PieChartData(
-                                                      pieTouchData: PieTouchData(
-                                                          touchCallback:
-                                                              (FlTouchEvent
-                                                                      event,
-                                                                  pieTouchResponse) {
-                                                        setState(() {
-                                                          if (!event
-                                                                  .isInterestedForInteractions ||
-                                                              pieTouchResponse ==
-                                                                  null ||
-                                                              pieTouchResponse
-                                                                      .touchedSection ==
-                                                                  null) {
-                                                            touchedIndex = -1;
-                                                            return;
-                                                          }
-                                                          touchedIndex =
-                                                              pieTouchResponse
-                                                                  .touchedSection!
-                                                                  .touchedSectionIndex;
-                                                        });
-                                                      }),
-                                                      sections:
-                                                          showingSections(),
-                                                      centerSpaceRadius: 50,
-                                                    ),
-                                                  );
+                                                  return (pendingCount == 0 &&
+                                                          ongoingCount == 0 &&
+                                                          completedCount == 0)
+                                                      ? Container()
+                                                      : PieChart(
+                                                          PieChartData(
+                                                            pieTouchData: PieTouchData(
+                                                                touchCallback:
+                                                                    (FlTouchEvent
+                                                                            event,
+                                                                        pieTouchResponse) {
+                                                              setState(() {
+                                                                if (!event
+                                                                        .isInterestedForInteractions ||
+                                                                    pieTouchResponse ==
+                                                                        null ||
+                                                                    pieTouchResponse
+                                                                            .touchedSection ==
+                                                                        null) {
+                                                                  touchedIndex =
+                                                                      -1;
+                                                                  return;
+                                                                }
+                                                                touchedIndex =
+                                                                    pieTouchResponse
+                                                                        .touchedSection!
+                                                                        .touchedSectionIndex;
+                                                              });
+                                                            }),
+                                                            sections:
+                                                                showingSections(),
+                                                            centerSpaceRadius:
+                                                                50,
+                                                          ),
+                                                        );
                                                 }
                                                 if (snapshot.connectionState ==
                                                     ConnectionState.waiting) {

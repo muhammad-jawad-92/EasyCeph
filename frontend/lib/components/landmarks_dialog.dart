@@ -24,7 +24,8 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
 
   late Map<String, List> landmarks;
   late Map<String, List> measurements;
-  bool _isLoadingCephReport = false;
+  // bool _isLoadingCephReport = false;
+  ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -77,66 +78,72 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
               ),
               Expanded(
                 flex: 10,
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
-                        child: CachedNetworkImage(
-                          imageUrl: widget.selectedPatient['imgUrl'] ?? "",
-                          placeholder: (context, url) =>
-                              Center(child: CircularProgressIndicator()),
-                          errorWidget: (context, url, error) =>
-                              Icon(Icons.error),
-                          fit: BoxFit.fill,
+                child: Scrollbar(
+                  controller: _scrollController,
+                  isAlwaysShown: true,
+                  trackVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(24, 0, 0, 24),
+                          child: CachedNetworkImage(
+                            imageUrl: widget.selectedPatient['imgUrl'] ?? "",
+                            placeholder: (context, url) =>
+                                Center(child: CircularProgressIndicator()),
+                            errorWidget: (context, url, error) =>
+                                Icon(Icons.error),
+                            fit: BoxFit.fill,
+                          ),
                         ),
-                      ),
-                      DataTable(
-                        columns: const <DataColumn>[
-                          DataColumn(
-                            label: Text(
-                              'Code',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                        DataTable(
+                          columns: const <DataColumn>[
+                            DataColumn(
+                              label: Text(
+                                'Code',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          DataColumn(
-                            label: Text(
-                              'Name',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                            DataColumn(
+                              label: Text(
+                                'Name',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          DataColumn(
-                            label: Text(
-                              'Value',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                            DataColumn(
+                              label: Text(
+                                'Value',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                        ],
-                        rows: <DataRow>[
-                          for (MapEntry<String, List> entry
-                              in landmarks.entries)
-                            DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(entry.key)),
-                                DataCell(Text(entry.value[0])),
-                                DataCell(Text(
-                                    '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
-                              ],
-                            ),
-                          for (MapEntry<String, List<dynamic>> entry
-                              in this.measurements.entries)
-                            DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(entry.key)),
-                                DataCell(Text(entry.value[0])),
-                                DataCell(
-                                    Text(entry.value[1].toStringAsFixed(2))),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ],
+                          ],
+                          rows: <DataRow>[
+                            for (MapEntry<String, List> entry
+                                in landmarks.entries)
+                              DataRow(
+                                cells: <DataCell>[
+                                  DataCell(Text(entry.key)),
+                                  DataCell(Text(entry.value[0])),
+                                  DataCell(Text(
+                                      '(${entry.value[1].dx.round()}, ${entry.value[1].dy.round()})')),
+                                ],
+                              ),
+                            for (MapEntry<String, List<dynamic>> entry
+                                in this.measurements.entries)
+                              DataRow(
+                                cells: <DataCell>[
+                                  DataCell(Text(entry.key)),
+                                  DataCell(Text(entry.value[0])),
+                                  DataCell(
+                                      Text(entry.value[1].toStringAsFixed(2))),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -161,34 +168,29 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                     // SizedBox(
                     //   width: 24,
                     // ),
-                    this._isLoadingCephReport
-                        ? Center(
-                            child: CircularProgressIndicator(),
-                          )
-                        : ElevatedButton(
-                            onPressed: () async {
-                              print('Check diag');
-                              print(generateDiagnosis(measurements));
-                              setState(() {
-                                this._isLoadingCephReport = true;
-                              });
-                              generateLandmarksPDF(
-                                  cephImageBytes: (await http.get(
-                                    Uri.parse(widget.selectedPatient['imgUrl']),
-                                  ))
-                                      .bodyBytes,
-                                  landmarks: this.landmarks,
-                                  measurements: this.measurements,
-                                  diagnosis: generateDiagnosis(measurements),
-                                  patient: widget.selectedPatient);
-                              setState(() {
-                                this._isLoadingCephReport = false;
-                              });
-                              // ScaffoldMessenger.of(context!).showSnackBar(
-                              //   SnackBar(content: Text('Report generated')),
-                              // );
-                            },
-                            child: Text("Download PDF")),
+
+                    ElevatedButton(
+                        onPressed: () async {
+                          print('Check diag');
+                          print(generateDiagnosis(measurements));
+                          showLoaderDialog(context,
+                              text: 'Generating report...');
+                          generateLandmarksPDF(
+                              cephImageBytes: (await http.get(
+                                Uri.parse(widget.selectedPatient['imgUrl']),
+                              ))
+                                  .bodyBytes,
+                              landmarks: this.landmarks,
+                              measurements: this.measurements,
+                              diagnosis: generateDiagnosis(measurements),
+                              patient: widget.selectedPatient);
+                          Navigator.of(context).pop();
+
+                          // ScaffoldMessenger.of(context!).showSnackBar(
+                          //   SnackBar(content: Text('Report generated')),
+                          // );
+                        },
+                        child: Text("Download PDF")),
                   ],
                 ),
               )

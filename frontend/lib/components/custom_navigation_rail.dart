@@ -55,6 +55,14 @@ class _CustomNavigationRailState extends State<CustomNavigationRail> {
 
   @override
   Widget build(BuildContext context) {
+    WidgetsBinding.instance?.addPostFrameCallback((_) async {
+      if (window.localStorage['avatar'] == null) {
+        if (mounted) {
+          setState(() {});
+        }
+      }
+    });
+
     return LayoutBuilder(builder: (context, constraints) {
       return SingleChildScrollView(
         child: ConstrainedBox(

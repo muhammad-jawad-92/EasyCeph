@@ -17,7 +17,7 @@ class DiagnosisDialog extends StatefulWidget {
 class _DiagnosisDialogState extends State<DiagnosisDialog> {
   Storage st = Storage();
   String _url = "";
-
+  ScrollController _scrollController = ScrollController();
   late Map<String, List> diagnosis = {
     'ANB': ['Angle ANB', ''],
     'SNB': ['Angle SNB', ''],
@@ -81,45 +81,51 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
               ),
               Expanded(
                 flex: 10,
-                child: SingleChildScrollView(
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    children: [
-                      DataTable(
-                        columns: const <DataColumn>[
-                          DataColumn(
-                            label: Text(
-                              'Measurement',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                child: Scrollbar(
+                  controller: _scrollController,
+                  isAlwaysShown: true,
+                  trackVisibility: true,
+                  child: SingleChildScrollView(
+                    controller: _scrollController,
+                    child: Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        DataTable(
+                          columns: const <DataColumn>[
+                            DataColumn(
+                              label: Text(
+                                'Measurement',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          DataColumn(
-                            label: Text(
-                              'Value',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                            DataColumn(
+                              label: Text(
+                                'Value',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                          DataColumn(
-                            label: Text(
-                              'Diagnosis',
-                              style: TextStyle(fontStyle: FontStyle.italic),
+                            DataColumn(
+                              label: Text(
+                                'Diagnosis',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
                             ),
-                          ),
-                        ],
-                        rows: <DataRow>[
-                          for (MapEntry<String, List> entry
-                              in this.diagnosis.entries)
-                            DataRow(
-                              cells: <DataCell>[
-                                DataCell(Text(entry.key)),
-                                DataCell(
-                                    Text(entry.value[0].toStringAsFixed(2))),
-                                DataCell(Text(entry.value[1])),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ],
+                          ],
+                          rows: <DataRow>[
+                            for (MapEntry<String, List> entry
+                                in this.diagnosis.entries)
+                              DataRow(
+                                cells: <DataCell>[
+                                  DataCell(Text(entry.key)),
+                                  DataCell(
+                                      Text(entry.value[0].toStringAsFixed(2))),
+                                  DataCell(Text(entry.value[1])),
+                                ],
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -139,6 +145,11 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
                         child: Text("View Classification Table")),
                   ],
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: SelectableText(
+                    'Source: https://example.invalid'),
               )
             ],
           );

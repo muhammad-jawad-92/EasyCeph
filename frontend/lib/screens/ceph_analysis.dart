@@ -447,6 +447,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   Future? _coordinatesFuture;
   bool _isLoadingSave = false;
   bool _isLoadingCephReport = false;
+
+  ScrollController _scrollController = ScrollController();
   late Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
     '2': ['Naison,', Offset(0, 0)],
@@ -663,50 +665,59 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                   child: Column(
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          child: DataTable(
-                            columns: const <DataColumn>[
-                              DataColumn(
-                                label: Text(
-                                  'Code',
-                                  style: TextStyle(fontStyle: FontStyle.italic),
+                        child: Scrollbar(
+                          controller: _scrollController,
+                          isAlwaysShown: true,
+                          showTrackOnHover: true,
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            child: DataTable(
+                              columns: const <DataColumn>[
+                                DataColumn(
+                                  label: Text(
+                                    'Code',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold),
+                                  ),
                                 ),
-                              ),
-                              DataColumn(
-                                label: Text(
-                                  'Name',
-                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                DataColumn(
+                                  label: Text(
+                                    'Name',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold),
+                                  ),
                                 ),
-                              ),
-                              DataColumn(
-                                label: Text(
-                                  'Value',
-                                  style: TextStyle(fontStyle: FontStyle.italic),
+                                DataColumn(
+                                  label: Text(
+                                    'Value',
+                                    style:
+                                        TextStyle(fontWeight: FontWeight.bold),
+                                  ),
                                 ),
-                              ),
-                            ],
-                            rows: <DataRow>[
-                              for (MapEntry<String, List> entry
-                                  in landmarks.entries)
-                                DataRow(
-                                  cells: <DataCell>[
-                                    DataCell(Text(entry.key)),
-                                    DataCell(Text(entry.value[0])),
-                                    DataCell(Text(
-                                        '(${entry.value[1].dx.round() + dragObjectSize / 2}, ${entry.value[1].dy.round() + dragObjectSize / 2})')),
-                                  ],
-                                ),
-                              for (MapEntry<String, List<dynamic>> entry
-                                  in this.measurements.entries)
-                                DataRow(
-                                  cells: <DataCell>[
-                                    DataCell(Text(entry.key)),
-                                    DataCell(Text(entry.value[0])),
-                                    DataCell(Text(
-                                        entry.value[1].toStringAsFixed(2))),
-                                  ],
-                                ),
-                            ],
+                              ],
+                              rows: <DataRow>[
+                                for (MapEntry<String, List> entry
+                                    in landmarks.entries)
+                                  DataRow(
+                                    cells: <DataCell>[
+                                      DataCell(Text(entry.key)),
+                                      DataCell(Text(entry.value[0])),
+                                      DataCell(Text(
+                                          '(${entry.value[1].dx.round() + dragObjectSize / 2}, ${entry.value[1].dy.round() + dragObjectSize / 2})')),
+                                    ],
+                                  ),
+                                for (MapEntry<String, List<dynamic>> entry
+                                    in this.measurements.entries)
+                                  DataRow(
+                                    cells: <DataCell>[
+                                      DataCell(Text(entry.key)),
+                                      DataCell(Text(entry.value[0])),
+                                      DataCell(Text(
+                                          entry.value[1].toStringAsFixed(2))),
+                                    ],
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                         flex: 3,

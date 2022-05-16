@@ -178,10 +178,26 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
                           source: _dataTableSource,
                           columns: [
                             // DataColumn(label: Text('ID')),
-                            DataColumn(label: Text('Name')),
-                            DataColumn(label: Text('Age')),
-                            DataColumn(label: Text('Status')),
-                            DataColumn(label: Text('Actions')),
+                            DataColumn(
+                                label: Text(
+                              'Name',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              'Age',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              'Status',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            )),
+                            DataColumn(
+                                label: Text(
+                              'Actions',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            )),
                           ],
                           rowsPerPage: 5,
                           // actions: [

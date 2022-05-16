@@ -280,7 +280,9 @@ void generateLandmarksPDF(
                   pw.Text(
                       "*Skeletal class II can either be associated with maxillary protrusion, mandibular retrusions or the combination of the two."),
                   pw.Text(
-                      '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.')
+                      '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.'),
+                  pw.Text(
+                      '\nSource: https://example.invalid'),
                 ]),
           ),
         ]);

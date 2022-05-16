@@ -16,6 +16,7 @@ class ClassificationTableDialog extends StatefulWidget {
 class _ClassificationTableDialogState extends State<ClassificationTableDialog> {
   Storage st = Storage();
   String _url = "";
+  ScrollController _scrollController = ScrollController();
 
   late Map<String, List> diagnosis = {
     'ANB': ['Angle ANB', ''],
@@ -53,51 +54,63 @@ class _ClassificationTableDialogState extends State<ClassificationTableDialog> {
         height: MediaQuery.of(context).size.height * 0.75,
         width: MediaQuery.of(context).size.width * 2 / 4,
         child: LayoutBuilder(builder: (context, constraints) {
-          return Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 8, right: 8),
-                child: Align(
-                    alignment: Alignment.centerRight,
-                    child: IconButton(
-                        onPressed: () {
-                          Navigator.of(context).pop();
-                        },
-                        icon: Icon(
-                          Icons.close,
-                          color: Theme.of(context).colorScheme.primary,
-                        ))),
-              ),
-              Expanded(
-                flex: 1,
-                child: Center(
+          return Scrollbar(
+            isAlwaysShown: true,
+            trackVisibility: true,
+            controller: _scrollController,
+            child: ListView(
+              controller: _scrollController,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, right: 8),
+                  child: Align(
+                      alignment: Alignment.centerRight,
+                      child: IconButton(
+                          onPressed: () {
+                            Navigator.of(context).pop();
+                          },
+                          icon: Icon(
+                            Icons.close,
+                            color: Theme.of(context).colorScheme.primary,
+                          ))),
+                ),
+                Expanded(
+                  flex: 1,
+                  child: Center(
+                    child: Text(
+                      "Classification Table",
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  flex: 10,
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Image.asset(
+                      'assets/images/ceph-classification-table.jpg',
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
                   child: Text(
-                    "Classification Table",
-                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-                  ),
+                      "*Skeletal class II can either be associated with maxillary protrusion, mandibular retrusions or the combination of the two."),
                 ),
-              ),
-              Expanded(
-                flex: 10,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Image.asset(
-                    'assets/images/ceph-classification-table.jpg',
-                    fit: BoxFit.contain,
-                  ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
+                  child: Text(
+                      '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.'),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 16, left: 16, right: 16),
-                child: Text(
-                    "*Skeletal class II can either be associated with maxillary protrusion, mandibular retrusions or the combination of the two."),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                    '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.'),
-              )
-            ],
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: SelectableText(
+                      'Source: https://example.invalid'),
+                )
+              ],
+            ),
           );
         }),
       ),

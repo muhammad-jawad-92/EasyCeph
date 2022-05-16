@@ -68,14 +68,17 @@ class _CustomDrawerState extends State<CustomDrawer> {
                           Expanded(
                             flex: 1,
                             child: Container(
-                              child: Image.asset(
-                                "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
-                                height: 400,
-                                //scale: ,
-                                //width: 400,
-                                fit: BoxFit.contain,
+                              child: Padding(
+                                padding: const EdgeInsets.only(right: 8.0),
+                                child: Image.asset(
+                                  "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
+                                  height: 400,
+                                  //scale: ,
+                                  //width: 400,
+                                  fit: BoxFit.contain,
 
-                                // fit: BoxFit.cover,
+                                  // fit: BoxFit.cover,
+                                ),
                               ),
                             ),
                           ),
