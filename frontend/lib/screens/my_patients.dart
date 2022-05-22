@@ -21,7 +21,7 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
   Future<List>? fetchPatientsFuture;
   bool enabledDownloadPatientsList = false;
   List patients = [];
-
+  ScrollController _scrollController = ScrollController();
   @override
   void initState() {
     // TODO: implement initState
@@ -103,131 +103,137 @@ class _MyPatientsScreenState extends State<MyPatientsScreen> {
         ),
         Expanded(
           flex: 5,
-          child: SingleChildScrollView(
-            controller: ScrollController(),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Container(
-                decoration: BoxDecoration(
-                    border: Border.all(color: Colors.grey[500]!),
-                    borderRadius: BorderRadius.all(Radius.circular(16.0))),
-                child: Theme(
-                    data: Theme.of(context).copyWith(
-                        dividerColor: Colors.grey[500],
-                        cardTheme: CardTheme(
-                            elevation: 6,
-                            margin: EdgeInsets.zero,
-                            shape: RoundedRectangleBorder(
-                                borderRadius:
-                                    BorderRadius.all(Radius.circular(16.0))))),
-                    child: FutureBuilder<dynamic>(
-                      future: this.fetchPatientsFuture,
-                      builder: (BuildContext context,
-                          AsyncSnapshot<dynamic> snapshot) {
-                        if (snapshot.hasError) {
-                          return Text('Error: ${snapshot.error}');
-                        }
-                        if (snapshot.connectionState ==
-                            ConnectionState.waiting) {
-                          return Center(child: CircularProgressIndicator());
-                        }
-
-                        // db.fetchPatientsAssignedToDoctor().then((value) {
-                        //   this._patients = value;
-                        //   //Overwrite empty dataTableSource  with fetched data
-                        //   _dataTableSource = CustomDataSource(
-                        //       patients: this._patients,
-                        //       totalPatients: value.length);
-                        //   print('value ${value[0].runtimeType}');
-                        //   // print(jsonDecode(jsonEncode(value[0])) as Map);
-                        // });
-                        if (snapshot.connectionState == ConnectionState.done) {
-                          if (snapshot.data.length == 0) {
-                            return Center(
-                              child: Text("No Patients Assigned"),
-                            );
+          child: Scrollbar(
+            controller: _scrollController,
+            isAlwaysShown: true,
+            trackVisibility: true,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Container(
+                  decoration: BoxDecoration(
+                      border: Border.all(color: Colors.grey[500]!),
+                      borderRadius: BorderRadius.all(Radius.circular(16.0))),
+                  child: Theme(
+                      data: Theme.of(context).copyWith(
+                          dividerColor: Colors.grey[500],
+                          cardTheme: CardTheme(
+                              elevation: 6,
+                              margin: EdgeInsets.zero,
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.all(
+                                      Radius.circular(16.0))))),
+                      child: FutureBuilder<dynamic>(
+                        future: this.fetchPatientsFuture,
+                        builder: (BuildContext context,
+                            AsyncSnapshot<dynamic> snapshot) {
+                          if (snapshot.hasError) {
+                            return Text('Error: ${snapshot.error}');
                           }
-                        }
-
-                        CustomDataSource _dataTableSource = CustomDataSource(
-                            patients: snapshot.data,
-                            totalPatients: snapshot.data.length,
-                            context: context,
-                            refreshPatientsListCallback:
-                                this.refreshPatientsListCallback);
-                        print("goody");
-
-                        WidgetsBinding.instance
-                            ?.addPostFrameCallback((_) async {
-                          if (!this.enabledDownloadPatientsList &&
-                              snapshot.hasData) {
-                            setState(() {
-                              this.enabledDownloadPatientsList = true;
-                            });
+                          if (snapshot.connectionState ==
+                              ConnectionState.waiting) {
+                            return Center(child: CircularProgressIndicator());
                           }
-                        });
-                        this.patients = snapshot.data;
-                        print(snapshot.data);
-                        return PaginatedDataTable(
-                          columnSpacing: 28,
-                          showFirstLastButtons: true,
-                          dataRowHeight:
-                              MediaQuery.of(context).size.height / 10,
-                          header: Text("My Patients"),
 
-                          source: _dataTableSource,
-                          columns: [
-                            // DataColumn(label: Text('ID')),
-                            DataColumn(
-                                label: Text(
-                              'Name',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            )),
-                            DataColumn(
-                                label: Text(
-                              'Age',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            )),
-                            DataColumn(
-                                label: Text(
-                              'Status',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            )),
-                            DataColumn(
-                                label: Text(
-                              'Actions',
-                              style: TextStyle(fontWeight: FontWeight.bold),
-                            )),
-                          ],
-                          rowsPerPage: 5,
-                          // actions: [
-                          //   IconButton(onPressed: () {}, icon: Icon())
-                          // ],
-                        );
+                          // db.fetchPatientsAssignedToDoctor().then((value) {
+                          //   this._patients = value;
+                          //   //Overwrite empty dataTableSource  with fetched data
+                          //   _dataTableSource = CustomDataSource(
+                          //       patients: this._patients,
+                          //       totalPatients: value.length);
+                          //   print('value ${value[0].runtimeType}');
+                          //   // print(jsonDecode(jsonEncode(value[0])) as Map);
+                          // });
+                          if (snapshot.connectionState ==
+                              ConnectionState.done) {
+                            if (snapshot.data.length == 0) {
+                              return Center(
+                                child: Text("No Patients Assigned"),
+                              );
+                            }
+                          }
 
-                        // final data = snapshot.data?.docs;
-                      },
-                    )
+                          CustomDataSource _dataTableSource = CustomDataSource(
+                              patients: snapshot.data,
+                              totalPatients: snapshot.data.length,
+                              context: context,
+                              refreshPatientsListCallback:
+                                  this.refreshPatientsListCallback);
+                          print("goody");
 
-                    // PaginatedDataTable(
-                    //   columnSpacing: 28,
-                    //   showFirstLastButtons: true,
-                    //   dataRowHeight: MediaQuery.of(context).size.height / 10,
-                    //   header: Text("My Patients"),
+                          WidgetsBinding.instance
+                              ?.addPostFrameCallback((_) async {
+                            if (!this.enabledDownloadPatientsList &&
+                                snapshot.hasData) {
+                              setState(() {
+                                this.enabledDownloadPatientsList = true;
+                              });
+                            }
+                          });
+                          this.patients = snapshot.data;
+                          print(snapshot.data);
+                          return PaginatedDataTable(
+                            columnSpacing: 28,
+                            showFirstLastButtons: true,
+                            dataRowHeight:
+                                MediaQuery.of(context).size.height / 10,
+                            header: Text("My Patients"),
 
-                    //   source: _dataTableSource,
-                    //   columns: [
-                    //     DataColumn(label: Text('Name')),
-                    //     DataColumn(label: Text('Age')),
-                    //     DataColumn(label: Text('Status')),
-                    //     DataColumn(label: Text('Actions')),
-                    //   ],
-                    //   rowsPerPage: 5,
-                    //   // actions: [
-                    //   //   IconButton(onPressed: () {}, icon: Icon())
-                    //   // ],
-                    // ),
-                    ),
+                            source: _dataTableSource,
+                            columns: [
+                              // DataColumn(label: Text('ID')),
+                              DataColumn(
+                                  label: Text(
+                                'Name',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              )),
+                              DataColumn(
+                                  label: Text(
+                                'Age',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              )),
+                              DataColumn(
+                                  label: Text(
+                                'Status',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              )),
+                              DataColumn(
+                                  label: Text(
+                                'Actions',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              )),
+                            ],
+                            rowsPerPage: 5,
+                            // actions: [
+                            //   IconButton(onPressed: () {}, icon: Icon())
+                            // ],
+                          );
+
+                          // final data = snapshot.data?.docs;
+                        },
+                      )
+
+                      // PaginatedDataTable(
+                      //   columnSpacing: 28,
+                      //   showFirstLastButtons: true,
+                      //   dataRowHeight: MediaQuery.of(context).size.height / 10,
+                      //   header: Text("My Patients"),
+
+                      //   source: _dataTableSource,
+                      //   columns: [
+                      //     DataColumn(label: Text('Name')),
+                      //     DataColumn(label: Text('Age')),
+                      //     DataColumn(label: Text('Status')),
+                      //     DataColumn(label: Text('Actions')),
+                      //   ],
+                      //   rowsPerPage: 5,
+                      //   // actions: [
+                      //   //   IconButton(onPressed: () {}, icon: Icon())
+                      //   // ],
+                      // ),
+                      ),
+                ),
               ),
             ),
           ),
