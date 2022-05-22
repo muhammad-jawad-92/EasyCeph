@@ -451,7 +451,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
   ScrollController _scrollController = ScrollController();
   late Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
-    '2': ['Naison,', Offset(0, 0)],
+    '2': ['Naison', Offset(0, 0)],
     '3': ['Orbitale', Offset(0, 0)],
     '4': ['Porion', Offset(0, 0)],
     '5': ['Subspinale', Offset(0, 0)],
@@ -758,7 +758,14 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                   print(onError);
                                 });
                               },
-                              child: Text("Download Patient Report"),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  Text("Download"),
+                                  Text("Patient Report")
+                                ],
+                              ),
                             ),
                             // Expanded(
                             //   flex: 1,

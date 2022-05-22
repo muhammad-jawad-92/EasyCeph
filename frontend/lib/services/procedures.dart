@@ -295,7 +295,7 @@ void generateLandmarksPDF(
   var anchor = html.document.createElement('a') as html.AnchorElement
     ..href = url
     ..style.display = 'none'
-    ..download = 'testpdf.pdf';
+    ..download = 'Patient_Report_${patient['id']}.pdf';
   html.document.body?.children.add(anchor);
   anchor.click();
 }
@@ -305,7 +305,7 @@ void generateLandmarksPDF(
 List populateLandmarksMeasurements(Map selectedPatient) {
   Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
-    '2': ['Naison,', Offset(0, 0)],
+    '2': ['Naison', Offset(0, 0)],
     '3': ['Orbitale', Offset(0, 0)],
     '4': ['Porion', Offset(0, 0)],
     '5': ['Subspinale', Offset(0, 0)],
@@ -413,7 +413,7 @@ generatePatientsPDF(List patients) async {
   var anchor = html.document.createElement('a') as html.AnchorElement
     ..href = url
     ..style.display = 'none'
-    ..download = 'testpdf.pdf';
+    ..download = 'Patients_List.pdf';
   html.document.body?.children.add(anchor);
   anchor.click();
 }
