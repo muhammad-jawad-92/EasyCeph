@@ -305,7 +305,7 @@ void generateLandmarksPDF(
 List populateLandmarksMeasurements(Map selectedPatient) {
   Map<String, List> landmarks = {
     '1': ['Sella turcica', Offset(0, 0)],
-    '2': ['Naison,', Offset(0, 0)],
+    '2': ['Naison', Offset(0, 0)],
     '3': ['Orbitale', Offset(0, 0)],
     '4': ['Porion', Offset(0, 0)],
     '5': ['Subspinale', Offset(0, 0)],
