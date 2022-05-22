@@ -128,6 +128,9 @@ class RegisterScreenState extends State<RegisterScreen> {
                 if (value == null || value.isEmpty) {
                   return 'Please enter a password';
                 }
+                if (value != this.passwordController.text) {
+                  return "Password does not match";
+                }
                 return null;
               },
             ),
