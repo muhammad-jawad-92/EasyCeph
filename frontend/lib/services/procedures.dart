@@ -295,7 +295,7 @@ void generateLandmarksPDF(
   var anchor = html.document.createElement('a') as html.AnchorElement
     ..href = url
     ..style.display = 'none'
-    ..download = 'testpdf.pdf';
+    ..download = 'Patient_Report_${patient['id']}.pdf';
   html.document.body?.children.add(anchor);
   anchor.click();
 }
@@ -413,7 +413,7 @@ generatePatientsPDF(List patients) async {
   var anchor = html.document.createElement('a') as html.AnchorElement
     ..href = url
     ..style.display = 'none'
-    ..download = 'testpdf.pdf';
+    ..download = 'Patients_List.pdf';
   html.document.body?.children.add(anchor);
   anchor.click();
 }
