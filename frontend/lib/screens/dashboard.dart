@@ -91,6 +91,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   late Future<Map> stats;
   late Future<Map> patientsByMonth;
   int touchedIndex = -1;
+  ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -199,110 +200,240 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Expanded(
             flex: 6,
             child: Center(
-              child: SingleChildScrollView(
-                controller: ScrollController(),
-                child: Column(
-                  children: [
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 16, top: 24, bottom: 24),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Current Treatment Statistics",
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 23),
+              child: Scrollbar(
+                controller: _scrollController,
+                isAlwaysShown: true,
+                trackVisibility: true,
+                child: SingleChildScrollView(
+                  controller: _scrollController,
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.only(
+                            left: 16, top: 24, bottom: 24),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Current Treatment Statistics",
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 23),
+                          ),
                         ),
                       ),
-                    ),
-                    FutureBuilder<dynamic>(
-                        future: this.stats,
-                        builder: (BuildContext context,
-                            AsyncSnapshot<dynamic> snapshot) {
-                          if (snapshot.hasData) {
-                            pendingCount = snapshot.data["Pending"];
-                            ongoingCount = snapshot.data["Ongoing"];
-                            completedCount = snapshot.data["Completed"];
+                      FutureBuilder<dynamic>(
+                          future: this.stats,
+                          builder: (BuildContext context,
+                              AsyncSnapshot<dynamic> snapshot) {
+                            if (snapshot.hasData) {
+                              pendingCount = snapshot.data["Pending"];
+                              ongoingCount = snapshot.data["Ongoing"];
+                              completedCount = snapshot.data["Completed"];
 
-                            return Wrap(
-                              spacing: MediaQuery.of(context).size.width / 20,
-                              runSpacing:
-                                  MediaQuery.of(context).size.width / 15,
-                              alignment: WrapAlignment.spaceBetween,
-                              children: [
-                                FittedBox(
-                                  child: Container(
-                                    height: 300,
-                                    width: 300,
-                                    child: CustomStatsCard(
-                                      title: "Pending",
-                                      value: pendingCount.toString(),
-                                      color: Color(0xFFEBB2FF),
-                                      image: Image.asset(
-                                          "assets/images/dashboard-pic-1.png"),
+                              return Wrap(
+                                spacing: MediaQuery.of(context).size.width / 20,
+                                runSpacing:
+                                    MediaQuery.of(context).size.width / 15,
+                                alignment: WrapAlignment.spaceBetween,
+                                children: [
+                                  FittedBox(
+                                    child: Container(
+                                      height: 300,
+                                      width: 300,
+                                      child: CustomStatsCard(
+                                        title: "Pending",
+                                        value: pendingCount.toString(),
+                                        color: Color(0xFFEBB2FF),
+                                        image: Image.asset(
+                                            "assets/images/dashboard-pic-1.png"),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                FittedBox(
-                                  child: Container(
-                                    height: 300,
-                                    width: 300,
-                                    child: CustomStatsCard(
-                                      title: "Ongoing",
-                                      value: ongoingCount.toString(),
-                                      color: Color(0xFFFDBE90),
-                                      image: Image.asset(
-                                          "assets/images/card-2-ongoing.png"),
+                                  FittedBox(
+                                    child: Container(
+                                      height: 300,
+                                      width: 300,
+                                      child: CustomStatsCard(
+                                        title: "Ongoing",
+                                        value: ongoingCount.toString(),
+                                        color: Color(0xFFFDBE90),
+                                        image: Image.asset(
+                                            "assets/images/card-2-ongoing.png"),
+                                      ),
                                     ),
                                   ),
-                                ),
-                                FittedBox(
-                                  child: Container(
-                                    height: 300,
-                                    width: 300,
-                                    child: CustomStatsCard(
-                                      title: "Completed",
-                                      value: completedCount.toString(),
-                                      color: Color(0xFFA385FA),
-                                      image: Image.asset(
-                                          "assets/images/card-3-completed.png"),
+                                  FittedBox(
+                                    child: Container(
+                                      height: 300,
+                                      width: 300,
+                                      child: CustomStatsCard(
+                                        title: "Completed",
+                                        value: completedCount.toString(),
+                                        color: Color(0xFFA385FA),
+                                        image: Image.asset(
+                                            "assets/images/card-3-completed.png"),
+                                      ),
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              );
+                            }
+                            if (snapshot.connectionState ==
+                                ConnectionState.waiting) {
+                              return Center(child: CircularProgressIndicator());
+                            }
+                            return Center(
+                              child: CircularProgressIndicator(),
                             );
-                          }
-                          if (snapshot.connectionState ==
-                              ConnectionState.waiting) {
-                            return Center(child: CircularProgressIndicator());
-                          }
-                          return Center(
-                            child: CircularProgressIndicator(),
-                          );
-                        }),
-                    Padding(
-                      padding:
-                          const EdgeInsets.only(left: 16, top: 24, bottom: 24),
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          "Visual Statistics",
-                          style: TextStyle(
-                              fontWeight: FontWeight.bold, fontSize: 23),
+                          }),
+                      Padding(
+                        padding: const EdgeInsets.only(
+                            left: 16, top: 24, bottom: 24),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                            "Visual Statistics",
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 23),
+                          ),
                         ),
                       ),
-                    ),
-                    Wrap(
-                      spacing: MediaQuery.of(context).size.width / 20,
-                      //spacing: 10,
-                      runSpacing: MediaQuery.of(context).size.width / 15,
-                      alignment: WrapAlignment.spaceBetween,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: FittedBox(
-                            child: Container(
-                                // color: Colors.red,
+                      Wrap(
+                        spacing: MediaQuery.of(context).size.width / 20,
+                        //spacing: 10,
+                        runSpacing: MediaQuery.of(context).size.width / 15,
+                        alignment: WrapAlignment.spaceBetween,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16.0),
+                            child: FittedBox(
+                              child: Container(
+                                  // color: Colors.red,
+                                  height: 370,
+                                  width: 370,
+                                  child: Card(
+                                    margin: EdgeInsets.zero,
+                                    elevation: 10,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius:
+                                            BorderRadius.circular(24)),
+                                    child: Padding(
+                                      padding: const EdgeInsets.all(24.0),
+                                      child: Column(
+                                        children: [
+                                          Text(
+                                            "Patients by Status",
+                                            style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                                fontSize: 24),
+                                          ),
+                                          Expanded(
+                                            child: FutureBuilder<dynamic>(
+                                                future: this.stats,
+                                                builder: (BuildContext context,
+                                                    AsyncSnapshot<dynamic>
+                                                        snapshot) {
+                                                  if (snapshot.hasData) {
+                                                    pendingCount = snapshot
+                                                        .data["Pending"];
+                                                    ongoingCount = snapshot
+                                                        .data["Ongoing"];
+                                                    completedCount = snapshot
+                                                        .data["Completed"];
+
+                                                    return (pendingCount == 0 &&
+                                                            ongoingCount == 0 &&
+                                                            completedCount == 0)
+                                                        ? Container()
+                                                        : PieChart(
+                                                            PieChartData(
+                                                              pieTouchData: PieTouchData(
+                                                                  touchCallback:
+                                                                      (FlTouchEvent
+                                                                              event,
+                                                                          pieTouchResponse) {
+                                                                setState(() {
+                                                                  if (!event
+                                                                          .isInterestedForInteractions ||
+                                                                      pieTouchResponse ==
+                                                                          null ||
+                                                                      pieTouchResponse
+                                                                              .touchedSection ==
+                                                                          null) {
+                                                                    touchedIndex =
+                                                                        -1;
+                                                                    return;
+                                                                  }
+                                                                  touchedIndex =
+                                                                      pieTouchResponse
+                                                                          .touchedSection!
+                                                                          .touchedSectionIndex;
+                                                                });
+                                                              }),
+                                                              sections:
+                                                                  showingSections(),
+                                                              centerSpaceRadius:
+                                                                  50,
+                                                            ),
+                                                          );
+                                                  }
+                                                  if (snapshot
+                                                          .connectionState ==
+                                                      ConnectionState.waiting) {
+                                                    return Center(
+                                                        child:
+                                                            CircularProgressIndicator());
+                                                  }
+                                                  return Center(
+                                                    child:
+                                                        CircularProgressIndicator(),
+                                                  );
+                                                }),
+                                          ),
+                                          Column(
+                                            mainAxisSize: MainAxisSize.max,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.end,
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: const <Widget>[
+                                              Indicator(
+                                                color: Color.fromARGB(
+                                                    255, 236, 156, 6),
+                                                text: 'Pending',
+                                                isSquare: true,
+                                              ),
+                                              SizedBox(
+                                                height: 4,
+                                              ),
+                                              Indicator(
+                                                color: Color.fromARGB(
+                                                    255, 230, 226, 20),
+                                                text: 'Ongoing',
+                                                isSquare: true,
+                                              ),
+                                              SizedBox(
+                                                height: 4,
+                                              ),
+                                              Indicator(
+                                                color: Colors.green,
+                                                text: 'Completed',
+                                                isSquare: true,
+                                              ),
+                                              SizedBox(
+                                                height: 4,
+                                              ),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  )),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16.0),
+                            child: FittedBox(
+                              child: Container(
                                 height: 370,
                                 width: 370,
                                 child: Card(
@@ -315,10 +446,120 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     child: Column(
                                       children: [
                                         Text(
-                                          "Patients by Status",
+                                          "Patients Per Month",
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 24),
+                                        ),
+                                        SizedBox(
+                                          height: 10,
+                                        ),
+                                        Expanded(
+                                          child: FutureBuilder<dynamic>(
+                                              future: patientsByMonth,
+                                              builder: (BuildContext context,
+                                                  AsyncSnapshot<dynamic>
+                                                      snapshot) {
+                                                if (snapshot.hasData) {
+                                                  return BarChart(BarChartData(
+                                                      borderData: FlBorderData(
+                                                          border: const Border(
+                                                        top: BorderSide.none,
+                                                        right: BorderSide.none,
+                                                        left: BorderSide(
+                                                            width: 1),
+                                                        bottom: BorderSide(
+                                                            width: 1),
+                                                      )),
+                                                      titlesData: FlTitlesData(
+                                                        bottomTitles:
+                                                            AxisTitles(
+                                                          sideTitles:
+                                                              SideTitles(
+                                                            showTitles: true,
+                                                            reservedSize: 28,
+                                                            getTitlesWidget:
+                                                                bottomTitles,
+                                                          ),
+                                                        ),
+                                                        topTitles: AxisTitles(
+                                                          sideTitles:
+                                                              SideTitles(
+                                                                  showTitles:
+                                                                      false),
+                                                        ),
+                                                        rightTitles: AxisTitles(
+                                                          sideTitles:
+                                                              SideTitles(
+                                                                  showTitles:
+                                                                      false),
+                                                        ),
+                                                        leftTitles: AxisTitles(
+                                                          sideTitles:
+                                                              SideTitles(
+                                                                  showTitles:
+                                                                      true,
+                                                                  interval: 1),
+                                                        ),
+                                                      ),
+                                                      groupsSpace: 1,
+                                                      barGroups:
+                                                          _generateBarGraphData()
+                                                              .map((dataItem) =>
+                                                                  BarChartGroupData(
+                                                                      x: dataItem
+                                                                          .x,
+                                                                      barRods: [
+                                                                        BarChartRodData(
+                                                                            toY: dataItem
+                                                                                .y1,
+                                                                            width:
+                                                                                10,
+                                                                            color:
+                                                                                Colors.blue),
+                                                                      ]))
+                                                              .toList()));
+                                                }
+                                                if (snapshot.hasError) {
+                                                  return Text(
+                                                      'Error: ${snapshot.error}');
+                                                } else {
+                                                  return Center(
+                                                      child:
+                                                          CircularProgressIndicator());
+                                                }
+                                              }),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 16.0),
+                            child: FittedBox(
+                              child: Container(
+                                height: 370,
+                                width: 370,
+                                child: Card(
+                                  margin: EdgeInsets.zero,
+                                  elevation: 10,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(24)),
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(24.0),
+                                    child: Column(
+                                      children: [
+                                        Text(
+                                          "Patients Treated",
+                                          style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 24),
+                                        ),
+                                        SizedBox(
+                                          height: 10,
                                         ),
                                         Expanded(
                                           child: FutureBuilder<dynamic>(
@@ -327,333 +568,112 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                                   AsyncSnapshot<dynamic>
                                                       snapshot) {
                                                 if (snapshot.hasData) {
-                                                  pendingCount =
-                                                      snapshot.data["Pending"];
-                                                  ongoingCount =
-                                                      snapshot.data["Ongoing"];
-                                                  completedCount = snapshot
-                                                      .data["Completed"];
+                                                  int total_patients = snapshot
+                                                          .data["Pending"] +
+                                                      snapshot.data["Ongoing"] +
+                                                      snapshot
+                                                          .data["Completed"];
 
-                                                  return (pendingCount == 0 &&
-                                                          ongoingCount == 0 &&
-                                                          completedCount == 0)
-                                                      ? Container()
-                                                      : PieChart(
-                                                          PieChartData(
-                                                            pieTouchData: PieTouchData(
-                                                                touchCallback:
-                                                                    (FlTouchEvent
-                                                                            event,
-                                                                        pieTouchResponse) {
-                                                              setState(() {
-                                                                if (!event
-                                                                        .isInterestedForInteractions ||
-                                                                    pieTouchResponse ==
-                                                                        null ||
-                                                                    pieTouchResponse
-                                                                            .touchedSection ==
-                                                                        null) {
-                                                                  touchedIndex =
-                                                                      -1;
-                                                                  return;
-                                                                }
-                                                                touchedIndex =
-                                                                    pieTouchResponse
-                                                                        .touchedSection!
-                                                                        .touchedSectionIndex;
-                                                              });
-                                                            }),
-                                                            sections:
-                                                                showingSections(),
-                                                            centerSpaceRadius:
-                                                                50,
-                                                          ),
-                                                        );
+                                                  return Column(
+                                                    children: [
+                                                      Image.asset(
+                                                        "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                      SizedBox(
+                                                        height: 8,
+                                                      ),
+                                                      Text(
+                                                        total_patients
+                                                            .toString(),
+                                                        style: TextStyle(
+                                                            fontSize: 32,
+                                                            fontWeight:
+                                                                FontWeight
+                                                                    .bold),
+                                                      ),
+                                                      SizedBox(
+                                                        height: 8,
+                                                      ),
+                                                      Text(
+                                                        "Patients treated successfully!",
+                                                        style: TextStyle(
+                                                          fontSize: 18,
+                                                        ),
+                                                      ),
+                                                      SizedBox(
+                                                        height: 8,
+                                                      ),
+                                                      Image.asset(
+                                                        "assets/images/chart-graphic.png",
+                                                        fit: BoxFit.contain,
+                                                      ),
+                                                    ],
+                                                  );
                                                 }
-                                                if (snapshot.connectionState ==
-                                                    ConnectionState.waiting) {
+                                                if (snapshot.hasError) {
+                                                  return Text(
+                                                      'Error: ${snapshot.error}');
+                                                } else {
                                                   return Center(
                                                       child:
                                                           CircularProgressIndicator());
                                                 }
-                                                return Center(
-                                                  child:
-                                                      CircularProgressIndicator(),
-                                                );
                                               }),
-                                        ),
-                                        Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          crossAxisAlignment:
-                                              CrossAxisAlignment.start,
-                                          children: const <Widget>[
-                                            Indicator(
-                                              color: Color.fromARGB(
-                                                  255, 236, 156, 6),
-                                              text: 'Pending',
-                                              isSquare: true,
-                                            ),
-                                            SizedBox(
-                                              height: 4,
-                                            ),
-                                            Indicator(
-                                              color: Color.fromARGB(
-                                                  255, 230, 226, 20),
-                                              text: 'Ongoing',
-                                              isSquare: true,
-                                            ),
-                                            SizedBox(
-                                              height: 4,
-                                            ),
-                                            Indicator(
-                                              color: Colors.green,
-                                              text: 'Completed',
-                                              isSquare: true,
-                                            ),
-                                            SizedBox(
-                                              height: 4,
-                                            ),
-                                          ],
                                         ),
                                       ],
                                     ),
                                   ),
-                                )),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: FittedBox(
-                            child: Container(
-                              height: 370,
-                              width: 370,
-                              child: Card(
-                                margin: EdgeInsets.zero,
-                                elevation: 10,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24)),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24.0),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        "Patients Per Month",
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 24),
-                                      ),
-                                      SizedBox(
-                                        height: 10,
-                                      ),
-                                      Expanded(
-                                        child: FutureBuilder<dynamic>(
-                                            future: patientsByMonth,
-                                            builder: (BuildContext context,
-                                                AsyncSnapshot<dynamic>
-                                                    snapshot) {
-                                              if (snapshot.hasData) {
-                                                return BarChart(BarChartData(
-                                                    borderData: FlBorderData(
-                                                        border: const Border(
-                                                      top: BorderSide.none,
-                                                      right: BorderSide.none,
-                                                      left:
-                                                          BorderSide(width: 1),
-                                                      bottom:
-                                                          BorderSide(width: 1),
-                                                    )),
-                                                    titlesData: FlTitlesData(
-                                                      bottomTitles: AxisTitles(
-                                                        sideTitles: SideTitles(
-                                                          showTitles: true,
-                                                          reservedSize: 28,
-                                                          getTitlesWidget:
-                                                              bottomTitles,
-                                                        ),
-                                                      ),
-                                                      topTitles: AxisTitles(
-                                                        sideTitles: SideTitles(
-                                                            showTitles: false),
-                                                      ),
-                                                      rightTitles: AxisTitles(
-                                                        sideTitles: SideTitles(
-                                                            showTitles: false),
-                                                      ),
-                                                      leftTitles: AxisTitles(
-                                                        sideTitles: SideTitles(
-                                                            showTitles: true,
-                                                            interval: 1),
-                                                      ),
-                                                    ),
-                                                    groupsSpace: 1,
-                                                    barGroups:
-                                                        _generateBarGraphData()
-                                                            .map((dataItem) =>
-                                                                BarChartGroupData(
-                                                                    x: dataItem
-                                                                        .x,
-                                                                    barRods: [
-                                                                      BarChartRodData(
-                                                                          toY: dataItem
-                                                                              .y1,
-                                                                          width:
-                                                                              10,
-                                                                          color:
-                                                                              Colors.blue),
-                                                                    ]))
-                                                            .toList()));
-                                              }
-                                              if (snapshot.hasError) {
-                                                return Text(
-                                                    'Error: ${snapshot.error}');
-                                              } else {
-                                                return Center(
-                                                    child:
-                                                        CircularProgressIndicator());
-                                              }
-                                            }),
-                                      ),
-                                    ],
-                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 16.0),
-                          child: FittedBox(
-                            child: Container(
-                              height: 370,
-                              width: 370,
-                              child: Card(
-                                margin: EdgeInsets.zero,
-                                elevation: 10,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(24)),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(24.0),
-                                  child: Column(
-                                    children: [
-                                      Text(
-                                        "Patients Treated",
-                                        style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 24),
-                                      ),
-                                      SizedBox(
-                                        height: 10,
-                                      ),
-                                      Expanded(
-                                        child: FutureBuilder<dynamic>(
-                                            future: this.stats,
-                                            builder: (BuildContext context,
-                                                AsyncSnapshot<dynamic>
-                                                    snapshot) {
-                                              if (snapshot.hasData) {
-                                                int total_patients = snapshot
-                                                        .data["Pending"] +
-                                                    snapshot.data["Ongoing"] +
-                                                    snapshot.data["Completed"];
+                          // add space after the wodget at bottom
 
-                                                return Column(
-                                                  children: [
-                                                    Image.asset(
-                                                      "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
-                                                      fit: BoxFit.contain,
-                                                    ),
-                                                    SizedBox(
-                                                      height: 8,
-                                                    ),
-                                                    Text(
-                                                      total_patients.toString(),
-                                                      style: TextStyle(
-                                                          fontSize: 32,
-                                                          fontWeight:
-                                                              FontWeight.bold),
-                                                    ),
-                                                    SizedBox(
-                                                      height: 8,
-                                                    ),
-                                                    Text(
-                                                      "Patients treated successfully!",
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                      ),
-                                                    ),
-                                                    SizedBox(
-                                                      height: 8,
-                                                    ),
-                                                    Image.asset(
-                                                      "assets/images/chart-graphic.png",
-                                                      fit: BoxFit.contain,
-                                                    ),
-                                                  ],
-                                                );
-                                              }
-                                              if (snapshot.hasError) {
-                                                return Text(
-                                                    'Error: ${snapshot.error}');
-                                              } else {
-                                                return Center(
-                                                    child:
-                                                        CircularProgressIndicator());
-                                              }
-                                            }),
-                                      ),
-                                    ],
+                          // Padding(padding: EdgeInsets.only(bottom: 20)),
+                        ],
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(16.0),
+                        child: Stack(
+                            alignment: AlignmentDirectional.bottomCenter,
+                            children: [
+                              Container(
+                                decoration: BoxDecoration(
+                                    color:
+                                        Theme.of(context).colorScheme.primary,
+                                    borderRadius: BorderRadius.circular(24)),
+                                width: scrWidth(context) * 0.8,
+                                height: scrHeight(context) * 0.2,
+                                child: Center(
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(8.0),
+                                    child: Text(
+                                      "Try our AI based cephalometric analyis software to get immediate results and without the manual labor of labelling each ceph point.",
+                                      style: TextStyle(
+                                          color: Colors.white, fontSize: 18),
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ),
-                        ),
-                        // add space after the wodget at bottom
-
-                        // Padding(padding: EdgeInsets.only(bottom: 20)),
-                      ],
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Stack(
-                          alignment: AlignmentDirectional.bottomCenter,
-                          children: [
-                            Container(
-                              decoration: BoxDecoration(
-                                  color: Theme.of(context).colorScheme.primary,
-                                  borderRadius: BorderRadius.circular(24)),
-                              width: scrWidth(context) * 0.8,
-                              height: scrHeight(context) * 0.2,
-                              child: Center(
-                                child: Padding(
-                                  padding: const EdgeInsets.all(8.0),
-                                  child: Text(
-                                    "Try our AI based cephalometric analyis software to get immediate results and without the manual labor of labelling each ceph point.",
-                                    style: TextStyle(
-                                        color: Colors.white, fontSize: 18),
+                              ElevatedButton(
+                                  style: ButtonStyle(
+                                    backgroundColor:
+                                        MaterialStateProperty.all<Color>(
+                                            Colors.white),
+                                    foregroundColor: MaterialStateProperty.all<
+                                            Color>(
+                                        Theme.of(context).colorScheme.primary),
                                   ),
-                                ),
-                              ),
-                            ),
-                            ElevatedButton(
-                                style: ButtonStyle(
-                                  backgroundColor:
-                                      MaterialStateProperty.all<Color>(
-                                          Colors.white),
-                                  foregroundColor: MaterialStateProperty.all<
-                                          Color>(
-                                      Theme.of(context).colorScheme.primary),
-                                ),
-                                onPressed: () {
-                                  widget.changeScreenCallback(
-                                      CephAnalysisScreen());
-                                },
-                                child: Text('Try Ceph AI Predictor'))
-                          ]),
-                    )
-                  ],
+                                  onPressed: () {
+                                    widget.changeScreenCallback(
+                                        CephAnalysisScreen());
+                                  },
+                                  child: Text('Try Ceph AI Predictor'))
+                            ]),
+                      )
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -190,7 +190,7 @@ class _LandmarksDialogState extends State<LandmarksDialog> {
                           //   SnackBar(content: Text('Report generated')),
                           // );
                         },
-                        child: Text("Download PDF")),
+                        child: Text("Download Patient Report")),
                   ],
                 ),
               )

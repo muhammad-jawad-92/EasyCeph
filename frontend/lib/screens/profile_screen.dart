@@ -39,6 +39,7 @@ class _profileScreenState extends State<profileScreen> {
   String _userDesignation = "";
   bool _madeRadioSelection = false;
   int count = 0;
+  ScrollController _scrollController = ScrollController();
 
   @override
   void initState() {
@@ -169,325 +170,333 @@ class _profileScreenState extends State<profileScreen> {
                     );
                   }
 
-                  return SingleChildScrollView(
-                    controller: ScrollController(),
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 0.1 * scrWidth(context)),
-                      decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(24)),
-                      child: Column(
-                        children: [
-                          Image.asset(
-                            "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
-                            //scale: ,
-                            //width: 400,
-                            height: 100,
-                            width: 100,
-                            fit: BoxFit.contain,
+                  return Scrollbar(
+                    controller: _scrollController,
+                    isAlwaysShown: true,
+                    trackVisibility: true,
+                    child: SingleChildScrollView(
+                      controller: _scrollController,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            horizontal: 0.1 * scrWidth(context)),
+                        decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(24)),
+                        child: Column(
+                          children: [
+                            Image.asset(
+                              "assets/images/avatar-${window.localStorage['avatar'] ?? 'none'}.png",
+                              //scale: ,
+                              //width: 400,
+                              height: 100,
+                              width: 100,
+                              fit: BoxFit.contain,
 
-                            // fit: BoxFit.cover,
-                          ),
-                          Text(
-                            this._userName,
-                            style: TextStyle(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize: 24,
-                                fontWeight: FontWeight.bold),
-                          ),
-                          Text(this._userDesignation,
+                              // fit: BoxFit.cover,
+                            ),
+                            Text(
+                              this._userName,
                               style: TextStyle(
-                                  color: Colors.grey,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.bold)),
-                          SizedBox(
-                            height: 16,
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                  flex: 1,
-                                  child: Text(
-                                    "Name",
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold),
-                                  )),
-                              Expanded(
-                                flex: 5,
-                                child: CustomTextFormField(
-                                  hintText: 'Name',
-                                  controller: nameController,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter a name';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 16,
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                  flex: 1,
-                                  child: Text(
-                                    "Email",
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold),
-                                  )),
-                              Expanded(
-                                flex: 5,
-                                child: CustomTextFormField(
-                                  hintText: 'Email',
-                                  controller: emailController,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter an email address';
-                                    }
-
-                                    if (!RegExp(
-                                            r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
-                                        .hasMatch(value)) {
-                                      return "Invalid Email";
-                                    }
-
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 16,
-                          ),
-                          Row(
-                            children: [
-                              Expanded(
-                                  flex: 1,
-                                  child: Text(
-                                    "Designation",
-                                    style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold),
-                                  )),
-                              Expanded(
-                                flex: 5,
-                                child: CustomTextFormField(
-                                  hintText: 'Designation',
-                                  controller: designationController,
-                                  validator: (value) {
-                                    if (value == null || value.isEmpty) {
-                                      return 'Please enter a designation';
-                                    }
-                                    return null;
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(
-                            height: 16,
-                          ),
-                          SizedBox(
-                            height: 16,
-                          ),
-                          Wrap(children: [
-                            Column(
-                              children: [
-                                Image.asset(
-                                  "assets/images/avatar-m1.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.m1,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
+                                  color: Theme.of(context).colorScheme.primary,
+                                  fontSize: 24,
+                                  fontWeight: FontWeight.bold),
                             ),
+                            Text(this._userDesignation,
+                                style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold)),
                             SizedBox(
-                              width: 8,
+                              height: 16,
                             ),
-                            Column(
+                            Row(
                               children: [
-                                Image.asset(
-                                  "assets/images/avatar-m2.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.m2,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
-                            ),
-                            SizedBox(
-                              width: 8,
-                            ),
-                            Column(
-                              children: [
-                                Image.asset(
-                                  "assets/images/avatar-m3.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.m3,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
-                            )
-                          ]),
-                          Wrap(children: [
-                            Column(
-                              children: [
-                                Image.asset(
-                                  "assets/images/avatar-f1.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.f1,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
-                            ),
-                            SizedBox(
-                              width: 8,
-                            ),
-                            Column(
-                              children: [
-                                Image.asset(
-                                  "assets/images/avatar-f2.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.f2,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
-                            ),
-                            SizedBox(
-                              width: 8,
-                            ),
-                            Column(
-                              children: [
-                                Image.asset(
-                                  "assets/images/avatar-f3.png",
-                                  fit: BoxFit.contain,
-                                  height: 60,
-                                  width: 60,
-                                ),
-                                Radio<Avatar>(
-                                    value: Avatar.f3,
-                                    groupValue: _avatarValue,
-                                    onChanged: (Avatar? value) {
-                                      if (mounted) {
-                                        setState(() {
-                                          this._avatarValue = value!;
-                                          this._madeRadioSelection = true;
-                                        });
-                                      }
-                                    })
-                              ],
-                            )
-                          ]),
-                          Padding(
-                            padding: const EdgeInsets.all(16.0),
-                            child: SizedBox(
-                              width: 500,
-                              // width: double.infinity, // <-- match_parent
-                              // height: double.infinity,
-                              child: ElevatedButton(
-                                  onPressed: () async {
-                                    print("hello2");
-                                    print(this.nameController.text.toString() +
-                                        this.emailController.text.toString() +
-                                        this
-                                            .designationController
-                                            .text
-                                            .toString());
-                                    await db.updateDoctorById(
-                                        window.localStorage['uid']!,
-                                        this.nameController.text,
-                                        this.emailController.text,
-                                        this.designationController.text,
-                                        this._avatarValue.name);
-                                    window.localStorage['avatar'] =
-                                        this._avatarValue.name;
-                                    window.localStorage['name'] =
-                                        nameController.text;
-                                    window.localStorage['designation'] =
-                                        designationController.text;
-
-                                    widget.refreshNavRailCallback();
-                                    widget.refreshDrawerCallback();
-                                    if (mounted) {
-                                      setState(() {
-                                        this.updateButtonPressed = true;
-                                        this._fetchUserDetailsFuture =
-                                            db.getDoctorById(
-                                                window.localStorage['uid']!);
-                                      });
-                                    }
-
-                                    print("cure");
-                                  },
-                                  child: Text("Update",
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Name",
                                       style: TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 18,
-                                      ))),
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
+                                Expanded(
+                                  flex: 5,
+                                  child: CustomTextFormField(
+                                    hintText: 'Name',
+                                    controller: nameController,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter a name';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ],
                             ),
-                          )
-                        ],
+                            SizedBox(
+                              height: 16,
+                            ),
+                            Row(
+                              children: [
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Email",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
+                                Expanded(
+                                  flex: 5,
+                                  child: CustomTextFormField(
+                                    hintText: 'Email',
+                                    controller: emailController,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter an email address';
+                                      }
+
+                                      if (!RegExp(
+                                              r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
+                                          .hasMatch(value)) {
+                                        return "Invalid Email";
+                                      }
+
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 16,
+                            ),
+                            Row(
+                              children: [
+                                Expanded(
+                                    flex: 1,
+                                    child: Text(
+                                      "Designation",
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
+                                    )),
+                                Expanded(
+                                  flex: 5,
+                                  child: CustomTextFormField(
+                                    hintText: 'Designation',
+                                    controller: designationController,
+                                    validator: (value) {
+                                      if (value == null || value.isEmpty) {
+                                        return 'Please enter a designation';
+                                      }
+                                      return null;
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ),
+                            SizedBox(
+                              height: 16,
+                            ),
+                            SizedBox(
+                              height: 16,
+                            ),
+                            Wrap(children: [
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-m1.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.m1,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-m2.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.m2,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-m3.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.m3,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              )
+                            ]),
+                            Wrap(children: [
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-f1.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.f1,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-f2.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.f2,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              ),
+                              SizedBox(
+                                width: 8,
+                              ),
+                              Column(
+                                children: [
+                                  Image.asset(
+                                    "assets/images/avatar-f3.png",
+                                    fit: BoxFit.contain,
+                                    height: 60,
+                                    width: 60,
+                                  ),
+                                  Radio<Avatar>(
+                                      value: Avatar.f3,
+                                      groupValue: _avatarValue,
+                                      onChanged: (Avatar? value) {
+                                        if (mounted) {
+                                          setState(() {
+                                            this._avatarValue = value!;
+                                            this._madeRadioSelection = true;
+                                          });
+                                        }
+                                      })
+                                ],
+                              )
+                            ]),
+                            Padding(
+                              padding: const EdgeInsets.all(16.0),
+                              child: SizedBox(
+                                width: 500,
+                                // width: double.infinity, // <-- match_parent
+                                // height: double.infinity,
+                                child: ElevatedButton(
+                                    onPressed: () async {
+                                      print("hello2");
+                                      print(this
+                                              .nameController
+                                              .text
+                                              .toString() +
+                                          this.emailController.text.toString() +
+                                          this
+                                              .designationController
+                                              .text
+                                              .toString());
+                                      await db.updateDoctorById(
+                                          window.localStorage['uid']!,
+                                          this.nameController.text,
+                                          this.emailController.text,
+                                          this.designationController.text,
+                                          this._avatarValue.name);
+                                      window.localStorage['avatar'] =
+                                          this._avatarValue.name;
+                                      window.localStorage['name'] =
+                                          nameController.text;
+                                      window.localStorage['designation'] =
+                                          designationController.text;
+
+                                      widget.refreshNavRailCallback();
+                                      widget.refreshDrawerCallback();
+                                      if (mounted) {
+                                        setState(() {
+                                          this.updateButtonPressed = true;
+                                          this._fetchUserDetailsFuture =
+                                              db.getDoctorById(
+                                                  window.localStorage['uid']!);
+                                        });
+                                      }
+
+                                      print("cure");
+                                    },
+                                    child: Text("Update",
+                                        style: TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 18,
+                                        ))),
+                              ),
+                            )
+                          ],
+                        ),
                       ),
                     ),
                   );

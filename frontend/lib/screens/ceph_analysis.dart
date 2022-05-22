@@ -758,7 +758,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                   print(onError);
                                 });
                               },
-                              child: Text("Export to PDF"),
+                              child: Text("Download Patient Report"),
                             ),
                             // Expanded(
                             //   flex: 1,
@@ -779,7 +779,7 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
                                           measurements: this.measurements,
                                         ));
                               },
-                              child: Text("Diagnosis"),
+                              child: Text("View Diagnosis"),
                             ),
                             ElevatedButton(
                               onPressed: () async {
