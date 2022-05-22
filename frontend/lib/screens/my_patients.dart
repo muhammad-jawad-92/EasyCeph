@@ -390,6 +390,9 @@ class CustomDataSource extends DataTableSource {
                               return;
                             }
 
+                            showLoaderDialog(this.context!,
+                                text: "Generating report...");
+
                             /* The below method is used to convert the firebase
                             ceph data into maps*/
                             List tempPopulateLandmarksMeasurements =
@@ -409,6 +412,7 @@ class CustomDataSource extends DataTableSource {
                                 measurements: measurements,
                                 diagnosis: generateDiagnosis(measurements),
                                 patient: this.patients[index]);
+                            Navigator.of(this.context!).pop();
 
                             // ScaffoldMessenger.of(context!).showSnackBar(
                             //   SnackBar(content: Text('Report generated')),
