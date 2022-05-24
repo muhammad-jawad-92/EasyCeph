@@ -14,12 +14,13 @@ class DatabaseService {
 
   final FirebaseAuth auth = FirebaseAuth.instance;
 
-  Future updateDoctorData(String name, String email) async {
+  Future updateDoctorData(String name, String email, bool isActivated) async {
     print("User Data Updated successfully!");
     return await userCollection.doc(uid).set({
       'id': uid,
       'name': name,
       'email': email,
+      'isActivated': isActivated,
     });
   }
 
