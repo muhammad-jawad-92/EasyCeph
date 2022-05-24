@@ -116,8 +116,9 @@ class SigninScreenState extends State<SigninScreen> {
                               .signInWithEmailPassword(emailController.text,
                                   passwordController.text, context)
                               .then((res) {
+                            // print("Res1 $res");
                             if (res != null) {
-                              print("Res $res");
+                              // print("Res $res");
 
                               Navigator.pushReplacement(
                                 context,
