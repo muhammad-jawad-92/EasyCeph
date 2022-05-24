@@ -15,7 +15,7 @@ So 8 pixels viewed on a 96-DPI screen setting: ( 8 * 25.4 ) / 96 = 2.116mm
 """
 
 #predictions for resnet50 with 80 epochs
-predictions_file = open('pred_ep80', "rb")
+predictions_file = open('resnet50_ep130_preds', "rb")
 predictions = pickle.load(predictions_file)
 predictions_file.close()
 
@@ -107,3 +107,25 @@ test1_sd = [math.sqrt(i/(150-1)) for i in test1_mean_subt_mre_sqr_summed] #list 
 test2_mean_subt_mre_sqr = [[(x-y)**2 for x,y in zip(x,test2_mean_radial_errs)] for x in test2_radial_errs]
 test2_mean_subt_mre_sqr_summed = [sum(x) for x in zip(*test2_mean_subt_mre_sqr)]
 test2_sd = [math.sqrt(i/(100-1)) for i in test2_mean_subt_mre_sqr_summed] #list of 19 elements, each representing SD for that specific landmark in test2 set
+
+#With the literature review, we found out that each pixel size in the dataset is 0.1 mm x 0.1 mm. So, if x = 10 pixels, then x = 10*0.1 = 1 mm
+
+train_mean_radial_errs = [i*0.1 for i in train_mean_radial_errs]
+test1_mean_radial_errs = [i*0.1 for i in test1_mean_radial_errs]
+test2_mean_radial_errs = [i*0.1 for i in test2_mean_radial_errs]
+
+train_sd = [i*0.1 for i in train_sd]
+test1_sd = [i*0.1 for i in test1_sd]
+test2_sd = [i*0.1 for i in test2_sd]
+
+print("\nTrain set:")
+for (x,y) in zip(train_mean_radial_errs,train_sd):
+    print("%.2f" % x, "%.2f" % y)
+
+print("\nTest1 set:")
+for (x,y) in zip(test1_mean_radial_errs,test1_sd):
+    print("%.2f" % x, "%.2f" % y)
+
+print("\nTest2 set:")
+for (x,y) in zip(test2_mean_radial_errs,test2_sd):
+    print("%.2f" % x, "%.2f" % y)
