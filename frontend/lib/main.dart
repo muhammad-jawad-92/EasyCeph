@@ -1,5 +1,7 @@
 //import 'dart:ffi';
 
+import 'dart:html';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:frontend/screens/dashboard.dart';
@@ -80,7 +82,9 @@ class MyApp extends StatelessWidget {
         home: StreamBuilder(
             stream: FirebaseAuth.instance.authStateChanges(),
             builder: (context, snapshot) {
-              if (snapshot.hasData) {
+              if (snapshot.hasData &&
+                  window.localStorage['isActivated'] == 'true') {
+                print("Snapshot data: ${snapshot.data}");
                 return const TemplateScreen();
               }
               return const SigninScreen();

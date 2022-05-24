@@ -79,6 +79,7 @@ class FirebaseAuthService {
           window.localStorage['avatar'] = doctor['avatar'] ?? 'none';
           window.localStorage['name'] = doctor['name'] ?? "";
           window.localStorage['designation'] = doctor['designation'] ?? "";
+          window.localStorage['isActivated'] = doctor['isActivated'];
 
           SharedPreferences prefs = await SharedPreferences.getInstance();
 
@@ -87,6 +88,8 @@ class FirebaseAuthService {
 
           window.localStorage['uid'] = uid.toString();
         } else {
+          print("here");
+          window.localStorage['isActivated'] = 'false';
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
                 content: Text(
