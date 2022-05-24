@@ -31,8 +31,10 @@ class FirebaseAuthService {
       if (user != null) {
         uid = user.uid;
         userEmail = user.email;
+        bool isActivated = false;
         // storing user in database
-        await DatabaseService(uid: user.uid).updateDoctorData(name, email);
+        await DatabaseService(uid: user.uid)
+            .updateDoctorData(name, email, isActivated);
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'weak-password') {
@@ -57,6 +59,7 @@ class FirebaseAuthService {
       String email, String password, BuildContext context) async {
     await Firebase.initializeApp();
     User? user;
+    bool isActive = false;
 
     try {
       UserCredential userCredential = await _auth.signInWithEmailAndPassword(
@@ -71,16 +74,25 @@ class FirebaseAuthService {
         DatabaseService db = DatabaseService();
         Map doctor =
             jsonDecode(jsonEncode((await db.getDoctorById(uid!)).data()));
-        window.localStorage['avatar'] = doctor['avatar'] ?? 'none';
-        window.localStorage['name'] = doctor['name'] ?? "";
-        window.localStorage['designation'] = doctor['designation'] ?? "";
+        if (doctor['isActivated'] == true) {
+          isActive = true;
+          window.localStorage['avatar'] = doctor['avatar'] ?? 'none';
+          window.localStorage['name'] = doctor['name'] ?? "";
+          window.localStorage['designation'] = doctor['designation'] ?? "";
 
-        SharedPreferences prefs = await SharedPreferences.getInstance();
+          SharedPreferences prefs = await SharedPreferences.getInstance();
 
-        await prefs.setBool('auth', true);
-        // await prefs.setString('auth', uid.toString());
+          await prefs.setBool('auth', true);
+          // await prefs.setString('auth', uid.toString());
 
-        window.localStorage['uid'] = uid.toString();
+          window.localStorage['uid'] = uid.toString();
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content: Text(
+                    'Please contact the adminstrator to activate your account.')),
+          );
+        }
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'user-not-found') {
@@ -96,7 +108,7 @@ class FirebaseAuthService {
       }
     }
 
-    return user;
+    return isActive ? user : null;
   }
 
   Future<bool> signOut() async {
