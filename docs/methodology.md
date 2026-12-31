@@ -22,6 +22,8 @@ Mean radial error in mm, averaged over 19 landmarks. Lower is better.
 | ResNet-50, 130 epochs | 6.87 | 7.60 | 8.57 | 7.57 |
 | ResNet-101, 100 epochs | 8.68 | 9.26 | 10.22 | 9.28 |
 
+For the 80-epoch run, the final test mean calculated from the archived predictions is 10.93445 mm, which rounds to **10.93 mm**. Averaging the 19 landmark means already rounded to two decimal places in the [CSV](results/epoch80.csv) gives 10.94 mm. The table above uses the unrounded means.
+
 A later audit decoded paired reference and prediction arrays from the private artifacts, rescaled and rounded both to the source grid, and recovered all 114 rounded entries in the original table (19 points × 3 splits × 2 statistics). The report's 5.01 mm overall spread is the average of landmark-specific sample standard deviations. The all-image values include training data.
 
 The report calls 80 epochs the best run. The file labelled 130 epochs produced lower mean errors on every split. The filenames identify these additional experiments, and no training logs establish the reason for the discrepancy. The historical evaluator selects the 130-epoch file despite an older comment. The PyTorch server references a separate 45-epoch checkpoint. The synthetic API smoke test with those weights confirms the output shape only.

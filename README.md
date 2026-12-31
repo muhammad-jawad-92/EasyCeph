@@ -3,13 +3,13 @@
 **Cephalometric landmark detection on lateral skull radiographs**  
 Institute of Business Administration, Karachi · Undergraduate final-year project · 2021–2022
 
-EasyCeph estimates 19 anatomical landmarks on a lateral skull X-ray. The practitioner can move a misplaced point and see the measurements update before generating a report. Our team built the interface in Flutter and explored two approaches to coordinate regression, a Keras baseline and a PyTorch ResNet-50.
+EasyCeph estimates 19 anatomical landmarks on a lateral skull X-ray. In the Flutter interface, a practitioner can drag a misplaced point, see the measurements update and generate a report.
+
+**Muhammad Jawad’s contribution** · As part of a three-person team, Jawad implemented the [PyTorch ResNet-50 and Flask inference API](https://github.com/muhammad-jawad-92/EasyCeph/commit/ed3f95926f7b7d73b7ef6d87e72e32f9c9187cbd). The network predicts 19 pairs of coordinates in one pass. His code maps each pair back to the original image dimensions, and his [evaluation scripts](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-evaluation) measure localization error for each landmark.
 
 **[Full academic report · 65 pages](docs/EasyCeph-Final-Report-2022.pdf)** · [Abridged report · 5 pages](docs/EasyCeph-Abridged-Report-2022.pdf)
 
-The full-length edition preserves the original May 2022 pagination, team allocation (p. 5), system design (pp. 33–51), experiments and results (pp. 52–61). It removes student IDs, a signature, private links, selected screenshot details and restricted images. The abridged edition includes the contribution matrix, selected passages and the complete 80-epoch results table.
-
-[Results](docs/methodology.md) · [Team contributions](CONTRIBUTIONS.md) · [Original development history](HISTORY.md)
+The May 2022 report covers [team responsibilities](CONTRIBUTIONS.md) (p. 5), system design (pp. 33–51) and experiments (pp. 52–61). The abridged edition includes the contribution matrix and the complete 80-epoch results table.
 
 ![Image preparation, residual regression, coordinate rescaling and practitioner review](docs/architecture.svg)
 
@@ -22,11 +22,11 @@ The full-length edition preserves the original May 2022 pagination, team allocat
 | What changes when a point moves? | [Flutter review screen](frontend/lib/screens/ceph_analysis.dart) and [measurement geometry](frontend/lib/services/ceph_procedures.dart) |
 | How was localization evaluated? | [Metric implementation](evaluation/metrics.py) and [all 19 landmark results](docs/results/epoch80.csv) |
 
-## Results from the 2022 report
+## Evaluation
 
-The team used the senior clinician's annotations from the 400-image ISBI 2015 benchmark. For the reported 80-epoch run, averaging the 19 landmark errors on the final 100 test images gives **10.93 mm**. On that split, the mean error ranged from 5.26 mm for Porion to 17.39 mm for Soft Tissue Pogonion. These errors make practitioner review essential. This academic prototype has no established clinical validation.
+The team evaluated landmark localization on the ISBI 2015 benchmark using a senior clinician’s annotations. Of the 400 radiographs, 150 were used for training, 150 for validation and 100 for final testing. The [experiment notes and results](docs/methodology.md) explain how we measured error in millimetres and distinguish the original report from later analysis of saved predictions.
 
-The [experiment notes](docs/methodology.md) distinguish the report's results from later checks of the saved predictions. The original training notebook and the weights for the reported run are unavailable here.
+EasyCeph is an academic prototype and has not been clinically validated.
 
 ## Try landmark review offline
 
@@ -61,18 +61,11 @@ python -m unittest discover -v
 
 The checkpoint test skips unless you set `EASYCEPH_WEIGHTS` to a trusted compatible state dictionary. With such a file, run `python -m backend.app "$EASYCEPH_WEIGHTS"`. The loopback endpoint accepts a multipart PNG or JPEG under `file` at `POST /predict` and returns 38 alternating x and y pixel coordinates. Use synthetic inputs only. Never upload patient data.
 
-## Project origins
+## Development history
 
-Our team developed EasyCeph in 2021–2022 at the Institute of Business Administration, Karachi. This edition brings together two original repositories. Both are private and the links below require access.
+The [2021–2022 archive](HISTORY.md) preserves the [Flutter application and Keras baseline](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-application), the separate [PyTorch implementation](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-pytorch) and the [evaluation scripts](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-evaluation).
 
-| Original repository | Source available in this edition |
-| --- | --- |
-| [Nabeel110/Easy-Ceph](https://github.com/Nabeel110/Easy-Ceph) | [Flutter and Keras](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-application) · [PyTorch branch](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-pytorch) |
-| [muhammad-jawad-92/easy_ceph_evaluations](https://github.com/muhammad-jawad-92/easy_ceph_evaluations) | [Evaluation history](https://github.com/muhammad-jawad-92/EasyCeph/tree/archive/2022-evaluation) |
-
-## Scope of this edition
-
-The archived branches preserve the development timeline. This edition adds a portable evaluator, tests and a consistent coordinate format. The [Flutter source](frontend/) documents the original workflow. It needs separate configuration and assets to run. No hosted service, clinical images, Firebase project, historical patient records or trained weights are distributed.
+This edition adds a consistent coordinate format for the API and client, a portable evaluator, tests and a synthetic demo. The [Flutter source](frontend/) requires separate configuration and assets. The original training notebook, trained weights and clinical data are unavailable here.
 
 **Team** · Nabeel Ahmed, Humza Ahmed and Muhammad Jawad  
 **Supervisor** · Dr. Tahir Syed
