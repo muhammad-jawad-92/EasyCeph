@@ -582,8 +582,8 @@ class _CephResultsScreenState extends State<CephResultsScreen> {
 
                   double x = this._coordinates[(i - 1) * 2];
                   double y = this._coordinates[(i - 1) * 2 + 1];
-                  x = x * (getImageSize().width / 1935);
-                  y = y * (getImageSize().height / 2400);
+                  x = x * (getImageSize().width / widget.originalImage.width);
+                  y = y * (getImageSize().height / widget.originalImage.height);
                   landmarks['$i']?.removeLast();
                   landmarks['$i']?.add(Offset(x, y));
                 }

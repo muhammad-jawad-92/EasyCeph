@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 320" width="1040" height="320" role="img" aria-labelledby="title desc">
+<title id="title">EasyCeph inference and review workflow</title>
+<desc id="desc">An image is resized, normalized and passed through ResNet-50. Nineteen coordinate pairs are mapped to the original resolution. A clinician can reposition landmarks before reviewing measurements.</desc>
+<rect width="1040" height="320" rx="16" fill="#102c3e"/>
+<g font-family="Arial, sans-serif" fill="#eaf8f6">
+<text x="42" y="43" font-size="14" letter-spacing="2" fill="#93ded2">EASYCEPH   /   LANDMARK LOCALIZATION</text>
+<path d="M42 64H998 M262 87V266 M519 87V266 M777 87V266" stroke="#385363"/>
+<g fill="none" stroke="#91ded4" stroke-width="2">
+<rect x="100" y="91" width="84" height="94" rx="4"/>
+<path d="M114 171V107H170V171Z M142 107V171 M114 139H170" stroke-dasharray="4 4"/>
+<path d="M303 141H477M326 123V99H457V123"/>
+<rect x="313" y="126" width="26" height="30" fill="#267b79"/>
+<rect x="356" y="118" width="26" height="46" fill="#267b79"/>
+<rect x="399" y="108" width="26" height="66" fill="#267b79"/>
+<rect x="442" y="126" width="26" height="30" fill="#267b79"/>
+<path d="M600 93V184H701M614 117L666 109 675 127 647 151 677 173" />
+<path d="M837 113L938 139 862 178M897 128A45 45 0 0 0 902 157" />
+</g>
+<g fill="#ffcc7c">
+<circle cx="614" cy="117" r="5"/><circle cx="666" cy="109" r="5"/><circle cx="675" cy="127" r="5"/><circle cx="647" cy="151" r="5"/><circle cx="677" cy="173" r="5"/>
+<circle cx="837" cy="113" r="6"/><circle cx="938" cy="139" r="6"/><circle cx="862" cy="178" r="6"/>
+</g>
+<g font-size="21" font-weight="bold" text-anchor="middle">
+<text x="142" y="225">Prepare image</text><text x="390" y="225">ResNet-50</text><text x="648" y="225">19 landmarks</text><text x="899" y="225">Review</text>
+</g>
+<g font-size="15" fill="#bed6de" text-anchor="middle">
+<text x="142" y="252">100 × 100 RGB</text><text x="390" y="252">38 regression outputs</text><text x="648" y="252">Rescale x and y separately</text><text x="899" y="252">Adjust points and measure</text>
+</g>
+<path stroke="#91ded4" stroke-width="2" fill="none" d="M44 290H990l-7 -6m7 6-7 6"/>
+</g></svg>

@@ -282,7 +282,7 @@ void generateLandmarksPDF(
                   pw.Text(
                       '*Skeletal class III can either be associated with maxillary retrusions, mandibular protrusion or the combination of the two.'),
                   pw.Text(
-                      '\nSource: https://example.invalid'),
+                      '\nReference: ISBI 2015 cephalometric challenge'),
                 ]),
           ),
         ]);

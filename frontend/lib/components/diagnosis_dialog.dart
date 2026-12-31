@@ -149,7 +149,7 @@ class _DiagnosisDialogState extends State<DiagnosisDialog> {
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: SelectableText(
-                    'Source: https://example.invalid'),
+                    'Reference: ISBI 2015 cephalometric challenge'),
               )
             ],
           );
